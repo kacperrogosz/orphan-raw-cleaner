@@ -21,7 +21,28 @@ desktop.ini
 *.pfx
 *.p12
 
-# Never commit test photos or real user data
+# NEVER commit photos, videos or real user data.
+# Kacper's real test photos live OUTSIDE this repo (../test-photos-private) and must never be published.
+# Automated tests create fake files in the system temp folder, so no photo file is ever needed here.
+# (Patterns match upper and lower case on every system. Screenshots and icons for the README/app use .png/.ico, which stay allowed.)
 test-photos/
+test-photos-private/
 _OrphanRawCleaner_Trash/
 Recycle.Bin/
+*.[jJ][pP][gG]
+*.[jJ][pP][eE][gG]
+*.[hH][eE][iI][cC]
+*.[hH][eE][iI][fF]
+*.[hH][iI][fF]
+*.[aA][rR][wW]
+*.[cC][rR]2
+*.[cC][rR]3
+*.[nN][eE][fF]
+*.[rR][aA][fF]
+*.[rR][wW]2
+*.[oO][rR][fF]
+*.[dD][nN][gG]
+*.[xX][mM][pP]
+*.[mM][pP]4
+*.[mM][oO][vV]
+*.[mM][tT][sS]
