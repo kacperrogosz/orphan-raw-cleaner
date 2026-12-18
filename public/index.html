@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="app-title-head">Orphan Raw Cleaner</title>
+  <!-- Google Fonts: Outfit & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- PROTOCOL WARNING BANNER -->
+    <div id="protocol-warning" class="warning-banner" style="display: none;" data-i18n="protocol-warning">
+      ⚠️ Warning! This page was opened directly from a file. Start the Orphan Raw Cleaner app instead of opening index.html.
+    </div>
+    
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="logo-area">
+        <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+          <circle cx="12" cy="13" r="4"/>
+        </svg>
+        <div>
+          <h1>Orphan Raw Cleaner</h1>
+          <p class="subtitle" data-i18n="app-subtitle">Find and safely remove RAW files whose JPGs you deleted while culling</p>
+        </div>
+      </div>
+      <div class="header-actions" style="display: flex; align-items: center; gap: 0.75rem;">
+        <!-- Language Toggle button -->
+        <button id="btn-lang-toggle" class="btn btn-secondary btn-theme" style="font-size: 0.75rem; font-weight: 700;" title="Switch language / Przełącz język">
+          EN
+        </button>
+        <!-- Theme Toggle button -->
+        <button id="btn-theme-toggle" class="btn btn-secondary btn-theme" title="Switch theme / Przełącz motyw">
+          <!-- Sun Icon (shown in dark mode to switch to light) -->
+          <svg id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 1.15rem; height: 1.15rem;">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/>
+            <line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+          <!-- Moon Icon (shown in light mode to switch to dark) -->
+          <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 1.15rem; height: 1.15rem; display: none;">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <!-- Info button -->
+        <button id="btn-info-toggle" class="btn btn-secondary btn-theme" title="About / O programie">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width: 1.15rem; height: 1.15rem;">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="16" x2="12" y2="11.5"/>
+            <circle cx="12" cy="7.5" r="1.25" fill="currentColor" stroke="none"/>
+          </svg>
+        </button>
+        <button class="status-badge" id="server-status" title="Show server status">
+          <span class="dot green"></span> <span data-i18n="server-connected">Connected locally</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- GLOBAL FOLDER SELECTION -->
+    <section class="card path-card">
+      <div class="card-header">
+        <div class="header-title-group">
+          <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+          </svg>
+          <h2 data-i18n="path-header">Working folder (one photo session)</h2>
+        </div>
+        <span class="badge" id="path-verified-badge" style="display: none;" data-i18n="path-verified">Folder OK</span>
+      </div>
+      <div class="path-input-group">
+        <input type="text" id="folder-path" placeholder="e.g. D:\Photos\2026-06-14_Wedding" data-i18n-placeholder="path-placeholder" autocomplete="off" />
+        <button id="btn-select-folder" class="btn btn-secondary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 1.1rem; height: 1.1rem; margin-right: 0.25rem;">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span data-i18n="select-btn-text">Browse...</span>
+        </button>
+        <button id="btn-verify-path" class="btn btn-primary" data-i18n="verify-btn-text">Check</button>
+      </div>
+      <p class="path-help" data-i18n="path-help">Choose the folder of a single photo session, not a whole drive or photo library.</p>
+    </section>
+
+    <!-- MAIN OPERATIONS GRID -->
+    <main class="ops-grid">
+
+      <!-- STEP 1: RENAME & MERGE -->
+      <section class="card op-card" id="card-rename">
+        <div class="card-header-op">
+          <div class="circle-num">1</div>
+          <h3 data-i18n="rename-title">Rename & Merge</h3>
+        </div>
+        <p class="op-desc" data-i18n="rename-desc">Gives every photo in this folder and its subfolders a new name: your prefix plus a number (e.g. Wedding_1.jpg + Wedding_1.arw). Useful when you shot with several cameras or cards and file names repeat. Supported RAW formats: ARW, CR2, CR3, NEF, RAF, RW2, ORF, DNG.</p>
+        
+        <div class="op-actions">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="rename-prefix" data-i18n="rename-prefix-label">Name prefix</label>
+              <input type="text" id="rename-prefix" placeholder="e.g. Wedding" data-i18n-placeholder="rename-prefix-placeholder" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="rename-start" data-i18n="rename-start-label">First number</label>
+              <input type="number" id="rename-start" value="1" min="1" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="rename-sort" data-i18n="rename-sort-label">Numbering order</label>
+            <select id="rename-sort">
+              <option value="date" data-i18n="sort-date">By capture time (EXIF, or file date if missing)</option>
+              <option value="name" data-i18n="sort-name">By folder and file name</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="rename-merge" checked>
+              <span data-i18n="rename-merge-check">Move all photos into the main folder (empty subfolders go to the trash folder)</span>
+            </label>
+          </div>
+
+          <button id="btn-analyze-rename" class="btn btn-primary btn-block" disabled data-i18n="rename-analyze-btn">1. Analyze</button>
+          
+          <div id="rename-results" class="results-panel" style="display: none;">
+            <div class="stat-row">
+              <span class="stat-label" data-i18n="stat-pairs">JPG + RAW pairs:</span>
+              <span class="stat-val" id="rename-pairs-count">0</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label" data-i18n="stat-single-jpg">JPG only:</span>
+              <span class="stat-val" id="rename-single-jpg-count">0</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label" data-i18n="stat-single-raw">RAW only:</span>
+              <span class="stat-val" id="rename-single-arw-count">0</span>
+            </div>
+            <div class="stat-row total">
+              <span class="stat-label" data-i18n="stat-total">Photos to rename:</span>
+              <span class="stat-val" id="rename-total-groups">0</span>
+            </div>
+          </div>
+
+          <button id="btn-execute-rename" class="btn btn-accent btn-block" disabled style="display: none;" data-i18n="rename-exec-btn">2. Rename files</button>
+        </div>
+      </section>
+
+      <!-- STEP 2: SPLIT JPG / RAW -->
+      <section class="card op-card" id="card-split">
+        <div class="card-header-op">
+          <div class="circle-num">2</div>
+          <h3 data-i18n="split-title">Split JPG / RAW</h3>
+        </div>
+        <p class="op-desc" data-i18n="split-desc">Moves JPG files into a JPG subfolder and RAW files into a RAW subfolder. Only files lying directly in the working folder are moved.</p>
+        
+        <div class="op-actions">
+          <button id="btn-analyze-split" class="btn btn-primary btn-block" disabled data-i18n="split-analyze-btn">1. Analyze</button>
+          
+          <div id="split-results" class="results-panel" style="display: none;">
+            <div class="stat-row">
+              <span class="stat-label" data-i18n="stat-jpg">JPG files:</span>
+              <span class="stat-val" id="split-jpg-count">0</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label" data-i18n="stat-raw">RAW files:</span>
+              <span class="stat-val" id="split-arw-count">0</span>
+            </div>
+            <div class="stat-row total">
+              <span class="stat-label" data-i18n="stat-split-total">Total:</span>
+              <span class="stat-val" id="split-total-count">0</span>
+            </div>
+          </div>
+
+          <button id="btn-execute-split" class="btn btn-accent btn-block" disabled style="display: none;" data-i18n="split-exec-btn">2. Move into JPG and RAW folders</button>
+        </div>
+      </section>
+
+      <!-- STEP 3: CLEAN UP ORPHANED RAWS -->
+      <section class="card op-card" id="card-cleanup">
+        <div class="card-header-op">
+          <div class="circle-num">3</div>
+          <h3 data-i18n="cleanup-title">Clean Up Orphaned RAWs</h3>
+        </div>
+        <p class="op-desc" data-i18n="cleanup-desc">After culling (deleting unwanted photos in the JPG folder), finds RAW files that no longer have a JPG with the same name. They are not deleted: they are moved to a trash folder inside your working folder, so you can restore them.</p>
+        
+        <div class="op-actions">
+          <button id="btn-analyze-cleanup" class="btn btn-primary btn-block" disabled data-i18n="cleanup-analyze-btn">1. Find orphaned RAWs</button>
+          
+          <div id="cleanup-results" class="results-panel" style="display: none;">
+            <div class="stat-row">
+              <span class="stat-label" data-i18n="stat-active-jpg">JPGs kept:</span>
+              <span class="stat-val" id="cleanup-jpg-count">0</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label" data-i18n="stat-all-raw">RAW files:</span>
+              <span class="stat-val" id="cleanup-arw-count">0</span>
+            </div>
+            <div class="stat-row warning-row">
+              <span class="stat-label" data-i18n="stat-orphaned">Orphaned RAWs (no JPG):</span>
+              <span class="stat-val warning" id="cleanup-orphaned-count">0</span>
+            </div>
+          </div>
+
+          <button id="btn-execute-cleanup" class="btn btn-danger btn-block" disabled style="display: none;" data-i18n="cleanup-exec-btn">2. Move orphaned RAWs to trash folder</button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- LIVE CONSOLE LOGS -->
+    <section class="card console-card">
+      <div class="card-header">
+        <div class="header-title-group">
+          <svg class="section-icon console-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="4 17 10 11 4 5"/>
+            <line x1="12" y1="19" x2="20" y2="19"/>
+          </svg>
+          <h2 data-i18n="console-title">Activity log</h2>
+        </div>
+        <button id="btn-clear-console" class="btn btn-small" data-i18n="console-clear-btn">Clear</button>
+      </div>
+      <div class="console-body" id="console-output">
+        <span class="console-line system" id="console-default-line" data-i18n="console-default-line">[System] Waiting for a working folder...</span>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="app-footer">
+      <div class="footer-credit">
+        <strong>Orphan Raw Cleaner v1.0.0</strong> | 
+        <span data-i18n="footer-credit">Free and open source (MIT License)</span>
+      </div>
+      <div>
+        <a href="#" id="btn-about" data-i18n="footer-about">About</a>
+        &nbsp;·&nbsp;
+        <a href="https://github.com/kacperrogosz/orphan-raw-cleaner/issues" target="_blank" rel="noopener" data-i18n="footer-bug">Report a bug</a>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- INFO ABOUT MODAL -->
+  <div id="info-modal" class="modal-overlay" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 data-i18n="modal-title">About Orphan Raw Cleaner</h2>
+        <button id="btn-modal-close" class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body" id="modal-body-content">
+        <!-- Filled dynamically by JavaScript based on chosen language -->
+      </div>
+    </div>
+  </div>
+
+  <!-- CONNECTION STATUS MODAL -->
+  <div id="conn-modal" class="modal-overlay" style="display: none;">
+    <div class="modal-card" style="max-width: 500px;">
+      <div class="modal-header">
+        <h2 data-i18n="conn-modal-title">Local Server Status</h2>
+        <button id="btn-conn-modal-close" class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body" id="conn-modal-body-content" style="padding-top: 0.5rem;">
+        <!-- Filled dynamically by JavaScript based on status & language -->
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

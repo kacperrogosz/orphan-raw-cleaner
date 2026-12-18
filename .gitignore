@@ -1,0 +1,27 @@
+# Dependencies (downloaded by npm, never committed)
+node_modules/
+
+# Build output (installers and .exe files are published via GitHub Releases, not committed)
+dist/
+out/
+
+# Logs and OS clutter
+*.log
+npm-debug.log*
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Editor folders
+.vscode/
+.idea/
+
+# Secrets (never commit)
+.env
+*.pfx
+*.p12
+
+# Never commit test photos or real user data
+test-photos/
+_OrphanRawCleaner_Trash/
+Recycle.Bin/
