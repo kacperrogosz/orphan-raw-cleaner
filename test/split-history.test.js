@@ -100,3 +100,32 @@ test('manifest.csv is readable and lists every moved file', withSession(async ro
   assert.ok(csv.includes('"RAW/Ślub,1.arw"'));
   assert.ok(csv.includes('moved'));
 }));
+
+test('Undo of Split removes the JPG/RAW folders it created, but only when empty', withSession(async root => {
+  put(root, 'a.jpg'); put(root, 'a.arw'); put(root, 'b.jpg'); put(root, 'b.arw');
+  const before = snapshot(root);
+  await executeSplit(root, await analyzeSplit(root));
+  assert.ok(has(root, 'JPG/a.jpg') && has(root, 'RAW/a.arw'));
+  const u = await history.undoLast(root);
+  assert.equal(u.ok, true);
+  assert.ok(sameTree(before, snapshot(root)));
+  assert.equal(fs.existsSync(path.join(root, 'JPG')), false, 'empty JPG folder removed');
+  assert.equal(fs.existsSync(path.join(root, 'RAW')), false, 'empty RAW folder removed');
+
+  // A folder that is not empty is NEVER removed: the user's own file must survive.
+  await executeSplit(root, await analyzeSplit(root));
+  put(root, 'RAW/users-own-file.txt');
+  const u2 = await history.undoLast(root);
+  assert.equal(u2.ok, true);
+  assert.ok(has(root, 'RAW/users-own-file.txt'), 'file the user added is still there');
+  assert.equal(fs.existsSync(path.join(root, 'JPG')), false);
+}));
+
+test('Undo of Split keeps a JPG folder that existed before the split', withSession(async root => {
+  fs.mkdirSync(path.join(root, 'JPG'));
+  put(root, 'a.jpg'); put(root, 'a.arw');
+  await executeSplit(root, await analyzeSplit(root));
+  await history.undoLast(root);
+  assert.equal(fs.existsSync(path.join(root, 'JPG')), true, 'pre-existing folder kept');
+  assert.equal(fs.existsSync(path.join(root, 'RAW')), false);
+}));

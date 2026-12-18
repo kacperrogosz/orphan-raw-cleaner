@@ -84,6 +84,12 @@ async function executeSplit(root, plan, { appVersion } = {}) {
   const batch = await history.createBatch(root, 'split');
   const entries = plan.moves.map(m => ({ type: 'file', from: m.from, to: m.to, state: 'planned' }));
   const manifest = history.newManifest(root, batch, 'split', entries, appVersion);
+  // Remember which destination folders (JPG/HEIF/RAW) do not exist yet, so Undo can remove them
+  // again (only if they are empty).
+  manifest.createdDirs = [];
+  for (const d of new Set(entries.map(e => path.posix.dirname(e.to)))) {
+    if (d !== '.' && !(await exists(fromPosixRel(root, d)))) manifest.createdDirs.push(d);
+  }
   await history.writeManifest(batch.dir, manifest);
 
   const failures = [];

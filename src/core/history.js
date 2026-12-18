@@ -18,7 +18,7 @@
 const fs = require('fs').promises;
 const path = require('path');
 const { TRASH_DIR_NAME, MANIFEST_JSON, MANIFEST_CSV } = require('./constants');
-const { exists, safeMove, isDirectory, fromPosixRel, toPosixRel } = require('./fsutil');
+const { exists, safeMove, isDirectory, fromPosixRel, toPosixRel, isStrictlyInside, isInsideOrEqual } = require('./fsutil');
 
 const APP_NAME = 'Orphan Raw Cleaner';
 let lastSequence = 0;
@@ -225,6 +225,18 @@ async function undoLast(root, { appVersion } = {}) {
         e.error = err.code || err.message;
       }
     }
+  }
+
+  // Remove folders the operation created (e.g. JPG/ and RAW/ made by Split), but ONLY if they are
+  // completely empty. fs.rmdir is not recursive: Windows refuses to remove a folder that still
+  // contains anything, so this can never delete a file.
+  const created = (manifest.createdDirs || [])
+    .filter(d => typeof d === 'string' && d && !d.split('/').includes('..') && !path.isAbsolute(d))
+    .sort((a, b) => b.split('/').length - a.split('/').length);
+  for (const d of created) {
+    const dir = abs(d);
+    if (!isStrictlyInside(dir, root) || isInsideOrEqual(dir, trashRoot(root))) continue;
+    try { await fs.rmdir(dir); } catch (err) { /* not empty or in use: leave it */ }
   }
 
   manifest.status = problems.length === 0 ? 'undone' : 'undo-partial';
