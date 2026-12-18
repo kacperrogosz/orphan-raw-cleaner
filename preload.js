@@ -1,6 +1,23 @@
+'use strict';
+
+// The only bridge between the window and the file system. The window cannot touch files itself.
 const { contextBridge, ipcRenderer } = require('electron');
 
-contextBridge.exposeInMainWorld('electronAPI', {
-  isElectron: true,
-  selectFolder: () => ipcRenderer.invoke('dialog:selectFolder')
+contextBridge.exposeInMainWorld('api', {
+  appInfo: () => ipcRenderer.invoke('app:info'),
+  selectFolder: () => ipcRenderer.invoke('dialog:selectFolder'),
+  checkFolder: folderPath => ipcRenderer.invoke('folder:check', folderPath),
+  openTrash: folderPath => ipcRenderer.invoke('folder:openTrash', folderPath),
+
+  analyzeCleanup: folderPath => ipcRenderer.invoke('cleanup:analyze', folderPath),
+  executeCleanup: (planId, confirmation) => ipcRenderer.invoke('cleanup:execute', { planId, confirmation }),
+
+  analyzeSplit: folderPath => ipcRenderer.invoke('split:analyze', folderPath),
+  executeSplit: (planId, confirmation) => ipcRenderer.invoke('split:execute', { planId, confirmation }),
+
+  analyzeRename: folderPath => ipcRenderer.invoke('rename:analyze', folderPath),
+  prepareRename: (planId, options) => ipcRenderer.invoke('rename:prepare', { planId, options }),
+  executeRename: (prepareId, confirmation) => ipcRenderer.invoke('rename:execute', { prepareId, confirmation }),
+
+  undoLast: (folderPath, batch) => ipcRenderer.invoke('history:undo', { folderPath, batch, confirmation: true })
 });

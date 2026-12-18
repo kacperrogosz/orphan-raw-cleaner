@@ -1,8 +1,9 @@
 /* MODERN RESETS & VARIABLES */
 :root {
   /* Common typography and transition settings */
-  --font-family-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-family-display: 'Outfit', sans-serif;
+  /* System fonts only: the app never downloads anything from the internet. */
+  --font-family-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-family-display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
   --font-family-mono: 'Consolas', 'Courier New', monospace;
   --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   
@@ -849,3 +850,63 @@ select:focus {
   }
 }
 
+
+/* ===== Safety UI (v1.0) ===== */
+.history-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background-color: var(--results-bg);
+  font-size: 0.85rem;
+}
+.history-bar .history-text { color: var(--text-muted); line-height: 1.4; }
+.history-bar .history-text strong { color: var(--text-main); }
+.history-actions { display: flex; gap: 0.5rem; flex-shrink: 0; }
+.history-actions .btn { padding: 0.45rem 0.9rem; font-size: 0.8rem; }
+
+.notice {
+  border-radius: 8px;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  border: 1px solid;
+}
+.notice.warning { background: rgba(245, 158, 11, 0.08); border-color: rgba(245, 158, 11, 0.35); color: var(--warning); }
+.notice.danger { background: rgba(220, 38, 38, 0.08); border-color: rgba(220, 38, 38, 0.35); color: var(--danger); }
+.notice.info { background: rgba(59, 130, 246, 0.07); border-color: rgba(59, 130, 246, 0.3); color: var(--console-info); }
+.notices { display: flex; flex-direction: column; gap: 0.5rem; }
+.notices:empty { display: none; }
+
+.file-list {
+  max-height: 180px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  list-style: none;
+  font-family: var(--font-family-mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  background-color: var(--console-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  word-break: break-all;
+}
+.file-list li { color: var(--text-muted); }
+.file-list .more { font-style: italic; }
+
+.confirm-body p { color: var(--text-muted); margin-bottom: 0.75rem; }
+.confirm-body .file-list { max-height: 240px; margin-bottom: 0.75rem; }
+.confirm-body .typed-confirm { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.5rem; }
+.confirm-body .typed-confirm label { font-weight: 600; color: var(--danger); }
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--border-color);
+}

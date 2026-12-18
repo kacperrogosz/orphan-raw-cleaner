@@ -5,11 +5,11 @@
   "description": "Find RAW files whose JPGs you deleted during culling and move them to a restorable trash folder.",
   "main": "main.js",
   "scripts": {
-    "start": "npx electron .",
-    "dist": "npx electron-builder --win",
-    "dist:portable": "npx electron-builder --win portable",
-    "dist:installer": "npx electron-builder --win nsis",
-    "build": "npx electron-builder --win"
+    "start": "electron .",
+    "test": "node --test --test-reporter=spec \"test/*.test.js\"",
+    "dist": "electron-builder --win",
+    "dist:portable": "electron-builder --win portable",
+    "dist:installer": "electron-builder --win nsis"
   },
   "keywords": [
     "photography",
@@ -34,13 +34,13 @@
     "url": "https://github.com/kacperrogosz/orphan-raw-cleaner.git"
   },
   "devDependencies": {
-    "electron": "33.4.11",
-    "electron-builder": "25.1.8"
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
   },
   "build": {
     "appId": "com.kacperrogosz.orphanrawcleaner",
     "productName": "Orphan Raw Cleaner",
-    "electronVersion": "33.4.11",
+    "electronVersion": "45.8.2",
     "directories": {
       "output": "dist"
     },
@@ -49,7 +49,7 @@
     "files": [
       "main.js",
       "preload.js",
-      "server.js",
+      "src/**/*",
       "public/**/*"
     ],
     "win": {

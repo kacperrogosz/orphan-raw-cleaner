@@ -1,0 +1,166 @@
+'use strict';
+
+/**
+ * Step 3: Clean up orphaned RAWs.
+ *
+ * Only two places are compared:
+ *   keepers: every JPG/HEIF file anywhere inside the "JPG" folder (and the "HEIF" folder, if any)
+ *   RAWs:    every RAW file anywhere inside the "RAW" (or "ARW") folder
+ * A RAW is kept if ANY keeper has the same file name (ignoring extension and letter case), or,
+ * as an extra safety net, if a keeper without a same-named RAW was shot within 90 ms of it.
+ * Files anywhere else in the working folder are never touched.
+ */
+
+const path = require('path');
+const C = require('./constants');
+const { walkFiles, findChildDir, fileFingerprint, safeMove, toPosixRel, fromPosixRel, SafetyError } = require('./fsutil');
+const { getCaptureTime, mapLimit } = require('./exif');
+const history = require('./history');
+
+const stemKey = file => path.parse(file).name.toLowerCase();
+
+async function findFolders(root) {
+  const jpgDir = await findChildDir(root, C.JPG_DIR);
+  const heifDir = await findChildDir(root, C.HEIF_DIR);
+  const rawDir = (await findChildDir(root, C.RAW_DIR)) || (await findChildDir(root, C.LEGACY_RAW_DIR));
+  return { jpgDir, heifDir, rawDir };
+}
+
+async function analyzeCleanup(root) {
+  const blockers = [];
+  const interrupted = await history.getInterrupted(root);
+  if (interrupted) blockers.push('INTERRUPTED_OPERATION');
+
+  const { jpgDir, heifDir, rawDir } = await findFolders(root);
+  if (!jpgDir && !heifDir) blockers.push('NO_KEEPER_FOLDER');
+  if (!rawDir) blockers.push('NO_RAW_FOLDER');
+  if (blockers.includes('NO_KEEPER_FOLDER') || blockers.includes('NO_RAW_FOLDER')) {
+    return { ok: false, blockers };
+  }
+
+  const keeperFiles = [];
+  for (const dir of [jpgDir, heifDir].filter(Boolean)) {
+    for (const f of await walkFiles(dir)) {
+      if (C.KEEPER_EXTENSIONS.has(path.extname(f).toLowerCase())) keeperFiles.push(f);
+    }
+  }
+  const rawFiles = (await walkFiles(rawDir)).filter(f => C.RAW_EXTENSIONS.has(path.extname(f).toLowerCase()));
+
+  // RAW files outside the RAW folder are reported but never touched.
+  const rawSet = new Set(rawFiles);
+  const rawElsewhere = (await walkFiles(root)).filter(f =>
+    C.RAW_EXTENSIONS.has(path.extname(f).toLowerCase()) && !rawSet.has(f)).length;
+
+  if (keeperFiles.length === 0) blockers.push('NO_KEEPERS');
+
+  const keeperStems = new Set(keeperFiles.map(stemKey));
+  const rawStems = new Set(rawFiles.map(stemKey));
+  let candidates = rawFiles.filter(f => !keeperStems.has(stemKey(f)));
+
+  // Safety net: a keeper with no same-named RAW may still be the JPG of a candidate RAW
+  // (different file names, same moment). Such RAWs are kept.
+  let rescuedByTime = 0;
+  const lonelyKeepers = keeperFiles.filter(f => !rawStems.has(stemKey(f)));
+  if (candidates.length > 0 && lonelyKeepers.length > 0) {
+    const keeperTimes = (await mapLimit(lonelyKeepers, 16, getCaptureTime)).map(t => t.time);
+    const candTimes = await mapLimit(candidates, 16, getCaptureTime);
+    const keep = new Set();
+    candTimes.forEach((ct, i) => {
+      if (keeperTimes.some(kt => Math.abs(kt - ct.time) < C.PAIRING_TOLERANCE_MS)) keep.add(candidates[i]);
+    });
+    rescuedByTime = keep.size;
+    candidates = candidates.filter(f => !keep.has(f));
+  }
+
+  const orphans = [];
+  for (const f of candidates) {
+    orphans.push({ rel: toPosixRel(path.relative(root, f)), ...(await fileFingerprint(f)) });
+  }
+  orphans.sort((a, b) => a.rel.localeCompare(b.rel, undefined, { numeric: true }));
+
+  // Sidecar files (.xmp edits) of orphaned RAWs travel with them: "DSC1.xmp" and "DSC1.ARW.xmp".
+  const orphanKeys = new Set(candidates.map(f => path.join(path.dirname(f), stemKey(f)).toLowerCase()));
+  const orphanNames = new Set(candidates.map(f => f.toLowerCase()));
+  const sidecars = [];
+  for (const f of await walkFiles(rawDir)) {
+    if (!C.SIDECAR_EXTENSIONS.has(path.extname(f).toLowerCase())) continue;
+    const withoutExt = f.slice(0, -path.extname(f).length).toLowerCase();
+    const key = path.join(path.dirname(f), stemKey(f)).toLowerCase();
+    if (orphanNames.has(withoutExt) || orphanKeys.has(key)) {
+      sidecars.push({ rel: toPosixRel(path.relative(root, f)), ...(await fileFingerprint(f)) });
+    }
+  }
+  sidecars.sort((a, b) => a.rel.localeCompare(b.rel));
+
+  const orphanRatio = rawFiles.length ? orphans.length / rawFiles.length : 0;
+  const warnings = [];
+  if (orphanRatio > C.ORPHAN_RATIO_WARNING) warnings.push('HIGH_ORPHAN_RATIO');
+  if (orphans.length > C.LARGE_OPERATION_FILES) warnings.push('LARGE_OPERATION');
+  if (rawElsewhere > 0) warnings.push('RAW_OUTSIDE_RAW_FOLDER');
+
+  return {
+    ok: blockers.length === 0,
+    blockers,
+    warnings,
+    folders: {
+      jpg: jpgDir && path.basename(jpgDir),
+      heif: heifDir && path.basename(heifDir),
+      raw: path.basename(rawDir)
+    },
+    keeperCount: keeperFiles.length,
+    rawCount: rawFiles.length,
+    rawElsewhere,
+    rescuedByTime,
+    orphans,
+    sidecars,
+    orphanRatio,
+    requiresTypedConfirmation: warnings.includes('HIGH_ORPHAN_RATIO') || warnings.includes('LARGE_OPERATION')
+  };
+}
+
+function sameOrphanList(a, b) {
+  if (a.length !== b.length) return false;
+  return a.every((x, i) => x.rel === b[i].rel && x.size === b[i].size && x.mtimeMs === b[i].mtimeMs);
+}
+
+/**
+ * Moves exactly the orphans that `plan` (an earlier analyzeCleanup result) showed to the user.
+ * Re-analyzes first: if anything changed in the meantime, nothing is moved.
+ */
+async function executeCleanup(root, plan, { appVersion } = {}) {
+  if (!plan || !plan.ok) throw new SafetyError('PLAN_INVALID');
+  const fresh = await analyzeCleanup(root);
+  if (!fresh.ok) throw new SafetyError('CHANGED_SINCE_ANALYSIS', { blockers: fresh.blockers });
+  if (fresh.keeperCount !== plan.keeperCount || fresh.rawCount !== plan.rawCount || !sameOrphanList(fresh.orphans, plan.orphans) || !sameOrphanList(fresh.sidecars, plan.sidecars)) {
+    throw new SafetyError('CHANGED_SINCE_ANALYSIS');
+  }
+  if (plan.orphans.length === 0) throw new SafetyError('NOTHING_TO_DO');
+
+  const batch = await history.createBatch(root, 'cleanup');
+  const batchRel = toPosixRel(path.relative(root, batch.dir));
+  const entries = [...plan.orphans, ...plan.sidecars].map(o => ({ type: 'file', from: o.rel, to: `${batchRel}/${o.rel}`, state: 'planned' }));
+  const manifest = history.newManifest(root, batch, 'cleanup', entries, appVersion, {
+    keeperCount: plan.keeperCount, rawCount: plan.rawCount
+  });
+  await history.writeManifest(batch.dir, manifest);
+
+  let moved = 0;
+  const failures = [];
+  for (const e of entries) {
+    try {
+      await safeMove(fromPosixRel(root, e.from), fromPosixRel(root, e.to));
+      e.state = 'moved';
+      if (C.RAW_EXTENSIONS.has(path.extname(e.from).toLowerCase())) moved++;
+    } catch (err) {
+      e.state = 'failed';
+      e.error = err.code || err.message;
+      failures.push({ file: e.from, code: err.code || 'MOVE_FAILED' });
+    }
+  }
+  manifest.status = failures.length ? 'done-with-errors' : 'done';
+  manifest.finishedAt = new Date().toISOString();
+  await history.writeManifest(batch.dir, manifest);
+  return { ok: failures.length === 0, moved, failures, batchDir: batch.dir };
+}
+
+module.exports = { analyzeCleanup, executeCleanup };
