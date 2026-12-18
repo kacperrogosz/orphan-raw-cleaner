@@ -78,6 +78,7 @@
         <button id="btn-verify-path" class="btn btn-primary" data-i18n="verify-btn-text">Check</button>
       </div>
       <p class="path-help" data-i18n="path-help">Choose the folder of a single photo session, not a whole drive or photo library.</p>
+      <div id="folder-status" class="status-box" role="status" aria-live="polite" style="display: none; margin-top: 1rem;"></div>
 
       <div id="interrupted-banner" class="notice danger" style="display: none; margin-top: 1rem;" data-i18n="interrupted-banner"></div>
 
@@ -88,6 +89,7 @@
           <button id="btn-undo" class="btn btn-secondary" data-i18n="undo-btn">Undo</button>
         </div>
       </div>
+      <div id="history-status" class="status-box" role="status" aria-live="polite" style="display: none; margin-top: 1rem;"></div>
     </section>
 
     <!-- OPERATIONS -->
@@ -141,6 +143,7 @@
           <div id="rename-notices" class="notices"></div>
 
           <button id="btn-execute-rename" class="btn btn-accent btn-block" disabled style="display: none;" data-i18n="rename-exec-btn">2. Rename files…</button>
+          <div id="rename-status" class="status-box" role="status" aria-live="polite" style="display: none;"></div>
         </div>
       </section>
 
@@ -165,6 +168,7 @@
           <div id="split-notices" class="notices"></div>
 
           <button id="btn-execute-split" class="btn btn-accent btn-block" disabled style="display: none;" data-i18n="split-exec-btn">2. Move into folders…</button>
+          <div id="split-status" class="status-box" role="status" aria-live="polite" style="display: none;"></div>
         </div>
       </section>
 
@@ -175,6 +179,7 @@
           <h3 data-i18n="cleanup-title">Clean Up Orphaned RAWs</h3>
         </div>
         <p class="op-desc" data-i18n="cleanup-desc"></p>
+        <div class="notice info cull-hint" data-i18n="cleanup-cull-hint"></div>
 
         <div class="op-actions">
           <button id="btn-analyze-cleanup" class="btn btn-primary btn-block" disabled data-i18n="cleanup-analyze-btn">1. Find orphaned RAWs</button>
@@ -188,6 +193,7 @@
           <div id="cleanup-notices" class="notices"></div>
 
           <button id="btn-execute-cleanup" class="btn btn-danger btn-block" disabled style="display: none;" data-i18n="cleanup-exec-btn">2. Move orphaned RAWs to trash…</button>
+          <div id="cleanup-status" class="status-box" role="status" aria-live="polite" style="display: none;"></div>
         </div>
       </section>
 

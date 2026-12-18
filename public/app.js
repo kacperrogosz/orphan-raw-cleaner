@@ -64,6 +64,16 @@ const TRANSLATIONS = {
     'stat-all-raw': 'RAW files:',
     'stat-orphaned': 'Orphaned RAWs (no JPG/HEIF):',
     'cleanup-exec-btn': '2. Move orphaned RAWs to trash…',
+    'cleanup-cull-hint': 'Before this step: open the JPG (or HEIF) folder in your photo viewer and delete the shots you don\'t want. Then click below.',
+
+    // feedback shown inside the cards
+    'status-working': 'Working… With many files this can take a while. Please keep the app open.',
+    'status-rename-next': 'Next: step 2, Split JPG / RAW.',
+    'status-split-next': 'Next: open the JPG (or HEIF) folder in your photo viewer and delete the shots you don\'t want. Then come back for step 3.',
+    'status-cleanup-done': 'Done. Moved {count} RAW files to the trash folder.',
+    'status-cleanup-next': 'Check them in the trash folder first. When you\'re sure you don\'t need them, delete the "{trash}" folder yourself to free up disk space. Until you do, Undo can put them back.',
+    'status-failures': '{n} files could not be moved. Details are in the Activity log below.',
+    'status-see-log': 'Details are in the Activity log below.',
 
     'console-title': 'Activity log',
     'console-clear-btn': 'Clear',
@@ -215,6 +225,15 @@ const TRANSLATIONS = {
     'stat-all-raw': 'Pliki RAW:',
     'stat-orphaned': 'Osierocone RAW (brak JPG/HEIF):',
     'cleanup-exec-btn': '2. Przenieś osierocone RAW do kosza…',
+    'cleanup-cull-hint': 'Przed tym krokiem: otwórz folder JPG (lub HEIF) w przeglądarce zdjęć i usuń nieudane ujęcia. Potem kliknij poniżej.',
+
+    'status-working': 'Trwa praca… Przy wielu plikach może to chwilę potrwać. Nie zamykaj programu.',
+    'status-rename-next': 'Dalej: krok 2, Rozdziel JPG / RAW.',
+    'status-split-next': 'Dalej: otwórz folder JPG (lub HEIF) w przeglądarce zdjęć i usuń nieudane ujęcia. Potem wróć do kroku 3.',
+    'status-cleanup-done': 'Gotowe. Przeniesiono pliki RAW do folderu kosza: {count}.',
+    'status-cleanup-next': 'Najpierw sprawdź je w folderze kosza. Gdy masz pewność, że nie są Ci potrzebne, sam usuń folder „{trash}”, aby zwolnić miejsce na dysku. Dopóki tego nie zrobisz, przycisk Cofnij może je przywrócić.',
+    'status-failures': 'Nie udało się przenieść plików: {n}. Szczegóły są w dzienniku operacji poniżej.',
+    'status-see-log': 'Szczegóły są w dzienniku operacji poniżej.',
 
     'console-title': 'Dziennik operacji',
     'console-clear-btn': 'Wyczyść',
@@ -377,6 +396,41 @@ function log(message, type = 'info') {
   $('console-output').scrollTop = $('console-output').scrollHeight;
 }
 
+// -------------------------------------------------------------------------------------
+// FEEDBACK INSIDE THE CARDS
+// The Activity log is often below the visible area, so every result and error is also
+// shown right where the user clicked. Text is always inserted as text, never as HTML.
+// -------------------------------------------------------------------------------------
+
+/** kind: success | error | warning | info | working. The first line is shown in bold. */
+function setStatus(id, kind, lines, extraNodes = []) {
+  const box = $(id);
+  box.innerHTML = '';
+  box.className = 'status-box ' + kind;
+  if (kind === 'working') box.appendChild(el('span', { cls: 'spinner' }));
+  const textWrap = el('div');
+  lines.filter(Boolean).forEach((line, i) => textWrap.appendChild(el('p', { cls: i === 0 ? 'status-title' : '', text: line })));
+  extraNodes.forEach(n => textWrap.appendChild(n));
+  box.appendChild(textWrap);
+  show(box, true, kind === 'working' ? 'flex' : 'block');
+  // The card may reach below the window: bring the message into view.
+  box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+function clearStatus(...ids) {
+  for (const id of ids) {
+    $(id).innerHTML = '';
+    show($(id), false);
+  }
+}
+
+/** Shows an error both in the log and in the given status box. */
+function fail(statusId, res) {
+  const msg = errorText(res);
+  log(msg, 'error');
+  setStatus(statusId, 'error', [msg]);
+}
+
 function formatDate(iso) {
   try {
     return new Date(iso).toLocaleString(getLang() === 'pl' ? 'pl-PL' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' });
@@ -460,6 +514,7 @@ function resetResults() {
   for (const id of ['rename-results', 'split-results', 'cleanup-results', 'cleanup-orphan-list']) show($(id), false);
   for (const id of ['rename-notices', 'split-notices', 'cleanup-notices']) $(id).innerHTML = '';
   for (const id of ['btn-execute-rename', 'btn-execute-split', 'btn-execute-cleanup']) show($(id), false);
+  clearStatus('rename-status', 'split-status', 'cleanup-status', 'history-status');
 }
 
 function updateUI() {
@@ -493,14 +548,22 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-async function call(fn) {
+/**
+ * Runs one request to the main process. While it runs, the clicked button shows a spinner
+ * and the card shows "Working…", so long operations never look frozen.
+ */
+async function call(fn, { button = null, statusId = null } = {}) {
   setBusy(true);
+  if (button) { button.classList.add('is-working'); button.setAttribute('aria-busy', 'true'); }
+  if (statusId) setStatus(statusId, 'working', [t('status-working')]);
   try {
     return await fn();
   } catch (err) {
     log(t('err-UNEXPECTED', { message: err.message }), 'error');
     return { ok: false, code: 'UNEXPECTED', message: err.message };
   } finally {
+    if (button) { button.classList.remove('is-working'); button.removeAttribute('aria-busy'); }
+    if (statusId) clearStatus(statusId);
     setBusy(false);
   }
 }
@@ -520,7 +583,7 @@ async function refreshFolderState() {
 
 async function selectFolder() {
   const res = await call(() => window.api.selectFolder());
-  if (!res.ok) return log(errorText(res), 'error');
+  if (!res.ok) return fail('folder-status', res);
   if (res.cancelled) return log(t('log-folder-select-cancel'), 'system');
   $('folder-path').value = res.folderPath;
   await verifyFolder();
@@ -531,9 +594,10 @@ async function verifyFolder() {
   state.folder = null;
   state.undoable = null;
   state.interrupted = false;
-  const res = await call(() => window.api.checkFolder($('folder-path').value));
+  clearStatus('folder-status');
+  const res = await call(() => window.api.checkFolder($('folder-path').value), { button: $('btn-verify-path') });
   if (!res.ok) {
-    log(errorText(res), 'error');
+    fail('folder-status', res);
     updateUI();
     return;
   }
@@ -551,8 +615,8 @@ async function verifyFolder() {
 async function analyzeRename() {
   resetResults();
   log(t('log-analyze-start'), 'system');
-  const res = await call(() => window.api.analyzeRename(state.folder));
-  if (!res.ok) return log(errorText(res), 'error');
+  const res = await call(() => window.api.analyzeRename(state.folder), { button: $('btn-analyze-rename'), statusId: 'rename-status' });
+  if (!res.ok) return fail('rename-status', res);
   state.plans.rename = res;
 
   $('rename-pairs-count').textContent = res.pairs;
@@ -580,13 +644,14 @@ async function executeRename() {
     sortOrder: $('rename-sort').value,
     merge: $('rename-merge').checked
   };
-  const prep = await call(() => window.api.prepareRename(plan.planId, options));
-  if (!prep.ok) return log(errorText(prep), 'error');
+  const prep = await call(() => window.api.prepareRename(plan.planId, options), { button: $('btn-execute-rename'), statusId: 'rename-status' });
+  if (!prep.ok) return fail('rename-status', prep);
 
   if (!prep.canExecute) {
     if (prep.conflictCount) {
       log(tText('notice-conflicts'), 'error');
       prep.conflicts.forEach(c => log('  ' + c.file, 'error'));
+      setStatus('rename-status', 'error', [tText('notice-conflicts')], [fileList(prep.conflicts.map(c => c.file))]);
       await confirmDialog({
         title: t('confirm-rename-title'),
         paragraphs: [tText('notice-conflicts')],
@@ -596,6 +661,7 @@ async function executeRename() {
       });
     } else {
       log(t('err-NOTHING_TO_DO'), 'warning');
+      setStatus('rename-status', 'info', [t('err-NOTHING_TO_DO')]);
     }
     return;
   }
@@ -613,15 +679,17 @@ async function executeRename() {
     okLabel: t('confirm-rename-ok', { count: prep.total }),
     typedCount: prep.requiresTypedConfirmation ? prep.total : null
   });
-  if (confirmation === null) return log(t('log-cancelled'), 'system');
+  if (confirmation === null) return cancelled('rename-status');
 
-  const res = await call(() => window.api.executeRename(prep.prepareId, confirmation));
+  const res = await call(() => window.api.executeRename(prep.prepareId, confirmation), { button: $('btn-execute-rename'), statusId: 'rename-status' });
   resetResults();
   if (!res.ok) {
-    log(errorText(res), 'error');
+    fail('rename-status', res);
   } else {
     log(t('log-rename-success', { count: res.renamed }), 'success');
-    if (res.movedDirs && res.movedDirs.length) log(t('log-rename-dirs', { n: res.movedDirs.length }), 'info');
+    const dirs = res.movedDirs && res.movedDirs.length ? t('log-rename-dirs', { n: res.movedDirs.length }) : null;
+    if (dirs) log(dirs, 'info');
+    setStatus('rename-status', 'success', [t('log-rename-success', { count: res.renamed }), dirs, t('status-rename-next')]);
   }
   await refreshFolderState();
 }
@@ -632,8 +700,8 @@ async function executeRename() {
 async function analyzeSplit() {
   resetResults();
   log(t('log-analyze-start'), 'system');
-  const res = await call(() => window.api.analyzeSplit(state.folder));
-  if (!res.ok) return log(errorText(res), 'error');
+  const res = await call(() => window.api.analyzeSplit(state.folder), { button: $('btn-analyze-split'), statusId: 'split-status' });
+  if (!res.ok) return fail('split-status', res);
   state.plans.split = res;
 
   $('split-jpg-count').textContent = res.jpgCount;
@@ -648,7 +716,10 @@ async function analyzeSplit() {
     notice(box, 'danger', 'block-' + b);
     if (b === 'NAME_CONFLICTS') box.appendChild(fileList(res.conflicts));
   });
-  if (res.total === 0 && res.blockers.length === 0) log(t('err-NOTHING_TO_DO'), 'warning');
+  if (res.total === 0 && res.blockers.length === 0) {
+    log(t('err-NOTHING_TO_DO'), 'warning');
+    setStatus('split-status', 'info', [t('err-NOTHING_TO_DO')]);
+  }
   if (res.requiresTypedConfirmation) notice(box, 'warning', 'notice-LARGE_OPERATION');
   show($('btn-execute-split'), res.canExecute);
   updateUI();
@@ -664,15 +735,19 @@ async function executeSplit() {
     typedCount: plan.requiresTypedConfirmation ? plan.total : null,
     danger: false
   });
-  if (confirmation === null) return log(t('log-cancelled'), 'system');
+  if (confirmation === null) return cancelled('split-status');
 
-  const res = await call(() => window.api.executeSplit(plan.planId, confirmation));
+  const res = await call(() => window.api.executeSplit(plan.planId, confirmation), { button: $('btn-execute-split'), statusId: 'split-status' });
   resetResults();
   if (!res.ok) {
-    log(errorText(res), 'error');
+    fail('split-status', res);
   } else {
-    log(t('log-split-success', { jpg: res.movedJpg, heif: res.movedHeif, raw: res.movedRaw }), 'success');
+    const done = t('log-split-success', { jpg: res.movedJpg, heif: res.movedHeif, raw: res.movedRaw });
+    log(done, 'success');
     logFailures(res.failures);
+    const failed = res.failures && res.failures.length;
+    setStatus('split-status', failed ? 'warning' : 'success',
+      [done, failed ? t('status-failures', { n: res.failures.length }) : null, t('status-split-next')]);
   }
   await refreshFolderState();
 }
@@ -683,8 +758,8 @@ async function executeSplit() {
 async function analyzeCleanup() {
   resetResults();
   log(t('log-analyze-start'), 'system');
-  const res = await call(() => window.api.analyzeCleanup(state.folder));
-  if (!res.ok) return log(errorText(res), 'error');
+  const res = await call(() => window.api.analyzeCleanup(state.folder), { button: $('btn-analyze-cleanup'), statusId: 'cleanup-status' });
+  if (!res.ok) return fail('cleanup-status', res);
   state.plans.cleanup = res;
 
   const box = $('cleanup-notices');
@@ -703,6 +778,7 @@ async function analyzeCleanup() {
       log(t('log-cleanup-detected', { count: res.orphans.length }), 'warning');
     } else if (!res.blockers.length) {
       log(t('log-cleanup-none'), 'success');
+      setStatus('cleanup-status', 'success', [t('log-cleanup-none')]);
     }
     const percent = res.rawCount ? Math.round((res.orphans.length / res.rawCount) * 100) : 0;
     (res.warnings || []).forEach(w => notice(box, w === 'RAW_OUTSIDE_RAW_FOLDER' ? 'info' : 'warning', 'notice-' + w,
@@ -729,17 +805,31 @@ async function executeCleanup() {
     okLabel: t('confirm-cleanup-ok', { count: plan.orphans.length }),
     typedCount: plan.requiresTypedConfirmation ? plan.orphans.length : null
   });
-  if (confirmation === null) return log(t('log-cancelled'), 'system');
+  if (confirmation === null) return cancelled('cleanup-status');
 
-  const res = await call(() => window.api.executeCleanup(plan.planId, confirmation));
+  const res = await call(() => window.api.executeCleanup(plan.planId, confirmation), { button: $('btn-execute-cleanup'), statusId: 'cleanup-status' });
   resetResults();
   if (!res.ok) {
-    log(errorText(res), 'error');
+    fail('cleanup-status', res);
   } else {
     log(t('log-cleanup-success', { count: res.moved, path: res.batchDir }), 'success');
     logFailures(res.failures);
+    const failed = res.failures && res.failures.length;
+    const openBtn = el('button', { cls: 'btn btn-secondary', text: t('open-trash-btn') });
+    openBtn.id = 'btn-status-open-trash';
+    openBtn.addEventListener('click', openTrash);
+    setStatus('cleanup-status', failed ? 'warning' : 'success', [
+      t('status-cleanup-done', { count: res.moved }),
+      failed ? t('status-failures', { n: res.failures.length }) : null,
+      t('status-cleanup-next', { trash: TRASH_NAME })
+    ], [openBtn]);
   }
   await refreshFolderState();
+}
+
+function cancelled(statusId) {
+  log(t('log-cancelled'), 'system');
+  setStatus(statusId, 'info', [t('log-cancelled')]);
 }
 
 function logFailures(failures) {
@@ -762,14 +852,16 @@ async function undoLast() {
   });
   if (confirmation === null) return log(t('log-cancelled'), 'system');
 
-  const res = await call(() => window.api.undoLast(state.folder, u.batch));
   resetResults();
+  const res = await call(() => window.api.undoLast(state.folder, u.batch), { button: $('btn-undo'), statusId: 'history-status' });
   if (!res.ok) {
-    log(errorText(res), 'error');
+    fail('history-status', res);
   } else if (res.undoOk) {
     log(t('log-undo-success', { count: res.restored }), 'success');
+    setStatus('history-status', 'success', [t('log-undo-success', { count: res.restored })]);
   } else {
     log(t('log-undo-partial', { count: res.restored, n: res.problems.length }), 'warning');
+    setStatus('history-status', 'warning', [t('log-undo-partial', { count: res.restored, n: res.problems.length }), t('status-see-log')]);
     res.problems.slice(0, 50).forEach(p => {
       const key = TRANSLATIONS.en['problem-' + p.code] ? 'problem-' + p.code : 'problem-other';
       log('  ' + t(key, { file: p.file, code: p.code }), 'warning');
@@ -781,7 +873,10 @@ async function undoLast() {
 async function openTrash() {
   if (!state.folder) return;
   const res = await window.api.openTrash(state.folder);
-  if (!res.ok) log(errorText(res), 'warning');
+  if (!res.ok) {
+    log(errorText(res), 'warning');
+    setStatus('history-status', 'warning', [errorText(res)]);
+  }
 }
 
 // -------------------------------------------------------------------------------------
@@ -927,6 +1022,7 @@ async function init() {
   $('folder-path').addEventListener('keydown', e => { if (e.key === 'Enter') verifyFolder(); });
   // Typing a different path invalidates the checked folder.
   $('folder-path').addEventListener('input', () => {
+    clearStatus('folder-status');
     if (state.folder) {
       state.folder = null;
       resetResults();

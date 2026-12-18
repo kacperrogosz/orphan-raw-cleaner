@@ -49,10 +49,15 @@ app.whenReady().then(async () => {
     await js('document.getElementById("folder-path").value = "C:\\\\"');
     await click('btn-verify-path');
     check('drive root refused', !(await visible('path-verified-badge')));
+    check('folder error shown under the folder box (not only in the log)',
+      (await visible('folder-status')) && (await text('folder-status')).includes('whole drive'));
+    await shot('01b-folder-error');
 
     await js(`document.getElementById("folder-path").value = ${JSON.stringify(sessionDir)}`);
     await click('btn-verify-path');
     check('session folder accepted', await visible('path-verified-badge'));
+    check('folder error cleared after a good folder', !(await visible('folder-status')));
+    check('culling hint shown in step 3', (await js('return document.querySelector(".cull-hint").textContent')).includes('photo viewer'));
 
     // Step 1: rename & merge
     await click('btn-analyze-rename');
@@ -70,6 +75,10 @@ app.whenReady().then(async () => {
     await click('btn-execute-split');
     await confirmOk();
     check('split: 10 JPG + 10 RAW', count('JPG') === 10 && count('RAW') === 10, `(JPG ${count('JPG')}, RAW ${count('RAW')})`);
+    check('split result + "cull next" shown in the card',
+      (await visible('split-status')) && (await text('split-status')).includes('photo viewer'));
+    await sleep(500);
+    await shot('02b-after-split');
 
     // Cull: the "photographer" deletes 3 JPGs
     for (const n of [2, 5, 9]) fs.rmSync(path.join(sessionDir, 'JPG', `Test_${n}.jpg`));
@@ -91,6 +100,10 @@ app.whenReady().then(async () => {
     const batch = fs.readdirSync(trash).find(n => n.startsWith('cleanup_'));
     check('orphans in trash with manifest', !!batch && count('_OrphanRawCleaner_Trash', batch, 'RAW') === 3 &&
       fs.existsSync(path.join(trash, batch, 'manifest.csv')));
+    check('cleanup result + trash guidance shown in the card',
+      (await visible('cleanup-status')) && (await text('cleanup-status')).includes('_OrphanRawCleaner_Trash') &&
+      !!(await js('return !!document.getElementById("btn-status-open-trash")')));
+    await sleep(500);
     await shot('05-after-cleanup');
 
     // Undo cleanup
@@ -98,6 +111,14 @@ app.whenReady().then(async () => {
     await shot('06-undo-confirm');
     await confirmOk();
     check('undo restores 10 RAW', count('RAW') === 10, `(found ${count('RAW')})`);
+    check('undo result shown under the Undo bar',
+      (await visible('history-status')) && (await text('history-status')).includes('restored'));
+
+    // How the "working" state looks (display only; nothing runs)
+    await js(`setStatus('cleanup-status', 'working', [t('status-working')]); document.getElementById('btn-analyze-cleanup').classList.add('is-working'); document.getElementById('btn-analyze-cleanup').disabled = true; document.getElementById('cleanup-status').scrollIntoView()`);
+    await sleep(200);
+    await shot('08-working-state');
+    await js(`clearStatus('cleanup-status'); document.getElementById('btn-analyze-cleanup').classList.remove('is-working'); updateUI(); window.scrollTo(0, 0)`);
 
     // Polish UI renders
     await js('document.getElementById("btn-lang-toggle").click()');
