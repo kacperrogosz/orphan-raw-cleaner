@@ -149,7 +149,7 @@ async function getInterrupted(root) {
  * or still at the original place) and moves it back. Never overwrites: if the original
  * location is taken, that file stays where it is and is reported.
  */
-async function undoLast(root, { appVersion } = {}) {
+async function undoLast(root, { appVersion, finishWhenOnlyMissing = false } = {}) {
   const item = await getUndoable(root);
   if (!item) return { ok: false, code: 'NOTHING_TO_UNDO' };
   const { batchDir, manifest } = item;
@@ -239,11 +239,18 @@ async function undoLast(root, { appVersion } = {}) {
     try { await fs.rmdir(dir); } catch (err) { /* not empty or in use: leave it */ }
   }
 
-  manifest.status = problems.length === 0 ? 'undone' : 'undo-partial';
+  // A14: a file that is missing everywhere (typically a JPG the user deleted while culling) can never
+  // be restored, so trying this Undo again can't help. With finishWhenOnlyMissing (the user's Undo
+  // button), such an operation counts as finished, and the next Undo moves on to the older operation.
+  // Problems the user CAN fix (original place taken, a file locked) keep it 'undo-partial' for a retry.
+  // The missing files stay listed in the manifest (state 'missing') and in manifest.csv.
+  const retryable = problems.filter(p => p.code !== 'FILE_MISSING');
+  const finished = problems.length === 0 || (finishWhenOnlyMissing && retryable.length === 0);
+  manifest.status = finished ? 'undone' : 'undo-partial';
   manifest.undoneAt = new Date().toISOString();
   manifest.undoneByVersion = appVersion || 'unknown';
   await writeManifest(batchDir, manifest);
-  return { ok: problems.length === 0, code: problems.length ? 'UNDO_PARTIAL' : 'UNDONE', operation: manifest.operation, restored, problems, batchDir };
+  return { ok: problems.length === 0, finished, code: problems.length ? 'UNDO_PARTIAL' : 'UNDONE', operation: manifest.operation, restored, problems, batchDir };
 }
 
 module.exports = {

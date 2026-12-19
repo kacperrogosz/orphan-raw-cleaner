@@ -197,6 +197,8 @@ const TRANSLATIONS = {
     'log-failures': '{n} files could not be moved (details in manifest.csv in the trash folder):',
     'log-undo-success': 'Undo complete: {count} files restored.',
     'log-undo-partial': 'Undo incomplete: {count} files restored, {n} problems:',
+    'status-undo-missing': "{n} files were not found, for example JPGs you deleted while culling. Only those couldn't be restored. Details are in History below (Show details).",
+    'log-undo-missing': '{n} files were not found, so they could not be restored:',
     'problem-FILE_MISSING': 'missing: {file}',
     'problem-ORIGINAL_OCCUPIED': 'original place already taken: {file}',
     'problem-other': '{code}: {file}'
@@ -377,6 +379,8 @@ const TRANSLATIONS = {
     'log-failures': 'Nie udało się przenieść plików: {n} (szczegóły w manifest.csv w folderze kosza):',
     'log-undo-success': 'Cofnięto operację: przywrócono pliki ({count}).',
     'log-undo-partial': 'Cofnięcie niepełne: przywrócono pliki ({count}), problemy ({n}):',
+    'status-undo-missing': 'Nie znaleziono plików: {n}, np. JPG usuniętych podczas selekcji. Tylko ich nie dało się przywrócić. Szczegóły są w Historii poniżej (Pokaż szczegóły).',
+    'log-undo-missing': 'Nie znaleziono plików ({n}), więc nie zostały przywrócone:',
     'problem-FILE_MISSING': 'brak pliku: {file}',
     'problem-ORIGINAL_OCCUPIED': 'pierwotne miejsce jest zajęte: {file}',
     'problem-other': '{code}: {file}'
@@ -1022,6 +1026,13 @@ async function undoLast() {
   } else if (res.undoOk) {
     log(t('log-undo-success', { count: res.restored }), 'success');
     setStatus('history-status', 'success', [t('log-undo-success', { count: res.restored })]);
+  } else if (res.finished) {
+    // A14: only files that exist nowhere (e.g. culled JPGs) are missing. The operation is finished,
+    // and the next Undo goes to the older operation.
+    log(t('log-undo-success', { count: res.restored }), 'success');
+    log(t('log-undo-missing', { n: res.problems.length }), 'info');
+    res.problems.slice(0, 50).forEach(p => log('  ' + p.file, 'info'));
+    setStatus('history-status', 'success', [t('log-undo-success', { count: res.restored }), t('status-undo-missing', { n: res.problems.length })]);
   } else {
     log(t('log-undo-partial', { count: res.restored, n: res.problems.length }), 'warning');
     setStatus('history-status', 'warning', [t('log-undo-partial', { count: res.restored, n: res.problems.length }), t('status-see-log')]);

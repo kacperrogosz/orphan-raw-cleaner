@@ -327,8 +327,8 @@ handle('history:undo', async ({ folderPath, batch, confirmation }) => {
   if (!undoable || undoable.batch !== batch) throw new SafetyError('PLAN_EXPIRED');
   if (confirmation !== true) throw new SafetyError('CONFIRMATION_MISMATCH');
   clearPlans();
-  const result = await history.undoLast(root, { appVersion: appVersion() });
-  return { ok: true, undoOk: result.ok, operation: result.operation, restored: result.restored, problems: result.problems || [] };
+  const result = await history.undoLast(root, { appVersion: appVersion(), finishWhenOnlyMissing: true });
+  return { ok: true, undoOk: result.ok, finished: !!result.finished, operation: result.operation, restored: result.restored, problems: result.problems || [] };
 }, { exclusive: true });
 
 // ---------------------------------------------------------------------------
