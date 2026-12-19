@@ -33,9 +33,9 @@ Supported: JPG, HEIF (HEIC/HEIF/HIF) and RAW from Sony (ARW), Canon (CR2, CR3), 
 - **Wrong-folder protection.**
   - Refused: whole drives, Windows and program folders, main user folders (Pictures, Desktop…), code folders, and folders with a Lightroom catalog or Capture One session.
   - Folders that don't look like one shoot get a warning and need an extra "I'm sure" tick.
-- **No surprises.** Clean up is blocked when the JPG folder is empty. If anything in the folder changed after the analysis, nothing happens.
+- **No surprises.** Clean up is blocked when the JPG folder is empty. If anything in the folder changed after the app checked it, nothing happens.
 - **Only photos are touched.** Videos, documents and unknown file types stay where they are. The image data and metadata of your photos are never changed.
-- **Offline and private.** No internet connection, no account, no telemetry.
+- **Offline and private.** No internet connection, no account, no tracking.
 - **Tested and open.** Automated tests check these rules, and the app was tested on a copy of a real shoot. Anyone can read the code here.
 
 Still, always keep a backup of your photos (for example, the memory card) before using any program that moves files. The app is provided "as is", without warranty (see [LICENSE](LICENSE)).
@@ -52,7 +52,7 @@ Two versions:
 - **Installer** (`Orphan-Raw-Cleaner-Setup-1.0.0.exe`, recommended): installs for your user only, no admin password needed.
 - **Portable** (`Orphan-Raw-Cleaner-Portable-1.0.0.exe`): runs without installing, from any folder or USB stick. Starts a little slower.
 
-**"Windows protected your PC"?** The app isn't code-signed yet, so Windows warns about it. Click **More info**, check that the name is Orphan Raw Cleaner, then click **Run anyway**. To check that your file is genuine, compare its SHA-256 checksum (`Get-FileHash` in PowerShell) with the one on the release page.
+**"Windows protected your PC"?** The app isn't code-signed yet, so Windows warns about it. Click **More info**, check that the name is Orphan Raw Cleaner, then click **Run anyway**. Optional: to check that your file is genuine, compare its SHA-256 checksum (`Get-FileHash` in PowerShell) with the one on the release page.
 
 Uninstalling removes only the app, never your photos or trash folders.
 
@@ -74,7 +74,7 @@ Please use [GitHub Issues](https://github.com/kacperrogosz/orphan-raw-cleaner/is
 
 ## Privacy
 
-Orphan Raw Cleaner doesn't collect, store or send any personal data. It runs only on your computer and opens no network connection. It remembers only your language, light/dark choice and the last folder you opened, in your Windows user profile.
+Orphan Raw Cleaner doesn't collect or send any personal data. It runs only on your computer and opens no network connection. It remembers only your language, light/dark choice and the last folder you opened, in your Windows user profile.
 
 ## For developers
 
