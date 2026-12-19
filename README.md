@@ -1,12 +1,16 @@
-# Orphan Raw Cleaner
+<img src="docs/images/icon.png" alt="" width="96" align="left">
 
-<!-- TODO before release: logo image + one screenshot or GIF made from the fake demo session (never real photos). -->
+# Orphan Raw Cleaner
 
 **Cull your JPGs, and the matching RAWs follow.**
 
+<br clear="left">
+
+**[Download free on Ko-fi](https://ko-fi.com/s/c990496a53)** · Windows 10/11 (64-bit) · [FAQ](FAQ.md)
+
 A free Windows app for photographers who shoot RAW + JPG (or RAW + HEIF). Pick your best shots by deleting the ones you don't want from the light JPG files, in any photo viewer (photographers call this *culling*). The app then finds every RAW whose JPG is gone (an "orphaned" RAW) and moves it to a trash folder inside the shoot folder. **Nothing is ever deleted, and every step can be undone.**
 
-> **Status:** being prepared for the first public release (v1.0.0). Not ready for use yet.
+![Orphan Raw Cleaner: choose a shoot folder, then Rename, Split and Clean up](docs/images/screenshot.png)
 
 ## How it works
 
@@ -38,11 +42,15 @@ Still, always keep a backup of your photos (for example, the memory card) before
 
 ## Download
 
-<!-- TODO before release: Ko-fi link first (https://ko-fi.com/s/c990496a53), then GitHub Releases. Check the file names against the real build. -->
-Coming soon: on Ko-fi (free) and on the [Releases](https://github.com/kacperrogosz/orphan-raw-cleaner/releases) page. Windows 10/11 (64-bit).
+Free, for Windows 10/11 (64-bit):
 
-- **Installer** (recommended): installs for your user only, no admin password needed.
-- **Portable .exe**: runs without installing.
+- **[Ko-fi](https://ko-fi.com/s/c990496a53)**: the easiest way. Click the download button; no payment needed.
+- **[GitHub Releases](https://github.com/kacperrogosz/orphan-raw-cleaner/releases/latest)**: the same files, with their checksums.
+
+Two versions:
+
+- **Installer** (`Orphan-Raw-Cleaner-Setup-1.0.0.exe`, recommended): installs for your user only, no admin password needed.
+- **Portable** (`Orphan-Raw-Cleaner-Portable-1.0.0.exe`): runs without installing, from any folder or USB stick. Starts a little slower.
 
 **"Windows protected your PC"?** The app isn't code-signed yet, so Windows warns about it. Click **More info**, check that the name is Orphan Raw Cleaner, then click **Run anyway**. To check that your file is genuine, compare its SHA-256 checksum (`Get-FileHash` in PowerShell) with the one on the release page.
 
