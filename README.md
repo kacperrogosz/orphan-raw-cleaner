@@ -1,52 +1,71 @@
 # Orphan Raw Cleaner
 
+<!-- TODO before release: logo image + one screenshot or GIF made from the fake demo session (never real photos). -->
+
 **Cull your JPGs, and the matching RAWs follow.**
 
-Orphan Raw Cleaner is a free Windows app for photographers who shoot RAW + JPG (or RAW + HEIF). You select your keepers by browsing the lightweight JPGs and deleting the shots you don't want. The app then finds every RAW file whose JPG is gone (an "orphaned" RAW). It moves those RAWs to a trash folder inside your session folder, where you can restore them.
+A free Windows app for photographers who shoot RAW + JPG (or RAW + HEIF). Cull by deleting the shots you don't want from the light JPG files, in any photo viewer. The app then finds every RAW whose JPG is gone (an "orphaned" RAW) and moves it to a trash folder inside the shoot folder. **Nothing is ever deleted, and every step can be undone.**
 
 > **Status:** being prepared for the first public release (v1.0.0). Not ready for use yet.
 
-## Features
+## How it works
 
-1. **Rename & Merge (optional):** gives every shot in a session consistent numbered names (e.g. `Wedding_1.jpg` + `Wedding_1.arw` + `Wedding_1.xmp`). Useful when you shot with several cameras or memory cards and file names repeat. It can also gather photos from subfolders into one folder.
-2. **Split JPG / RAW:** moves JPG files into a `JPG` subfolder, HEIF files into `HEIF`, and RAW files (with their `.xmp` sidecars) into `RAW`.
-3. **Clean Up Orphaned RAWs:** after culling the `JPG` (or `HEIF`) folder, finds RAW files without a matching JPG/HEIF and moves them to the `_OrphanRawCleaner_Trash` folder.
-4. **Undo:** reverses the last operation, then the one before, and so on.
+1. Copy one shoot from your memory card(s) into a folder, and choose that folder in the app.
+2. **Rename** *(optional)*: gives every shot a numbered name, such as `Wedding_1.jpg` + `Wedding_1.arw` + `Wedding_1.xmp`. This is useful with several cameras or cards. It can also gather photos from subfolders.
+3. **Split JPG / RAW** *(optional)*: moves the files into `JPG`, `HEIF` and `RAW` subfolders (`.xmp` files go with their RAW). If you split by hand, name the folders exactly `JPG` (or `HEIF`) and `RAW`.
+4. **Cull**: open the `JPG` folder in any photo viewer and delete the shots you don't want.
+5. **Clean up orphaned RAWs**: the RAWs of the deleted shots move to `_OrphanRawCleaner_Trash`.
+6. Check the result. Once you're sure, delete `_OrphanRawCleaner_Trash` yourself to free the space.
 
-Supported: JPG, HEIF (HEIC/HIF) and RAW from Sony (ARW), Canon (CR2, CR3), Nikon (NEF), Fujifilm (RAF), Panasonic (RW2), Olympus (ORF) and DNG.
+Supported: JPG, HEIF (HEIC/HEIF/HIF) and RAW from Sony (ARW), Canon (CR2, CR3), Nikon (NEF), Fujifilm (RAF), Panasonic (RW2), Olympus/OM System (ORF) and DNG.
 
-## Typical workflow
+## Your photos are safe
 
-1. Copy a photo session from your memory card(s) into one folder.
-2. *(Optional)* **Rename & Merge** to get unique, numbered file names.
-3. **Split JPG / RAW**.
-4. Open the `JPG` folder in any photo viewer and delete the shots you don't want.
-5. **Clean Up Orphaned RAWs**: the RAWs of deleted shots move to `_OrphanRawCleaner_Trash`.
-6. Check the result. Once you're sure, delete `_OrphanRawCleaner_Trash` yourself.
+- **Nothing is deleted.** Files are only moved, never overwritten, and only inside the folder you chose. Only you delete the trash folder.
+- **Undo for every step.** Before any file moves, the app saves a restore record (`manifest.json` + `manifest.csv`, readable in Excel). **Undo** puts files back, newest step first, even after a crash, a power cut or a restart.
+- **You see everything first.** Each step shows what it will change (every RAW to be moved is listed by name) and waits for your OK. Big or unusual changes (over 1,000 files, or more than half of all RAWs) need you to type the number of files.
+- **Your picks are protected.** A RAW is kept if a JPG/HEIF with the same name exists anywhere in the shoot folder (for example in `JPG/Best` or `Selects`), or if a JPG was shot at the same moment. Clean up only looks inside the `RAW` folder.
+- **Wrong-folder protection.**
+  - Refused: whole drives, Windows and program folders, main user folders (Pictures, Desktop…), code folders, and folders with a Lightroom catalog or Capture One session.
+  - Folders that don't look like one shoot get a warning and need an extra "I'm sure" tick.
+- **No surprises.** Clean up is blocked when the JPG folder is empty. If anything in the folder changed after the analysis, nothing happens.
+- **Only photos are touched.** Videos, documents and unknown file types stay where they are. The image data and metadata of your photos are never changed.
+- **Offline and private.** No internet connection, no account, no telemetry.
+- **Tested and open.** Automated tests check these rules, and the app was tested on a copy of a real shoot. Anyone can read the code here.
 
-## Safety
-
-- **Nothing is ever deleted.** Files are only moved, and the trash folder lives inside your session folder.
-- **Undo for everything.** Each operation writes a manifest (`manifest.json` + `manifest.csv`) *before* touching any file. Undo uses it to put every file back, even after a crash or power loss.
-- **Analyze, then confirm.** Every operation shows exactly what it will do and waits for your confirmation. Large or unusual changes (over 1000 files, or more than half of all RAWs) require typing the number of files.
-- **Safety locks.**
-  - Whole drives, system folders and main user folders can't be selected.
-  - Cleanup is blocked when the JPG/HEIF folder is empty.
-  - Files are never overwritten.
-  - If anything in the folder changed after the analysis, nothing happens.
-- **Offline and private.** No internet connection, no accounts, no telemetry.
-- **Tested.** Automated tests check these guarantees (`npm test`).
-- **Open source.** Anyone can read the code in this repository.
-
-Always keep a backup of your photos before using any software that moves files.
+Still, always keep a backup of your photos (for example, the memory card) before using any program that moves files. The app is provided "as is", without warranty (see [LICENSE](LICENSE)).
 
 ## Download
 
-Coming soon on the [Releases](https://github.com/kacperrogosz/orphan-raw-cleaner/releases) page. Windows 10/11 (64-bit).
+<!-- TODO before release: Gumroad link first, then GitHub Releases. Check the file names against the real build. -->
+Coming soon: on Gumroad (free, enter $0) and on the [Releases](https://github.com/kacperrogosz/orphan-raw-cleaner/releases) page. Windows 10/11 (64-bit).
+
+- **Installer** (recommended): installs for your user only, no admin password needed.
+- **Portable .exe**: runs without installing.
+
+**"Windows protected your PC"?** The app isn't code-signed yet, so Windows warns about it. Click **More info**, check that the name is Orphan Raw Cleaner, then click **Run anyway**. To check that your file is genuine, compare its SHA-256 checksum (`Get-FileHash` in PowerShell) with the one on the release page.
+
+Uninstalling removes only the app, never your photos or trash folders.
+
+## Questions
+
+Read the **[FAQ](FAQ.md)**: is it safe, how Undo works, Lightroom catalogs, crashes, cloud folders, privacy and more.
+
+**Known limitations**
+
+- Undo goes newest-first, one step at a time.
+- The app never empties its trash folder: you do.
+- Shots that only ever had a RAW (no JPG) look orphaned to Clean up. They're listed by name before anything moves.
+- Files are never moved between two different drives.
+- Only one copy of the app can run at a time.
 
 ## Reporting bugs and ideas
 
-Please use [GitHub Issues](https://github.com/kacperrogosz/orphan-raw-cleaner/issues). A free GitHub account is needed. Security problems: see [SECURITY.md](SECURITY.md).
+Please use [GitHub Issues](https://github.com/kacperrogosz/orphan-raw-cleaner/issues) (a free GitHub account is needed). Security problems: see [SECURITY.md](SECURITY.md).
+
+## Privacy
+
+Orphan Raw Cleaner doesn't collect, store or send any personal data. It runs only on your computer and opens no network connection. It remembers only your language and theme choice, in your Windows user profile.
 
 ## For developers
 

@@ -6,7 +6,8 @@ body:
     attributes:
       value: |
         Thanks for taking the time to report a bug!
-        **Please don't post private information** (full names, client names, private folder paths). You can shorten paths, e.g. `D:\...\Session\RAW`.
+        **Please don't post private information** (full names, client names, private folder paths). You can shorten paths, e.g. `D:\...\Session\RAW`. Please don't attach your photos.
+        **Files missing?** Don't delete `_OrphanRawCleaner_Trash`: everything the app moved is in there, and the app's **Undo** button can put it back.
   - type: dropdown
     id: files-affected
     attributes:
@@ -35,8 +36,8 @@ body:
   - type: textarea
     id: log
     attributes:
-      label: Activity log
-      description: Copy the relevant lines from the app's Activity log (bottom of the window).
+      label: History details
+      description: In the app, click "Show details" under History (bottom of the window) and copy the relevant lines. If files were moved unexpectedly, the manifest.csv file in the _OrphanRawCleaner_Trash folder also helps (shorten private paths).
       render: text
   - type: input
     id: version

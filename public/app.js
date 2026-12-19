@@ -7,6 +7,7 @@
 // =====================================================================================
 
 const BUG_REPORT_URL = 'https://github.com/kacperrogosz/orphan-raw-cleaner/issues';
+const FAQ_URL = 'https://github.com/kacperrogosz/orphan-raw-cleaner/blob/main/FAQ.md';
 const TRASH_NAME = '_OrphanRawCleaner_Trash';
 const LIST_LIMIT = 300; // max file names shown in a list
 
@@ -17,7 +18,7 @@ const TRANSLATIONS = {
   en: {
     'app-title-head': 'Orphan Raw Cleaner',
     'app-subtitle': "Find RAW files whose JPG you deleted, and set them aside safely.",
-    'safety-line': "Files are only moved, never deleted. Undo is always available.",
+    'safety-line': "Files are only moved, never deleted. Every step can be undone.",
     'no-api-warning': '⚠️ This page only works inside the Orphan Raw Cleaner app.',
     'path-header': "Photo session folder",
     'path-verified': 'Folder OK',
@@ -113,6 +114,7 @@ const TRANSLATIONS = {
     'confirm-rename-merge': "All photos will be moved into this folder. Folders left empty will be moved to the trash folder.",
     'confirm-rename-from-folders': 'Photos will be taken out of {n} subfolders.',
     'confirm-rename-undo': 'A record of every change is saved, and you can undo this.',
+    'confirm-catalog': 'If these photos are already in a Lightroom or Capture One catalog, the catalog will lose track of them. Do this before importing.',
     'confirm-rename-ok': 'Rename {count} files',
     'confirm-undo-title': 'Undo the last operation?',
     'confirm-undo-text': '"{op}" from {date} ({count} files) will be reversed: every file goes back to where it was. Files are never overwritten; if a place is already taken, that file stays where it is and is reported.',
@@ -133,8 +135,8 @@ const TRANSLATIONS = {
 
     // blockers (operation not possible)
     'block-INTERRUPTED_OPERATION': '⛔ A previous operation was interrupted. Use Undo first.',
-    'block-NO_KEEPER_FOLDER': "⛔ No \"JPG\" or \"HEIF\" folder found. If you split the files yourself, name the folders JPG and RAW. Otherwise run step 2 first.",
-    'block-NO_RAW_FOLDER': "⛔ No \"RAW\" folder found. If you split the files yourself, name the folders JPG and RAW. Otherwise run step 2 first.",
+    'block-NO_KEEPER_FOLDER': "⛔ No \"JPG\" or \"HEIF\" folder found. Run step 2 first. If you split the files yourself, name the folders exactly JPG (or HEIF) and RAW.",
+    'block-NO_RAW_FOLDER': "⛔ No \"RAW\" folder found. Run step 2 first. If you split the files yourself, name the folders exactly JPG (or HEIF) and RAW.",
     'block-NO_KEEPERS': '⛔ The JPG/HEIF folder is empty. Every RAW would look orphaned, so cleanup is blocked. Make sure your JPG files are there (and fully synced) before continuing.',
     'block-NAME_CONFLICTS': '⛔ Some files already exist in the target folders, so nothing will be moved:',
 
@@ -203,7 +205,7 @@ const TRANSLATIONS = {
   pl: {
     'app-title-head': 'Orphan Raw Cleaner',
     'app-subtitle': "Znajdź pliki RAW, których JPG usunięto, i bezpiecznie odłóż je na bok.",
-    'safety-line': "Pliki są tylko przenoszone, nigdy kasowane. Zawsze możesz cofnąć.",
+    'safety-line': "Pliki są tylko przenoszone, nigdy kasowane. Każdy krok można cofnąć.",
     'no-api-warning': '⚠️ Ta strona działa tylko wewnątrz aplikacji Orphan Raw Cleaner.',
     'path-header': "Folder sesji zdjęciowej",
     'path-verified': 'Folder poprawny',
@@ -296,6 +298,7 @@ const TRANSLATIONS = {
     'confirm-rename-merge': "Wszystkie zdjęcia zostaną przeniesione do tego folderu. Puste foldery trafią do folderu kosza.",
     'confirm-rename-from-folders': 'Zdjęcia zostaną wyjęte z podfolderów: {n}.',
     'confirm-rename-undo': 'Każda zmiana jest zapisywana i można ją cofnąć.',
+    'confirm-catalog': 'Jeśli te zdjęcia są już w katalogu Lightroom lub Capture One, katalog straci do nich dostęp. Zrób to przed importem.',
     'confirm-rename-ok': 'Zmień nazwy ({count})',
     'confirm-undo-title': 'Cofnąć ostatnią operację?',
     'confirm-undo-text': 'Operacja „{op}” z {date} (plików: {count}) zostanie odwrócona: każdy plik wróci na swoje miejsce. Pliki nigdy nie są nadpisywane; jeśli miejsce jest zajęte, plik zostaje tam, gdzie jest, i zostanie to zgłoszone.',
@@ -314,8 +317,8 @@ const TRANSLATIONS = {
     'notice-unchanged': 'ℹ️ Pliki, które już mają właściwą nazwę i zostaną bez zmian: {n}.',
 
     'block-INTERRUPTED_OPERATION': '⛔ Poprzednia operacja została przerwana. Najpierw użyj przycisku Cofnij.',
-    'block-NO_KEEPER_FOLDER': "⛔ Nie ma folderu „JPG” ani „HEIF”. Jeśli rozdzielasz pliki samodzielnie, nazwij foldery JPG i RAW. W przeciwnym razie najpierw wykonaj krok 2.",
-    'block-NO_RAW_FOLDER': "⛔ Nie ma folderu „RAW”. Jeśli rozdzielasz pliki samodzielnie, nazwij foldery JPG i RAW. W przeciwnym razie najpierw wykonaj krok 2.",
+    'block-NO_KEEPER_FOLDER': "⛔ Nie ma folderu „JPG” ani „HEIF”. Najpierw wykonaj krok 2. Jeśli rozdzielasz pliki samodzielnie, nazwij foldery dokładnie JPG (lub HEIF) i RAW.",
+    'block-NO_RAW_FOLDER': "⛔ Nie ma folderu „RAW”. Najpierw wykonaj krok 2. Jeśli rozdzielasz pliki samodzielnie, nazwij foldery dokładnie JPG (lub HEIF) i RAW.",
     'block-NO_KEEPERS': '⛔ Folder JPG/HEIF jest pusty. Każdy RAW wyglądałby na osierocony, więc czyszczenie jest zablokowane. Upewnij się, że pliki JPG są na miejscu (i w pełni zsynchronizowane).',
     'block-NAME_CONFLICTS': '⛔ Niektóre pliki już istnieją w folderach docelowych, więc nic nie zostanie przeniesione:',
 
@@ -819,6 +822,7 @@ async function executeRename() {
   if (options.merge) paragraphs.push(t('confirm-rename-merge'));
   if (options.merge && prep.fromFolders) paragraphs.push(t('confirm-rename-from-folders', { n: prep.fromFolders }));
   if (prep.unchanged) paragraphs.push(tText('notice-unchanged', { n: prep.unchanged }));
+  paragraphs.push(t('confirm-catalog'));
   paragraphs.push(t('confirm-rename-undo'));
   paragraphs.push(t('confirm-rename-text', { count: prep.total }));
   const confirmation = await confirmDialog({
@@ -880,7 +884,7 @@ async function executeSplit() {
   if (!plan) return;
   const confirmation = await confirmDialog({
     title: t('confirm-split-title'),
-    paragraphs: [t('confirm-split-text', { count: plan.total })],
+    paragraphs: [t('confirm-split-text', { count: plan.total }), t('confirm-catalog')],
     okLabel: t('confirm-split-ok', { count: plan.total }),
     typedCount: plan.requiresTypedConfirmation ? plan.total : null,
     danger: false
@@ -1045,64 +1049,74 @@ function getAboutModalContent(lang) {
   if (lang === 'pl') {
     return `
       <h4>Do czego służy</h4>
-      <p>Orphan Raw Cleaner pomaga fotografującym w formacie RAW + JPG (lub HEIF). Selekcję robisz na lekkich plikach JPG/HEIF, a program znajduje pliki RAW, których JPG/HEIF usunięto, i odkłada je na bok. W programie „JPG” oznacza zawsze JPG lub HEIF. Obsługiwane formaty RAW: Sony (ARW), Canon (CR2, CR3), Nikon (NEF), Fujifilm (RAF), Panasonic (RW2), Olympus (ORF) i DNG.</p>
+      <p>Orphan Raw Cleaner pomaga fotografującym w formacie RAW + JPG (lub HEIF). Selekcję robisz na lekkich plikach JPG/HEIF, a program znajduje pliki RAW, których JPG/HEIF usunięto, i odkłada je na bok. W programie „JPG” oznacza zawsze JPG lub HEIF. Obsługiwane formaty RAW: Sony (ARW), Canon (CR2, CR3), Nikon (NEF), Fujifilm (RAF), Panasonic (RW2), Olympus/OM System (ORF) i DNG. Inne typy plików nigdy nie są ruszane.</p>
 
       <h4>Jak to działa</h4>
       <ol>
         <li><strong>Zmiana nazw (krok 1, opcjonalny)</strong>: każde zdjęcie w folderze i jego podfolderach dostaje nazwę z Twoim prefiksem i numerem (np. Ślub_1.jpg + Ślub_1.arw + Ślub_1.xmp), więc nazwy z kilku aparatów lub kart się nie powtarzają. Kolejność wg czasu wykonania bierze datę z EXIF, a gdy jej brak, datę pliku. Opcja „Zbierz zdjęcia z podfolderów” przenosi wszystko do wybranego folderu; puste foldery trafiają do folderu kosza.</li>
-        <li><strong>Rozdziel JPG / RAW (krok 2, opcjonalny)</strong>: pliki leżące bezpośrednio w folderze trafiają do podfolderów <code>JPG</code>, <code>HEIF</code> i <code>RAW</code> (pliki .xmp razem ze swoimi RAW). Jeśli jakaś nazwa jest już zajęta, nic nie zostanie przeniesione. Rozdzielasz pliki samodzielnie? Nazwij foldery <code>JPG</code> (lub <code>HEIF</code>) i <code>RAW</code>, a krok 2 możesz pominąć.</li>
+        <li><strong>Rozdziel JPG / RAW (krok 2, opcjonalny)</strong>: pliki leżące bezpośrednio w folderze trafiają do podfolderów <code>JPG</code>, <code>HEIF</code> i <code>RAW</code> (pliki .xmp razem ze swoimi RAW). Jeśli jakaś nazwa jest już zajęta, nic nie zostanie przeniesione. Rozdzielasz pliki samodzielnie? Nazwij foldery dokładnie <code>JPG</code> (lub <code>HEIF</code>) i <code>RAW</code>, a krok 2 możesz pominąć.</li>
         <li><strong>Selekcja</strong>: otwórz folder <code>JPG</code> (lub <code>HEIF</code>) w dowolnej przeglądarce zdjęć i usuń nieudane ujęcia.</li>
-        <li><strong>Sprzątanie osieroconych RAW (krok 3)</strong>: program znajduje w folderze <code>RAW</code> pliki bez JPG/HEIF o tej samej nazwie (RAW z JPG o innej nazwie, ale tym samym czasie wykonania, jest zachowywany) i przenosi je do folderu <code>${TRASH_NAME}</code>.</li>
+        <li><strong>Sprzątanie osieroconych RAW (krok 3)</strong>: program sprawdza pliki w folderze <code>RAW</code> i przenosi do folderu <code>${TRASH_NAME}</code> każdy RAW, który nie ma JPG/HEIF o tej samej nazwie. RAW zostaje, jeśli JPG/HEIF o jego nazwie leży gdziekolwiek w folderze (np. w <code>Selects</code>) albo jeśli JPG o innej nazwie zrobiono w tej samej chwili. Zdjęcia, które od początku miały tylko RAW, też zostaną przeniesione, więc przed potwierdzeniem sprawdź listę.</li>
         <li>Sprawdź wynik. Gdy masz pewność, sam usuń folder <code>${TRASH_NAME}</code>.</li>
       </ol>
 
       <h4>Bezpieczeństwo Twoich zdjęć</h4>
       <ul>
-        <li><strong>Nic nie jest kasowane</strong>: pliki są tylko przenoszone do folderu <code>${TRASH_NAME}</code> wewnątrz wybranego folderu.</li>
-        <li><strong>Cofnij</strong>: każda operacja zapisuje dokładną listę zmian (manifest.json i manifest.csv), a przycisk Cofnij przywraca pliki na miejsce.</li>
-        <li><strong>Najpierw analiza i potwierdzenie</strong>: program pokazuje, co zmieni, i nic nie robi bez Twojego potwierdzenia.</li>
-        <li><strong>Blokady bezpieczeństwa</strong>: program nie pozwala wybrać całego dysku ani folderów systemowych, blokuje sprzątanie, gdy folder JPG jest pusty, i nigdy nie nadpisuje plików.</li>
+        <li><strong>Nic nie jest kasowane</strong>: pliki są tylko przenoszone, nigdy nadpisywane, do folderu <code>${TRASH_NAME}</code> wewnątrz wybranego folderu. Przenoszone są tylko zdjęcia i ich pliki .xmp; filmy i inne pliki zostają na miejscu.</li>
+        <li><strong>Cofnij</strong>: zanim jakikolwiek plik zostanie przeniesiony, każdy krok zapisuje dokładną listę zmian (manifest.json i manifest.csv). Przycisk Cofnij przywraca pliki, zaczynając od ostatniego kroku, także po awarii lub braku prądu. Działa, dopóki istnieje folder kosza: jego usunięcie jest ostateczne.</li>
+        <li><strong>Najpierw analiza i potwierdzenie</strong>: program pokazuje, co zmieni, i nic nie robi bez Twojego potwierdzenia. Przy dużych zmianach trzeba wpisać liczbę plików.</li>
+        <li><strong>Sprawdzanie folderu</strong>: nie można wybrać całego dysku, folderów systemowych ani głównych folderów użytkownika, folderów z kodem ani folderów z katalogiem Lightroom lub sesją Capture One. Folder, który nie wygląda na jedną sesję, wymaga dodatkowego zaznaczenia „Mam pewność”.</li>
+        <li><strong>Blokady bezpieczeństwa</strong>: sprzątanie jest zablokowane, gdy folder JPG jest pusty, a jeśli coś w folderze zmieniło się po analizie, nic się nie dzieje.</li>
+        <li><strong>Zdjęcia pozostają nienaruszone</strong>: program odczytuje z nich tylko datę wykonania. Jeśli używasz Lightroom lub Capture One, zmieniaj nazwy i rozdzielaj pliki przed importem, inaczej katalog straci powiązania z plikami.</li>
         <li><strong>Prywatność</strong>: program działa wyłącznie na Twoim komputerze. Nie łączy się z internetem, nie ma kont ani telemetrii.</li>
         <li><strong>Otwarty kod</strong>: kod źródłowy jest publiczny na GitHubie.</li>
       </ul>
       <p>Zawsze miej kopię zapasową zdjęć, zanim użyjesz jakiegokolwiek programu, który przenosi pliki.</p>
 
+      <h4>Pytania i odpowiedzi</h4>
+      <p>Cofanie, katalogi, awarie, foldery w chmurze, ostrzeżenie Windows i więcej: <a href="${FAQ_URL}" target="_blank" rel="noopener">przeczytaj FAQ</a> (po angielsku).</p>
+
       <h4>O autorze</h4>
       <p>Autor: Kacper Rogósz. Stworzyłem ten program na własny użytek, do porządkowania moich sesji zdjęciowych. Nie jestem zawodowym programistą. Program powstał przy pomocy asystentów AI do programowania. Udostępniam go za darmo z nadzieją, że przyda się innym fotografom. Program jest dostarczany „tak jak jest”, bez żadnej gwarancji (licencja MIT). Korzystasz z niego na własną odpowiedzialność.</p>
 
       <h4>Zgłaszanie błędów i pomysłów</h4>
-      <p>Znalazłeś błąd lub masz pomysł? Zgłoś go na GitHubie: <a href="${BUG_REPORT_URL}" target="_blank" rel="noopener">github.com/kacperrogosz/orphan-raw-cleaner/issues</a></p>
+      <p>Masz błąd do zgłoszenia lub pomysł? Napisz na GitHubie (potrzebne jest darmowe konto): <a href="${BUG_REPORT_URL}" target="_blank" rel="noopener">github.com/kacperrogosz/orphan-raw-cleaner/issues</a></p>
     `;
   }
   return `
     <h4>What it does</h4>
-    <p>Orphan Raw Cleaner helps photographers who shoot RAW + JPG (or HEIF). You cull using the lightweight JPG/HEIF files, and the app finds the RAW files whose JPG/HEIF you deleted and sets them aside. In the app, "JPG" always means JPG or HEIF. Supported RAW formats: Sony (ARW), Canon (CR2, CR3), Nikon (NEF), Fujifilm (RAF), Panasonic (RW2), Olympus (ORF) and DNG.</p>
+    <p>Orphan Raw Cleaner helps photographers who shoot RAW + JPG (or HEIF). You cull using the lightweight JPG/HEIF files, and the app finds the RAW files whose JPG/HEIF you deleted and sets them aside. In the app, "JPG" always means JPG or HEIF. Supported RAW formats: Sony (ARW), Canon (CR2, CR3), Nikon (NEF), Fujifilm (RAF), Panasonic (RW2), Olympus/OM System (ORF) and DNG. Other file types are never touched.</p>
 
     <h4>How it works</h4>
     <ol>
       <li><strong>Rename (step 1, optional)</strong>: every photo in the folder and its subfolders gets your prefix plus a number (e.g. Wedding_1.jpg + Wedding_1.arw + Wedding_1.xmp), so names from several cameras or cards never clash. "By capture time" uses the EXIF date, or the file date if there is none. "Gather photos from subfolders" moves everything into the chosen folder; folders left empty go to the trash folder.</li>
-      <li><strong>Split JPG / RAW (step 2, optional)</strong>: files lying directly in the folder are moved into <code>JPG</code>, <code>HEIF</code> and <code>RAW</code> subfolders (.xmp files go with their RAW). If any name is already taken, nothing is moved. Splitting by hand? Name your folders <code>JPG</code> (or <code>HEIF</code>) and <code>RAW</code>, and skip step 2.</li>
+      <li><strong>Split JPG / RAW (step 2, optional)</strong>: files lying directly in the folder are moved into <code>JPG</code>, <code>HEIF</code> and <code>RAW</code> subfolders (.xmp files go with their RAW). If any name is already taken, nothing is moved. Splitting by hand? Name your folders exactly <code>JPG</code> (or <code>HEIF</code>) and <code>RAW</code>, and skip step 2.</li>
       <li><strong>Cull</strong>: open the <code>JPG</code> (or <code>HEIF</code>) folder in any photo viewer and delete the shots you don't want.</li>
-      <li><strong>Clean up orphaned RAWs (step 3)</strong>: the app finds RAW files in the <code>RAW</code> folder without a JPG/HEIF of the same name (a RAW whose JPG has a different name but the same capture time is kept) and moves them to the <code>${TRASH_NAME}</code> folder.</li>
+      <li><strong>Clean up orphaned RAWs (step 3)</strong>: the app checks the files in the <code>RAW</code> folder and moves each RAW without a JPG/HEIF of the same name to the <code>${TRASH_NAME}</code> folder. A RAW is kept if a JPG/HEIF with its name is anywhere in the folder (for example in <code>Selects</code>), or if a JPG with a different name was shot at the same moment. Shots that only ever had a RAW are moved too, so check the list before you confirm.</li>
       <li>Check the result. Once you're sure, delete the <code>${TRASH_NAME}</code> folder yourself.</li>
     </ol>
 
     <h4>Keeping your photos safe</h4>
     <ul>
-      <li><strong>Nothing is deleted</strong>: files are only moved, into the <code>${TRASH_NAME}</code> folder inside the folder you chose.</li>
-      <li><strong>Undo</strong>: every operation saves an exact list of changes (manifest.json and manifest.csv), and the Undo button puts files back.</li>
-      <li><strong>Analyze and confirm first</strong>: the app shows what it will change and does nothing without your confirmation.</li>
-      <li><strong>Safety locks</strong>: whole drives and system folders can't be selected, cleanup is blocked when the JPG folder is empty, and files are never overwritten.</li>
+      <li><strong>Nothing is deleted</strong>: files are only moved, never overwritten, into the <code>${TRASH_NAME}</code> folder inside the folder you chose. Only photos and their .xmp files are moved; videos and other files stay where they are.</li>
+      <li><strong>Undo</strong>: before any file moves, every step saves an exact list of changes (manifest.json and manifest.csv). Undo puts files back, newest step first, even after a crash or power cut. It works as long as the trash folder exists: deleting it is final.</li>
+      <li><strong>Analyze and confirm first</strong>: the app shows what it will change and does nothing without your confirmation. Big changes need you to type the number of files.</li>
+      <li><strong>Folder check</strong>: whole drives, system and main user folders, code folders and folders with a Lightroom catalog or Capture One session can't be selected. A folder that doesn't look like one shoot needs an extra "I'm sure" tick.</li>
+      <li><strong>Safety locks</strong>: cleanup is blocked when the JPG folder is empty, and nothing happens if the folder changed after the analysis.</li>
+      <li><strong>Your photos stay as they are</strong>: the app only reads their capture date. If you use Lightroom or Capture One, rename and split before importing, otherwise the catalog loses track of the files.</li>
       <li><strong>Privacy</strong>: the app runs only on your computer. It doesn't connect to the internet, and has no accounts or telemetry.</li>
       <li><strong>Open source</strong>: the source code is public on GitHub.</li>
     </ul>
     <p>Always keep a backup of your photos before using any program that moves files.</p>
 
+    <h4>Questions</h4>
+    <p>Undo, catalogs, crashes, cloud folders, the Windows warning and more: <a href="${FAQ_URL}" target="_blank" rel="noopener">read the FAQ</a>.</p>
+
     <h4>About the author</h4>
     <p>Made by Kacper Rogósz. I built this tool for my own photo sessions. I'm not a professional programmer, and I made it with the help of AI coding assistants. I'm sharing it for free in the hope that it helps other photographers. The software is provided "as is", without warranty of any kind (MIT License). You use it at your own risk.</p>
 
     <h4>Bugs and ideas</h4>
-    <p>Found a bug or have an idea? Report it on GitHub: <a href="${BUG_REPORT_URL}" target="_blank" rel="noopener">github.com/kacperrogosz/orphan-raw-cleaner/issues</a></p>
+    <p>Found a bug or have an idea? Report it on GitHub (a free account is needed): <a href="${BUG_REPORT_URL}" target="_blank" rel="noopener">github.com/kacperrogosz/orphan-raw-cleaner/issues</a></p>
   `;
 }
 
