@@ -248,6 +248,17 @@ async function undoLast(root, { appVersion, finishWhenOnlyMissing = false } = {}
     const candidates = e.temp
       ? (secondPassStarted ? [e.temp, e.to] : [e.temp])
       : [e.to];
+    // A22: an earlier Undo of this operation may have stopped (crash, power cut, app closed)
+    // between its two passes, leaving the file under its temporary Undo name. That name is unique
+    // to this operation, so look for it first and finish moving the file home from there.
+    let parkedAt = null;
+    for (const c of candidates) {
+      if (await exists(abs(c + undoTag))) { parkedAt = c; break; }
+    }
+    if (parkedAt) {
+      parked.push({ e, current: parkedAt, parkedRel: parkedAt + undoTag });
+      continue;
+    }
     let current = null;
     for (const c of candidates) {
       if (await exists(abs(c))) { current = c; break; }
