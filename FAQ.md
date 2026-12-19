@@ -1,6 +1,6 @@
 # Orphan Raw Cleaner: questions and answers
 
-Short answers to what photographers usually worry about before trusting an app with their photos. Something missing? [Ask on GitHub](https://github.com/kacperrogosz/orphan-raw-cleaner/issues).
+Short answers to what photographers usually worry about before trusting an app with their photos. Something missing? [Ask on GitHub](https://github.com/kacperrogosz/orphan-raw-cleaner/issues) or email hello.krogosz@gmail.com.
 
 **Contents:** [Your photos](#your-photos) · [Undo and the trash folder](#undo-and-the-trash-folder) · [Culling and matching](#culling-and-matching) · [Download, install and privacy](#download-install-and-privacy) · [Other questions](#other-questions)
 
@@ -122,4 +122,4 @@ No, Windows 10 and 11 (64-bit) only.
 Yes. Keep a backup of every shoot (for example, keep the memory card until you're done), as with any program that moves files. The app is provided "as is", without warranty (MIT license).
 
 ### Where do I report a bug or suggest an idea?
-On [GitHub Issues](https://github.com/kacperrogosz/orphan-raw-cleaner/issues) (a free GitHub account is needed). Security problems: please report them privately, see [SECURITY.md](SECURITY.md).
+On [GitHub Issues](https://github.com/kacperrogosz/orphan-raw-cleaner/issues) (a free GitHub account is needed), or by email to **hello.krogosz@gmail.com** if you don't have a GitHub account. Security problems: please report them privately, see [SECURITY.md](SECURITY.md).

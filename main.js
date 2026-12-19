@@ -21,6 +21,8 @@ if (!app.requestSingleInstanceLock()) {
 
 let mainWindow = null;
 const INDEX_FILE = path.join(__dirname, 'public', 'index.html');
+// The only non-https link the window may open (About: contact for people without GitHub). Same address as CONTACT_EMAIL in app.js.
+const CONTACT_MAILTO = 'mailto:hello.krogosz@gmail.com';
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -44,13 +46,17 @@ function createWindow() {
   mainWindow.loadFile(INDEX_FILE);
 
   // Links (e.g. "Report a bug") open in the default web browser, never inside the app window.
+  // Allowed: https:// pages, and exactly one mailto link (the project's contact address in About).
+  const openLink = url => {
+    if (url.startsWith('https://') || url === CONTACT_MAILTO) shell.openExternal(url);
+  };
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith('https://')) shell.openExternal(url);
+    openLink(url);
     return { action: 'deny' };
   });
   mainWindow.webContents.on('will-navigate', (event, url) => {
     event.preventDefault();
-    if (url.startsWith('https://')) shell.openExternal(url);
+    openLink(url);
   });
 
   mainWindow.on('closed', () => {

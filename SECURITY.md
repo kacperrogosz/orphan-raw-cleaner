@@ -4,7 +4,7 @@ Orphan Raw Cleaner moves people's photos, so a bug that could move, rename or da
 
 ## How to report
 
-Please **don't open a public issue**. Report it privately instead: [Report a vulnerability](https://github.com/kacperrogosz/orphan-raw-cleaner/security/advisories/new) (GitHub's private reporting, a free GitHub account is needed).
+Please **don't open a public issue**. Report it privately instead: [Report a vulnerability](https://github.com/kacperrogosz/orphan-raw-cleaner/security/advisories/new) (GitHub's private reporting, a free GitHub account is needed). No GitHub account? Email **hello.krogosz@gmail.com** with "Security" in the subject.
 
 Helpful details: what you did, what happened to which files (shorten private paths, e.g. `D:\...\Session\RAW`), the app version (bottom of the window) and your Windows version. Please don't attach your photos.
 

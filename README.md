@@ -62,7 +62,7 @@ Read the **[FAQ](FAQ.md)**: is it safe, how Undo works, Lightroom catalogs, cras
 
 ## Reporting bugs and ideas
 
-Please use [GitHub Issues](https://github.com/kacperrogosz/orphan-raw-cleaner/issues) (a free GitHub account is needed). Security problems: see [SECURITY.md](SECURITY.md).
+Please use [GitHub Issues](https://github.com/kacperrogosz/orphan-raw-cleaner/issues) (a free GitHub account is needed). No GitHub account? Email **hello.krogosz@gmail.com** instead. Security problems: see [SECURITY.md](SECURITY.md).
 
 ## Privacy
 

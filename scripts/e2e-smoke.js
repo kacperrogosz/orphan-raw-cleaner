@@ -301,6 +301,17 @@ app.whenReady().then(async () => {
       wc.getURL() === urlBefore && BrowserWindow.getAllWindows().length === 1, JSON.stringify(opened));
     check('About shows the Updates section with the Gumroad link (PL UI)', await js(
       'const b = document.getElementById("modal-body-content"); return b.textContent.includes("Aktualizacje") && !!b.querySelector("a[href=\'https://krogosz.gumroad.com/l/orphan-raw-cleaner\']")'));
+    // The contact email (for people without GitHub) is listed in About and opens the mail app; other mailto links don't.
+    check('About lists the project email (PL UI)', await js(
+      'const b = document.getElementById("modal-body-content"); return b.textContent.includes("hello.krogosz@gmail.com") && !!b.querySelector("a[href=\'mailto:hello.krogosz@gmail.com\']")'));
+    await js('document.querySelector("#modal-body-content a[href^=mailto]").click()');
+    await sleep(600);
+    check('email link opens the mail app, app window unchanged',
+      opened.includes('mailto:hello.krogosz@gmail.com') &&
+      wc.getURL() === urlBefore && BrowserWindow.getAllWindows().length === 1, JSON.stringify(opened));
+    await js('const a = document.createElement("a"); a.href = "mailto:someone@example.com"; a.target = "_blank"; document.body.appendChild(a); a.click(); a.remove()');
+    await sleep(400);
+    check('any other mailto link is ignored', !opened.some(u => u.includes('example.com')), JSON.stringify(opened));
 
     // No process of the app listens on any network port (the old version ran a web server).
     const pids = new Set(app.getAppMetrics().map(m => String(m.pid)));

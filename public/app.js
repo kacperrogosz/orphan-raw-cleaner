@@ -7,6 +7,8 @@
 // =====================================================================================
 
 const BUG_REPORT_URL = 'https://github.com/kacperrogosz/orphan-raw-cleaner/issues';
+// Contact for people without a GitHub account. main.js opens exactly this mailto link (nothing else but https).
+const CONTACT_EMAIL = 'hello.krogosz@gmail.com';
 const FAQ_URL = 'https://github.com/kacperrogosz/orphan-raw-cleaner/blob/main/FAQ.md';
 // "Check for updates" only opens this page in the web browser; the app itself never goes online.
 // The Gumroad page (not GitHub), because most users aren't technical. Its description shows the latest version.
@@ -1387,7 +1389,7 @@ function getAboutModalContent(lang) {
       <p>Autor: Kacper Rogósz. Stworzyłem ten program na własny użytek, do porządkowania moich sesji zdjęciowych. Nie jestem zawodowym programistą. Program powstał przy pomocy asystentów AI do programowania. Udostępniam go za darmo z nadzieją, że przyda się innym fotografom. Program jest dostarczany „tak jak jest”, bez żadnej gwarancji (licencja MIT). Korzystasz z niego na własną odpowiedzialność.</p>
 
       <h4>Zgłaszanie błędów i pomysłów</h4>
-      <p>Masz błąd do zgłoszenia lub pomysł? Napisz na GitHubie (potrzebne jest darmowe konto): <a href="${BUG_REPORT_URL}" target="_blank" rel="noopener">github.com/kacperrogosz/orphan-raw-cleaner/issues</a></p>
+      <p>Masz błąd do zgłoszenia lub pomysł? Napisz na GitHubie (potrzebne jest darmowe konto): <a href="${BUG_REPORT_URL}" target="_blank" rel="noopener">github.com/kacperrogosz/orphan-raw-cleaner/issues</a>. Nie masz konta na GitHubie? Napisz e-mail: <a href="mailto:${CONTACT_EMAIL}" target="_blank" rel="noopener">${CONTACT_EMAIL}</a></p>
     `;
   }
   return `
@@ -1427,7 +1429,7 @@ function getAboutModalContent(lang) {
     <p>Made by Kacper Rogósz. I built this tool for my own photo sessions. I'm not a professional programmer, and I made it with the help of AI coding assistants. I'm sharing it for free in the hope that it helps other photographers. The software is provided "as is", without warranty of any kind (MIT License). You use it at your own risk.</p>
 
     <h4>Bugs and ideas</h4>
-    <p>Found a bug or have an idea? Report it on GitHub (a free account is needed): <a href="${BUG_REPORT_URL}" target="_blank" rel="noopener">github.com/kacperrogosz/orphan-raw-cleaner/issues</a></p>
+    <p>Found a bug or have an idea? Report it on GitHub (a free account is needed): <a href="${BUG_REPORT_URL}" target="_blank" rel="noopener">github.com/kacperrogosz/orphan-raw-cleaner/issues</a>. No GitHub account? Email <a href="mailto:${CONTACT_EMAIL}" target="_blank" rel="noopener">${CONTACT_EMAIL}</a></p>
   `;
 }
 
