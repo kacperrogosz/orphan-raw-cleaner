@@ -24,6 +24,7 @@ Supported: JPG, HEIF (HEIC/HEIF/HIF) and RAW from Sony (ARW), Canon (CR2, CR3), 
 - **Nothing is deleted.** Files are only moved, never overwritten, and only inside the folder you chose. Only you delete the trash folder.
 - **Undo for every step.** Before any file moves, the app saves a restore record (`manifest.json` + `manifest.csv`, readable in Excel). **Undo** puts files back, newest step first, even after a crash, a power cut or a restart.
 - **You see everything first.** Each step shows what it will change (every RAW to be moved is listed by name) and waits for your OK. Big or unusual changes (over 1,000 files, or more than half of all RAWs) need you to type the number of files.
+- **You choose what moves.** Rename, Split and Clean up list every shot (or RAW) with a tick box: untick anything you want to leave exactly where it is.
 - **Your picks are protected.** A RAW is kept if a JPG/HEIF with the same name exists anywhere in the shoot folder (for example in `JPG/Best` or `Selects`), or if a JPG was shot at the same moment. Clean up only looks inside the `RAW` folder.
 - **Wrong-folder protection.**
   - Refused: whole drives, Windows and program folders, main user folders (Pictures, Desktop…), code folders, and folders with a Lightroom catalog or Capture One session.

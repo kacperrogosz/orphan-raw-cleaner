@@ -222,7 +222,43 @@ const TRANSLATIONS = {
     'log-undo-missing': '{n} files were not found, so they could not be restored:',
     'problem-FILE_MISSING': 'missing: {file}',
     'problem-ORIGINAL_OCCUPIED': 'original place already taken: {file}',
-    'problem-other': '{code}: {file}'
+    'problem-other': '{code}: {file}',
+
+    // summary total once something is unticked (U21)
+    'stat-of': '{n} of {total}',
+
+    // singular forms, used by t() when the number is 1 (U22)
+    'history-last#one': 'Last operation: <strong>{op}</strong> · 1 file · {date}',
+    'history-last-partial#one': 'Last operation: <strong>{op}</strong> · 1 file · {date} · <em>undo was incomplete; you can try again</em>',
+    'status-cleanup-done#one': 'Done. Moved 1 RAW file to the trash folder.',
+    'status-failures#one': "1 file could not be moved. Details are in History below (Show details).",
+    'more-files#one': '…and 1 more',
+    'confirm-left-out-cleanup#one': '1 unticked RAW file stays where it is.',
+    'confirm-left-out-shots#one': '1 unticked shot stays as it is.',
+    'log-left-out#one': '1 unticked item was left as it is.',
+    'confirm-cleanup-text#one': "1 RAW file has no JPG/HEIF with the same name and will be moved to \"{trash}\" inside this folder. Nothing is deleted. You can undo this.",
+    'confirm-cleanup-sidecars#one': '1 .xmp sidecar file will be moved with them.',
+    'confirm-cleanup-ok#one': 'Move 1 file',
+    'confirm-split-text#one': "1 file lying directly in this folder will be moved into the JPG, HEIF and RAW subfolders. You can undo this.",
+    'confirm-split-ok#one': 'Move 1 file',
+    'confirm-rename-text#one': '1 file will get a new name:',
+    'confirm-rename-from-folders#one': 'Photos will be taken out of 1 subfolder.',
+    'confirm-rename-ok#one': 'Rename 1 file',
+    'confirm-undo-text#one': '"{op}" from {date} (1 file) will be reversed: the file goes back to where it was. Files are never overwritten; if its place is already taken, it stays where it is and is reported.',
+    'notice-RAW_OUTSIDE_RAW_FOLDER#one': 'ℹ️ 1 RAW file outside the "{raw}" folder was ignored and will not be touched.',
+    'notice-KEEPER_OUTSIDE_JPG_FOLDER#one': 'ℹ️ 1 RAW file is kept because a JPG/HEIF with the same name is outside the "{jpg}" folder (for example in "Selects"). If you rejected that JPG, delete it, then search again.',
+    'notice-rescued#one': "ℹ️ 1 RAW file is kept: its JPG/HEIF has a different name but the same capture time.",
+    'notice-paired-by-time#one': 'ℹ️ 1 JPG/HEIF and RAW pair with different names was matched by capture time.',
+    'notice-raw-only#one': 'ℹ️ 1 shot has a RAW but no JPG/HEIF. Step 3 will treat it as orphaned later.',
+    'notice-leftover-temps#one': '⚠️ 1 file with a temporary name ({suffix}) was found. Use Undo first, if a previous rename was interrupted.',
+    'notice-unchanged#one': 'ℹ️ 1 file already has the right name and stays as it is.',
+    'log-cleanup-success#one': 'Moved 1 RAW file to the trash folder: {path}',
+    'log-rename-success#one': 'Done. Renamed 1 file.',
+    'log-rename-dirs#one': 'Moved 1 empty folder to the trash folder.',
+    'log-failures#one': '1 file could not be moved (details in manifest.csv in the trash folder):',
+    'log-undo-success#one': 'Undo complete: 1 file restored.',
+    'status-undo-missing#one': "1 file was not found, for example a JPG you deleted while culling. Only that file couldn't be restored. Details are in History below (Show details).",
+    'log-undo-missing#one': '1 file was not found, so it could not be restored:'
   },
 
   pl: {
@@ -420,7 +456,9 @@ const TRANSLATIONS = {
     'log-undo-missing': 'Nie znaleziono plików ({n}), więc nie zostały przywrócone:',
     'problem-FILE_MISSING': 'brak pliku: {file}',
     'problem-ORIGINAL_OCCUPIED': 'pierwotne miejsce jest zajęte: {file}',
-    'problem-other': '{code}: {file}'
+    'problem-other': '{code}: {file}',
+
+    'stat-of': '{n} z {total}'
   }
 };
 
@@ -432,7 +470,13 @@ function getLang() {
 
 function t(key, params = {}) {
   const lang = getLang();
-  let msg = (TRANSLATIONS[lang] && TRANSLATIONS[lang][key]) || TRANSLATIONS.en[key] || key;
+  // Singular (U22): when the number in the text ({n}, else {count}) is 1, a "key#one" text is used if
+  // there is one. Only English needs these: the Polish texts are written as "Pliki: 3", which reads
+  // correctly for any number.
+  const amount = params.n !== undefined ? params.n : params.count;
+  const one = Number(amount) === 1;
+  const pick = table => table && ((one && table[key + '#one']) || table[key]);
+  let msg = pick(TRANSLATIONS[lang]) || pick(TRANSLATIONS.en) || key;
   for (const [k, v] of Object.entries(params)) msg = msg.split(`{${k}}`).join(String(v));
   return msg;
 }
@@ -618,7 +662,7 @@ function trapFocus(e, modal) {
 // leaving lines out can only make an operation smaller.
 // items: [{ id, label, detail? }]. File names are inserted as text, never as HTML.
 // -------------------------------------------------------------------------------------
-function renderReview(kind, items, hintKey) {
+function renderReview(kind, items, hintKey, onChange) {
   const box = $(kind + '-review');
   box.innerHTML = '';
   const review = { items, excluded: new Set() };
@@ -669,6 +713,7 @@ function renderReview(kind, items, hintKey) {
     boxes.forEach(b => b.closest('li').classList.toggle('unticked', !b.checked));
     count.textContent = t('review-count', { n: items.length - review.excluded.size, total: items.length });
     show(nothing, review.excluded.size === items.length, 'block');
+    if (onChange) onChange(review.excluded);
     updateUI();
   };
   allBtn.addEventListener('click', () => { boxes.forEach(b => { b.checked = true; }); sync(); });
@@ -693,6 +738,11 @@ function anyTicked(kind) {
 
 /** A shot's files as one line: "DSC_1.jpg + DSC_1.ARW + DSC_1.xmp". */
 const shotLabel = files => files.join('  +  ');
+
+/** A summary total that follows the ticks: "12", or "10 of 12" once something is unticked (U21). */
+function showTicked(id, excluded, ticked, total) {
+  $(id).textContent = excluded.size === 0 ? String(total) : t('stat-of', { n: ticked, total });
+}
 
 // -------------------------------------------------------------------------------------
 // STATE
@@ -912,7 +962,10 @@ async function analyzeRename() {
   if (res.leftoverTemps) notice(box, 'warning', 'notice-leftover-temps', { n: res.leftoverTemps, suffix: '.orc-tmp' });
   if (res.pairedByTime) notice(box, 'info', 'notice-paired-by-time', { n: res.pairedByTime });
   if (res.rawOnly) notice(box, 'info', 'notice-raw-only', { n: res.rawOnly });
-  if (res.canExecute) renderReview('rename', (res.shots || []).map(s => ({ id: s.id, label: shotLabel(s.files) })), 'review-hint-rename');
+  if (res.canExecute) {
+    renderReview('rename', (res.shots || []).map(s => ({ id: s.id, label: shotLabel(s.files) })), 'review-hint-rename',
+      excluded => showTicked('rename-total-groups', excluded, res.totalGroups - excluded.size, res.totalGroups));
+  }
   show($('btn-execute-rename'), res.canExecute);
   updateUI();
 }
@@ -1009,7 +1062,12 @@ async function analyzeSplit() {
     setStatus('split-status', 'info', [t('err-NOTHING_TO_DO')]);
   }
   if (res.requiresTypedConfirmation) notice(box, 'warning', 'notice-LARGE_OPERATION');
-  if (res.canExecute) renderReview('split', (res.shots || []).map(s => ({ id: s.id, label: shotLabel(s.files) })), 'review-hint-split');
+  if (res.canExecute) {
+    renderReview('split', (res.shots || []).map(s => ({ id: s.id, label: shotLabel(s.files) })), 'review-hint-split', excluded => {
+      const ticked = (res.shots || []).filter(s => !excluded.has(s.id)).reduce((n, s) => n + s.files.length, 0);
+      showTicked('split-total-count', excluded, ticked, res.total);
+    });
+  }
   show($('btn-execute-split'), res.canExecute);
   updateUI();
 }
@@ -1220,6 +1278,7 @@ function getAboutModalContent(lang) {
         <li><strong>Nic nie jest kasowane</strong>: pliki są tylko przenoszone, nigdy nadpisywane, do folderu <code>${TRASH_NAME}</code> wewnątrz wybranego folderu. Przenoszone są tylko zdjęcia i ich pliki .xmp; filmy i inne pliki zostają na miejscu.</li>
         <li><strong>Cofnij</strong>: zanim jakikolwiek plik zostanie przeniesiony, każdy krok zapisuje dokładną listę zmian (manifest.json i manifest.csv). Przycisk Cofnij przywraca pliki, zaczynając od ostatniego kroku, także po awarii lub braku prądu. Działa, dopóki istnieje folder kosza: jego usunięcie jest ostateczne.</li>
         <li><strong>Najpierw analiza i potwierdzenie</strong>: program pokazuje, co zmieni, i nic nie robi bez Twojego potwierdzenia. Przy dużych zmianach trzeba wpisać liczbę plików.</li>
+        <li><strong>Ty decydujesz, co zostanie przeniesione</strong>: po analizie każde ujęcie (lub RAW) ma pole do zaznaczenia. Odznacz to, co ma zostać na miejscu.</li>
         <li><strong>Sprawdzanie folderu</strong>: nie można wybrać całego dysku, folderów systemowych ani głównych folderów użytkownika, folderów z kodem ani folderów z katalogiem Lightroom lub sesją Capture One. Folder, który nie wygląda na jedną sesję, wymaga dodatkowego zaznaczenia „Mam pewność”.</li>
         <li><strong>Blokady bezpieczeństwa</strong>: sprzątanie jest zablokowane, gdy folder JPG jest pusty, a jeśli coś w folderze zmieniło się po analizie, nic się nie dzieje.</li>
         <li><strong>Zdjęcia pozostają nienaruszone</strong>: program odczytuje z nich tylko datę wykonania. Jeśli używasz Lightroom lub Capture One, zmieniaj nazwy i rozdzielaj pliki przed importem, inaczej katalog straci powiązania z plikami.</li>
@@ -1259,6 +1318,7 @@ function getAboutModalContent(lang) {
       <li><strong>Nothing is deleted</strong>: files are only moved, never overwritten, into the <code>${TRASH_NAME}</code> folder inside the folder you chose. Only photos and their .xmp files are moved; videos and other files stay where they are.</li>
       <li><strong>Undo</strong>: before any file moves, every step saves an exact list of changes (manifest.json and manifest.csv). Undo puts files back, newest step first, even after a crash or power cut. It works as long as the trash folder exists: deleting it is final.</li>
       <li><strong>Analyze and confirm first</strong>: the app shows what it will change and does nothing without your confirmation. Big changes need you to type the number of files.</li>
+      <li><strong>You choose what moves</strong>: after Analyze, every shot (or RAW) has a tick box. Untick anything you want to leave where it is.</li>
       <li><strong>Folder check</strong>: whole drives, system and main user folders, code folders and folders with a Lightroom catalog or Capture One session can't be selected. A folder that doesn't look like one shoot needs an extra "I'm sure" tick.</li>
       <li><strong>Safety locks</strong>: cleanup is blocked when the JPG folder is empty, and nothing happens if the folder changed after the analysis.</li>
       <li><strong>Your photos stay as they are</strong>: the app only reads their capture date. If you use Lightroom or Capture One, rename and split before importing, otherwise the catalog loses track of the files.</li>

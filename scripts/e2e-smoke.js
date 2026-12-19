@@ -149,6 +149,16 @@ app.whenReady().then(async () => {
 
     // Step 2: split
     await click('btn-analyze-split');
+    // U21: the "Files to move" total follows the ticks (one shot = JPG + RAW unticked, then ticked again)
+    const splitTotal = () => js('return document.getElementById("split-total-count").textContent');
+    await js('document.querySelector("#split-review input[type=checkbox]").click()');
+    await sleep(200);
+    const totalUnticked = await splitTotal();
+    await js('document.querySelector("#split-review [data-review=all]").click()');
+    await sleep(200);
+    const totalAll = await splitTotal();
+    check('split: "Files to move" says "18 of 20" with one shot unticked, "20" when all are ticked',
+      totalUnticked === '18 of 20' && totalAll === '20', `(${totalUnticked} / ${totalAll})`);
     await click('btn-execute-split');
     await confirmOk();
     check('split: 10 JPG + 10 RAW', count('JPG') === 10 && count('RAW') === 10, `(JPG ${count('JPG')}, RAW ${count('RAW')})`);
@@ -180,7 +190,7 @@ app.whenReady().then(async () => {
     await click('btn-execute-cleanup');
     check('cleanup: one unticked -> the dialog moves 2 files and says 1 stays',
       (await js('return document.getElementById("btn-confirm-ok").textContent')) === 'Move 2 files' &&
-      (await text('confirm-body')).includes('1 unticked RAW files stay where they are') &&
+      (await text('confirm-body')).includes('1 unticked RAW file stays where it is') &&
       (await js('return document.querySelectorAll("#confirm-body .file-list li").length')) === 2);
     await js('document.getElementById("btn-confirm-cancel").click()');
     await sleep(300);

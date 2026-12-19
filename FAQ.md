@@ -72,7 +72,7 @@ Yes. A RAW is kept if a JPG or HEIF with the same name exists anywhere in the se
 Usually not. A RAW is also kept if a JPG with a different name was shot at exactly the same moment (the capture time is read from the file). To be safe, rename JPGs and RAWs together with the app's **Rename** step, or don't rename them at all.
 
 ### Some shots have only a RAW, no JPG. What happens to them?
-To the app they look orphaned, so Clean up would move them to the trash folder, and they appear by name in the list you confirm. Rename also tells you how many RAW-only shots there are. If you want to keep them, move them out of the `RAW` folder first.
+To the app they look orphaned, so Clean up would move them to the trash folder, and they appear by name in the list you confirm. Rename also tells you how many RAW-only shots there are. If you want to keep them, untick them in that list: unticked RAWs stay in the `RAW` folder.
 
 ### I culled, but "Find orphaned RAWs" finds nothing.
 The JPGs are probably still on disk. For example, Lightroom's "Remove" only takes a photo out of the catalog. Delete the unwanted JPGs from the disk in your photo viewer or in File Explorer. Also check that no copy of them remains elsewhere in the session folder (see the "picks" question above).
