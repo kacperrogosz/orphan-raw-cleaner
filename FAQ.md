@@ -93,7 +93,7 @@ JPG, HEIF (HEIC, HEIF, HIF), and RAW from Sony (ARW), Canon (CR2, CR3), Nikon (N
 ## Download, install and privacy
 
 ### Does the app connect to the internet or collect data?
-No. It works completely offline, has no account, no ads, no telemetry and no update check, and it doesn't open any network connection. The only exception: when you click **Report a bug**, your web browser opens the GitHub page. The app remembers only your language and light/dark choice, stored in your Windows user profile.
+No. It works completely offline, has no account, no ads, no telemetry and no update check, and it doesn't open any network connection. The app itself never goes online. Links you click (the FAQ, **Check for updates**, **Leave a tip**, **Report on GitHub**) open in your web browser, and the email link opens your email program. The app remembers only your language, light/dark choice and the last folder you opened, in your Windows user profile.
 
 ### Windows says "Windows protected your PC". Is it a virus?
 No. Windows shows this for new apps that aren't code-signed yet (signing certificates are expensive; free signing for open-source projects is planned). Click **More info**, check that the app name is Orphan Raw Cleaner, then click **Run anyway**. Download the app only from the Ko-fi page or GitHub Releases.

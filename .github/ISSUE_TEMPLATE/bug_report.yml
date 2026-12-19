@@ -37,7 +37,7 @@ body:
     id: log
     attributes:
       label: History details
-      description: In the app, click "Show details" under History (bottom of the window) and copy the relevant lines. If files were moved unexpectedly, the manifest.csv file in the _OrphanRawCleaner_Trash folder also helps (shorten private paths).
+      description: In the app, click "Show files" under History (bottom of the window) and copy the relevant lines. If files were moved unexpectedly, the history.csv file in the _OrphanRawCleaner_Trash folder also helps (shorten private paths).
       render: text
   - type: input
     id: version

@@ -74,7 +74,7 @@ Please use [GitHub Issues](https://github.com/kacperrogosz/orphan-raw-cleaner/is
 
 ## Privacy
 
-Orphan Raw Cleaner doesn't collect, store or send any personal data. It runs only on your computer and opens no network connection. It remembers only your language and theme choice, in your Windows user profile.
+Orphan Raw Cleaner doesn't collect, store or send any personal data. It runs only on your computer and opens no network connection. It remembers only your language, light/dark choice and the last folder you opened, in your Windows user profile.
 
 ## For developers
 
