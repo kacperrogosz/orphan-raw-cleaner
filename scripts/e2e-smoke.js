@@ -211,6 +211,15 @@ app.whenReady().then(async () => {
       opened.some(u => u.startsWith('https://github.com/kacperrogosz/orphan-raw-cleaner/issues')) &&
       wc.getURL() === urlBefore && BrowserWindow.getAllWindows().length === 1, JSON.stringify(opened));
 
+    // "Check for updates" only opens the Gumroad page in the external browser (the app never goes online itself).
+    await js('document.querySelector("a[data-i18n=footer-updates]").click()');
+    await sleep(600);
+    check('update link opens the Gumroad page in the external browser, app window unchanged',
+      opened.includes('https://krogosz.gumroad.com/l/orphan-raw-cleaner') &&
+      wc.getURL() === urlBefore && BrowserWindow.getAllWindows().length === 1, JSON.stringify(opened));
+    check('About shows the Updates section with the Gumroad link (PL UI)', await js(
+      'const b = document.getElementById("modal-body-content"); return b.textContent.includes("Aktualizacje") && !!b.querySelector("a[href=\'https://krogosz.gumroad.com/l/orphan-raw-cleaner\']")'));
+
     // No process of the app listens on any network port (the old version ran a web server).
     const pids = new Set(app.getAppMetrics().map(m => String(m.pid)));
     const netstat = require('child_process').execSync('netstat -ano -p TCP', { encoding: 'utf8' });

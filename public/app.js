@@ -8,6 +8,10 @@
 
 const BUG_REPORT_URL = 'https://github.com/kacperrogosz/orphan-raw-cleaner/issues';
 const FAQ_URL = 'https://github.com/kacperrogosz/orphan-raw-cleaner/blob/main/FAQ.md';
+// "Check for updates" only opens this page in the web browser; the app itself never goes online.
+// The Gumroad page (not GitHub), because most users aren't technical. Its description shows the latest version.
+// Keep in sync with the footer link in index.html.
+const UPDATES_URL = 'https://krogosz.gumroad.com/l/orphan-raw-cleaner';
 const TRASH_NAME = '_OrphanRawCleaner_Trash';
 const LIST_LIMIT = 300; // max file names shown in a list
 
@@ -87,6 +91,7 @@ const TRANSLATIONS = {
     'console-hide-btn': "Hide details",
     'footer-credit': 'Free and open source (MIT License)',
     'footer-about': 'About',
+    'footer-updates': 'Check for updates',
     'footer-bug': 'Report a bug',
     'modal-title': 'About Orphan Raw Cleaner',
     'cancel-btn': 'Cancel',
@@ -275,6 +280,7 @@ const TRANSLATIONS = {
     'console-hide-btn': "Ukryj szczegóły",
     'footer-credit': 'Darmowy program open source (licencja MIT)',
     'footer-about': 'O programie',
+    'footer-updates': 'Sprawdź aktualizacje',
     'footer-bug': 'Zgłoś błąd',
     'modal-title': 'O programie Orphan Raw Cleaner',
     'cancel-btn': 'Anuluj',
@@ -1087,6 +1093,9 @@ function getAboutModalContent(lang) {
       <h4>Pytania i odpowiedzi</h4>
       <p>Cofanie, katalogi, awarie, foldery w chmurze, ostrzeżenie Windows i więcej: <a href="${FAQ_URL}" target="_blank" rel="noopener">przeczytaj FAQ</a> (po angielsku).</p>
 
+      <h4>Aktualizacje</h4>
+      <p>Program nigdy sam nie sprawdza aktualizacji. Twoja wersja jest podana na dole okna. <a href="${UPDATES_URL}" target="_blank" rel="noopener">Sprawdź najnowszą wersję na Gumroad</a> (strona otworzy się w przeglądarce). Jeśli jest nowsza, pobierz ją tak jak za pierwszym razem (możesz wpisać 0) i zainstaluj na starą. Twoje ustawienia zostaną. Jeśli program pochodzi z Gumroad, dostaniesz też e-mail, gdy pojawi się nowa wersja.</p>
+
       <h4>O autorze</h4>
       <p>Autor: Kacper Rogósz. Stworzyłem ten program na własny użytek, do porządkowania moich sesji zdjęciowych. Nie jestem zawodowym programistą. Program powstał przy pomocy asystentów AI do programowania. Udostępniam go za darmo z nadzieją, że przyda się innym fotografom. Program jest dostarczany „tak jak jest”, bez żadnej gwarancji (licencja MIT). Korzystasz z niego na własną odpowiedzialność.</p>
 
@@ -1122,6 +1131,9 @@ function getAboutModalContent(lang) {
 
     <h4>Questions</h4>
     <p>Undo, catalogs, crashes, cloud folders, the Windows warning and more: <a href="${FAQ_URL}" target="_blank" rel="noopener">read the FAQ</a>.</p>
+
+    <h4>Updates</h4>
+    <p>The app never checks for updates by itself. Your version is shown at the bottom of the window. <a href="${UPDATES_URL}" target="_blank" rel="noopener">See the latest version on Gumroad</a> (opens in your web browser). If it's newer, download it the same way as the first time (you can enter $0) and install it over the old one. Your settings stay. If you downloaded the app from Gumroad, you also get an email when a new version is out.</p>
 
     <h4>About the author</h4>
     <p>Made by Kacper Rogósz. I built this tool for my own photo sessions. I'm not a professional programmer, and I made it with the help of AI coding assistants. I'm sharing it for free in the hope that it helps other photographers. The software is provided "as is", without warranty of any kind (MIT License). You use it at your own risk.</p>

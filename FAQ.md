@@ -106,7 +106,7 @@ Both are the same app.
 No. Uninstalling removes only the app. Your photos, the `JPG`/`RAW` folders and any `_OrphanRawCleaner_Trash` folders stay where they are.
 
 ### How do I get updates?
-The app never checks for updates by itself. If you downloaded it from Gumroad, you get an email when a new version is out. On GitHub, use **Watch → Custom → Releases**. To update, install the new version over the old one.
+The app never checks for updates by itself. Click **Check for updates** at the bottom of the window: it opens the app's Gumroad page in your web browser, which shows the latest version, so you can compare it with yours (shown next to the app name). If it's newer, download it the same way as the first time (you can enter $0). If you downloaded it from Gumroad, you get an email when a new version is out. On GitHub, use **Watch → Custom → Releases**. To update, install the new version over the old one.
 
 ---
 
