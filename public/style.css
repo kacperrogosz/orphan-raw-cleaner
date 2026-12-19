@@ -215,6 +215,15 @@ body.folder-ready .console-card { display: block; }
 .how-link:hover { text-decoration: underline; }
 .step-side { grid-column: 2; grid-row: 1 / span 3; }
 .step-side .btn { min-width: 210px; }
+/* U20: "Already split" in place of step 2's Analyze button */
+.already-split { min-width: 210px; align-items: center; gap: 0.6rem; color: var(--success); font-size: 0.95rem; }
+.already-split svg { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
+.already-split strong { display: block; }
+.already-detail { display: block; color: var(--text-muted); font-size: 0.85rem; overflow-wrap: anywhere; }
+/* U19: pick the JPG and RAW folders when the app can't tell */
+.folder-pick { display: flex; flex-direction: column; gap: 0.75rem; }
+.folder-pick-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.folder-pick .btn { align-self: flex-start; }
 .op-body { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 1rem; }
 .op-card.has-output > .op-body { border-top: 1px solid var(--border-color); padding-top: 1rem; margin-top: 0.75rem; }
 

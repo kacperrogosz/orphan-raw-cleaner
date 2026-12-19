@@ -155,8 +155,17 @@ const TRANSLATIONS = {
 
     // blockers (operation not possible)
     'block-INTERRUPTED_OPERATION': '⛔ A previous operation was interrupted. Use Undo first.',
-    'block-NO_KEEPER_FOLDER': "⛔ No \"JPG\" or \"HEIF\" folder found. Run step 2 first. If you split the files yourself, name the folders exactly JPG (or HEIF) and RAW.",
-    'block-NO_RAW_FOLDER': "⛔ No \"RAW\" folder found. Run step 2 first. If you split the files yourself, name the folders exactly JPG (or HEIF) and RAW.",
+    'block-NO_KEEPER_FOLDER': "⛔ No folder with JPG or HEIF files found. Run step 2 first, or put your JPG/HEIF files in their own subfolder (any name, e.g. JPG or JPEG).",
+    'block-NO_RAW_FOLDER': "⛔ No folder with RAW files found. Run step 2 first, or put your RAW files in their own subfolder (any name, e.g. RAW or NEF).",
+    'block-FOLDERS_UNCLEAR': "Which folders should be compared? The app can't tell for sure. Pick the folder with your JPG/HEIF files and the folder with your RAW files. Only RAWs in the RAW folder can be moved.",
+    'pick-jpg-label': 'Folder with your JPG/HEIF files',
+    'pick-raw-label': 'Folder with your RAW files',
+    'pick-choose': 'Choose…',
+    'pick-use-btn': 'Find orphaned RAWs in these folders',
+    'notice-folders-used': 'ℹ️ Compared folders: JPG/HEIF in "{jpg}", RAW in "{raw}".',
+    'confirm-cleanup-folders': 'RAW folder: "{raw}". Compared with: "{jpg}".',
+    'split-already': 'Already split',
+    'split-already-detail': 'Folders: {folders}',
     'block-NO_KEEPERS': '⛔ The JPG/HEIF folder is empty. Every RAW would look orphaned, so cleanup is blocked. Make sure your JPG files are there (and fully synced) before continuing.',
     'block-NAME_CONFLICTS': '⛔ Some files already exist in the target folders, so nothing will be moved:',
 
@@ -186,6 +195,7 @@ const TRANSLATIONS = {
     'err-CONFIRMATION_MISMATCH': 'The confirmation did not match. Nothing was changed.',
     'err-CHANGED_SINCE_ANALYSIS': 'Files in the folder changed after the analysis. Nothing was changed. Please analyze again.',
     'err-NOTHING_TO_DO': 'There is nothing to do.',
+    'err-FOLDER_CHOICE_INVALID': "Those folders can't be used. Pick two different folders inside the session folder, then try again.",
     'err-SELECTION_INVALID': 'The list of unticked files did not match the analysis. Nothing was changed. Please analyze again.',
     'err-INVALID_PREFIX': 'The prefix may only contain letters, digits, spaces, "-", "_" and ".", and must start with a letter or digit.',
     'err-INVALID_START_NUMBER': 'The first number must be a whole number between 0 and 9999999.',
@@ -391,8 +401,17 @@ const TRANSLATIONS = {
     'notice-unchanged': 'ℹ️ Pliki, które już mają właściwą nazwę i zostaną bez zmian: {n}.',
 
     'block-INTERRUPTED_OPERATION': '⛔ Poprzednia operacja została przerwana. Najpierw użyj przycisku Cofnij.',
-    'block-NO_KEEPER_FOLDER': "⛔ Nie ma folderu „JPG” ani „HEIF”. Najpierw wykonaj krok 2. Jeśli rozdzielasz pliki samodzielnie, nazwij foldery dokładnie JPG (lub HEIF) i RAW.",
-    'block-NO_RAW_FOLDER': "⛔ Nie ma folderu „RAW”. Najpierw wykonaj krok 2. Jeśli rozdzielasz pliki samodzielnie, nazwij foldery dokładnie JPG (lub HEIF) i RAW.",
+    'block-NO_KEEPER_FOLDER': "⛔ Nie znaleziono folderu z plikami JPG ani HEIF. Najpierw wykonaj krok 2 albo umieść pliki JPG/HEIF w osobnym podfolderze (o dowolnej nazwie, np. JPG lub JPEG).",
+    'block-NO_RAW_FOLDER': "⛔ Nie znaleziono folderu z plikami RAW. Najpierw wykonaj krok 2 albo umieść pliki RAW w osobnym podfolderze (o dowolnej nazwie, np. RAW lub NEF).",
+    'block-FOLDERS_UNCLEAR': "Które foldery porównać? Program nie ma pewności. Wybierz folder z plikami JPG/HEIF i folder z plikami RAW. Przenoszone mogą być tylko pliki RAW z folderu RAW.",
+    'pick-jpg-label': 'Folder z plikami JPG/HEIF',
+    'pick-raw-label': 'Folder z plikami RAW',
+    'pick-choose': 'Wybierz…',
+    'pick-use-btn': 'Znajdź osierocone RAW w tych folderach',
+    'notice-folders-used': 'ℹ️ Porównywane foldery: JPG/HEIF w „{jpg}”, RAW w „{raw}”.',
+    'confirm-cleanup-folders': 'Folder RAW: „{raw}”. Porównanie z: „{jpg}”.',
+    'split-already': 'Już rozdzielone',
+    'split-already-detail': 'Foldery: {folders}',
     'block-NO_KEEPERS': '⛔ Folder JPG/HEIF jest pusty. Każdy RAW wyglądałby na osierocony, więc czyszczenie jest zablokowane. Upewnij się, że pliki JPG są na miejscu (i w pełni zsynchronizowane).',
     'block-NAME_CONFLICTS': '⛔ Niektóre pliki już istnieją w folderach docelowych, więc nic nie zostanie przeniesione:',
 
@@ -421,6 +440,7 @@ const TRANSLATIONS = {
     'err-CONFIRMATION_MISMATCH': 'Potwierdzenie się nie zgadza. Nic nie zostało zmienione.',
     'err-CHANGED_SINCE_ANALYSIS': 'Pliki w folderze zmieniły się po analizie. Nic nie zostało zmienione. Wykonaj analizę ponownie.',
     'err-NOTHING_TO_DO': 'Nie ma nic do zrobienia.',
+    'err-FOLDER_CHOICE_INVALID': 'Tych folderów nie można użyć. Wybierz dwa różne foldery wewnątrz folderu sesji i spróbuj ponownie.',
     'err-SELECTION_INVALID': 'Lista odznaczonych plików nie zgadza się z analizą. Nic nie zostało zmienione. Wykonaj analizę ponownie.',
     'err-INVALID_PREFIX': 'Prefiks może zawierać tylko litery, cyfry, spacje oraz „-”, „_” i „.” i musi zaczynać się od litery lub cyfry.',
     'err-INVALID_START_NUMBER': 'Pierwszy numer musi być liczbą całkowitą od 0 do 9999999.',
@@ -482,9 +502,12 @@ function t(key, params = {}) {
 }
 
 /** Translation used as text (never as HTML): strips the few HTML entities/tags we use. */
-function tText(key, params) {
+function tText(key, params = {}) {
+  // Values (file and folder names) are escaped first, so they always show exactly as written.
+  const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const safe = Object.fromEntries(Object.entries(params).map(([k, v]) => [k, typeof v === 'number' ? v : esc(v)]));
   const div = document.createElement('div');
-  div.innerHTML = t(key, params);
+  div.innerHTML = t(key, safe);
   return div.textContent;
 }
 
@@ -754,6 +777,8 @@ const state = {
   survey: null,       // signs that the folder is not one photo shoot (from the main process)
   sure: false,        // the user ticked "I'm sure this is one shoot"
   busy: false,
+  layout: null,       // U20: { alreadySplit, jpg: [folder names], raw } from the main process
+  cleanupFolders: null, // U19: the user's own pick { jpg, raw } when the app could not tell
   plans: { rename: null, split: null, cleanup: null },
   // Review lists: { items, excluded: Set of unticked ids } per step
   review: { rename: null, split: null, cleanup: null }
@@ -817,6 +842,11 @@ function updateUI() {
   $('btn-analyze-cleanup').classList.toggle('btn-secondary', found);
   show($('path-verified-badge'), !!state.folder && !needsSure(), 'inline-block');
   for (const id of ['btn-analyze-rename', 'btn-analyze-split', 'btn-analyze-cleanup']) $(id).disabled = !ready;
+  // U20: nothing for Split to do, so "Already split" takes the place of Analyze.
+  const already = !!(state.layout && state.layout.alreadySplit);
+  $('btn-analyze-split').style.display = already ? 'none' : '';
+  show($('split-already'), already);
+  $('split-already-detail').textContent = already ? t('split-already-detail', { folders: [...state.layout.jpg, state.layout.raw].join(' · ') }) : '';
 
   $('btn-execute-rename').disabled = !ready || !state.plans.rename || !state.plans.rename.canExecute || !$('rename-prefix').value.trim() || !anyTicked('rename');
   $('btn-execute-split').disabled = !ready || !state.plans.split || !state.plans.split.canExecute || !anyTicked('split');
@@ -875,6 +905,7 @@ async function refreshFolderState() {
   if (res.ok) {
     state.undoable = res.undoable;
     state.interrupted = !!res.interrupted;
+    state.layout = res.layout || null;
     state.survey = res.survey || null;
     state.sure = !!res.sure;
   }
@@ -916,6 +947,8 @@ async function verifyFolder() {
   state.interrupted = false;
   state.survey = null;
   state.sure = false;
+  state.layout = null;
+  state.cleanupFolders = null;
   clearStatus('folder-status');
   const res = await call(() => window.api.checkFolder($('folder-path').value), { button: $('btn-verify-path') });
   if (!res.ok) {
@@ -926,6 +959,7 @@ async function verifyFolder() {
   state.folder = res.resolved;
   state.undoable = res.undoable;
   state.interrupted = !!res.interrupted;
+  state.layout = res.layout || null;
   state.survey = res.survey || null;
   state.sure = !!res.sure;
   $('folder-path').value = res.resolved;
@@ -1112,14 +1146,25 @@ async function executeSplit() {
 async function analyzeCleanup() {
   resetResults();
   log(t('log-analyze-start'), 'system');
-  const res = await call(() => window.api.analyzeCleanup(state.folder), { button: $('btn-analyze-cleanup'), statusId: 'cleanup-status' });
-  if (!res.ok) return fail('cleanup-status', res);
+  // The user's own folder pick (U19) is reused until another session folder is chosen.
+  const folders = state.cleanupFolders;
+  const res = await call(() => window.api.analyzeCleanup(state.folder, folders), { button: $('btn-analyze-cleanup'), statusId: 'cleanup-status' });
+  if (!res.ok) {
+    if (res.code === 'FOLDER_CHOICE_INVALID') state.cleanupFolders = null; // e.g. a folder was renamed: ask again
+    return fail('cleanup-status', res);
+  }
   state.plans.cleanup = res;
 
   const box = $('cleanup-notices');
-  res.blockers.forEach(b => notice(box, 'danger', 'block-' + b));
+  res.blockers.forEach(b => {
+    if (b === 'FOLDERS_UNCLEAR') renderFolderPicker(box, res.pickFolders);
+    else notice(box, 'danger', 'block-' + b);
+  });
 
-  if (!res.blockers.includes('NO_KEEPER_FOLDER') && !res.blockers.includes('NO_RAW_FOLDER')) {
+  if (!['NO_KEEPER_FOLDER', 'NO_RAW_FOLDER', 'FOLDERS_UNCLEAR'].some(b => res.blockers.includes(b))) {
+    if (res.folders && res.folders.source !== 'name') {
+      notice(box, 'info', 'notice-folders-used', { jpg: res.folders.keepers.join(', '), raw: res.folders.raw });
+    }
     $('cleanup-jpg-count').textContent = res.keeperCount;
     $('cleanup-arw-count').textContent = res.rawCount;
     $('cleanup-orphaned-count').textContent = res.orphans.length;
@@ -1151,6 +1196,48 @@ async function analyzeCleanup() {
   updateUI();
 }
 
+/** U19: two dropdowns to pick the JPG and the RAW folder when the app can't tell. */
+function renderFolderPicker(box, pick) {
+  const wrap = el('div', { cls: 'notice info folder-pick' });
+  wrap.id = 'cleanup-folder-pick';
+  wrap.appendChild(el('p', { text: t('block-FOLDERS_UNCLEAR') }));
+  const last = state.cleanupFolders || {};
+  const selects = {};
+  const row = el('div', { cls: 'folder-pick-row' });
+  for (const [kind, label] of [['jpg', 'pick-jpg-label'], ['raw', 'pick-raw-label']]) {
+    const group = el('div', { cls: 'form-group' });
+    const lab = el('label', { cls: 'form-label', text: t(label) });
+    const sel = el('select');
+    lab.htmlFor = sel.id = 'pick-' + kind;
+    const none = el('option', { text: t('pick-choose') });
+    none.value = '';
+    sel.appendChild(none);
+    for (const name of pick.subfolders) {
+      const o = el('option', { text: name }); // folder names always as text
+      o.value = name;
+      sel.appendChild(o);
+    }
+    const pre = last[kind] || pick.suggested[kind];
+    if (pre && pick.subfolders.includes(pre)) sel.value = pre;
+    group.append(lab, sel);
+    row.appendChild(group);
+    selects[kind] = sel;
+  }
+  wrap.appendChild(row);
+  const btn = el('button', { cls: 'btn btn-primary', text: t('pick-use-btn') });
+  btn.id = 'btn-pick-folders';
+  const sync = () => { btn.disabled = state.busy || !selects.jpg.value || !selects.raw.value || selects.jpg.value === selects.raw.value; };
+  selects.jpg.addEventListener('change', sync);
+  selects.raw.addEventListener('change', sync);
+  sync();
+  btn.addEventListener('click', () => {
+    state.cleanupFolders = { jpg: selects.jpg.value, raw: selects.raw.value };
+    analyzeCleanup();
+  });
+  wrap.appendChild(btn);
+  box.appendChild(wrap);
+}
+
 async function executeCleanup() {
   const plan = state.plans.cleanup;
   if (!plan) return;
@@ -1160,6 +1247,9 @@ async function executeCleanup() {
   // Same rule as the main process: a .xmp file moves only if none of its RAWs was unticked.
   const sidecars = (plan.sidecarOwners || []).filter(owners => owners.every(o => !skip.has(o))).length;
   const paragraphs = [t('confirm-cleanup-text', { count: chosen.length, trash: TRASH_NAME })];
+  if (plan.folders && plan.folders.source !== 'name') {
+    paragraphs.push(t('confirm-cleanup-folders', { raw: plan.folders.raw, jpg: plan.folders.keepers.join(', ') }));
+  }
   if (sidecars) paragraphs.push(t('confirm-cleanup-sidecars', { n: sidecars }));
   if (exclude.length) paragraphs.push(t('confirm-left-out-cleanup', { n: exclude.length }));
   const percent = plan.rawCount ? Math.round((plan.orphans.length / plan.rawCount) * 100) : 0;
@@ -1267,7 +1357,7 @@ function getAboutModalContent(lang) {
       <h4>Jak to działa</h4>
       <ol>
         <li><strong>Zmiana nazw (krok 1, opcjonalny)</strong>: każde zdjęcie w folderze i jego podfolderach dostaje nazwę z Twoim prefiksem i numerem (np. Ślub_1.jpg + Ślub_1.arw + Ślub_1.xmp), więc nazwy z kilku aparatów lub kart się nie powtarzają. Kolejność wg czasu wykonania bierze datę z EXIF, a gdy jej brak, datę pliku. Opcja „Zbierz zdjęcia z podfolderów” przenosi wszystko do wybranego folderu; puste foldery trafiają do folderu kosza.</li>
-        <li><strong>Rozdziel JPG / RAW (krok 2, opcjonalny)</strong>: pliki leżące bezpośrednio w folderze trafiają do podfolderów <code>JPG</code>, <code>HEIF</code> i <code>RAW</code> (pliki .xmp razem ze swoimi RAW). Jeśli jakaś nazwa jest już zajęta, nic nie zostanie przeniesione. Rozdzielasz pliki samodzielnie? Nazwij foldery dokładnie <code>JPG</code> (lub <code>HEIF</code>) i <code>RAW</code>, a krok 2 możesz pominąć.</li>
+        <li><strong>Rozdziel JPG / RAW (krok 2, opcjonalny)</strong>: pliki leżące bezpośrednio w folderze trafiają do podfolderów <code>JPG</code>, <code>HEIF</code> i <code>RAW</code> (pliki .xmp razem ze swoimi RAW). Jeśli jakaś nazwa jest już zajęta, nic nie zostanie przeniesione. Rozdzielasz pliki samodzielnie? Pomiń krok 2. Nazwy folderów są dowolne (np. <code>JPEG</code> i <code>NEF</code>): program szuka jednego folderu tylko z plikami RAW i folderu tylko z JPG/HEIF, a gdy nie ma pewności, pyta, które wybrać.</li>
         <li><strong>Selekcja</strong>: otwórz folder <code>JPG</code> (lub <code>HEIF</code>) w dowolnej przeglądarce zdjęć i usuń nieudane ujęcia.</li>
         <li><strong>Sprzątanie osieroconych RAW (krok 3)</strong>: program sprawdza pliki w folderze <code>RAW</code> i przenosi do folderu <code>${TRASH_NAME}</code> każdy RAW, który nie ma JPG/HEIF o tej samej nazwie. RAW zostaje, jeśli JPG/HEIF o jego nazwie leży gdziekolwiek w folderze (np. w <code>Selects</code>) albo jeśli JPG o innej nazwie zrobiono w tej samej chwili. Zdjęcia, które od początku miały tylko RAW, też zostaną przeniesione, więc przed potwierdzeniem sprawdź listę.</li>
         <li>Sprawdź wynik. Gdy masz pewność, sam usuń folder <code>${TRASH_NAME}</code>.</li>
@@ -1307,7 +1397,7 @@ function getAboutModalContent(lang) {
     <h4>How it works</h4>
     <ol>
       <li><strong>Rename (step 1, optional)</strong>: every photo in the folder and its subfolders gets your prefix plus a number (e.g. Wedding_1.jpg + Wedding_1.arw + Wedding_1.xmp), so names from several cameras or cards never clash. "By capture time" uses the EXIF date, or the file date if there is none. "Gather photos from subfolders" moves everything into the chosen folder; folders left empty go to the trash folder.</li>
-      <li><strong>Split JPG / RAW (step 2, optional)</strong>: files lying directly in the folder are moved into <code>JPG</code>, <code>HEIF</code> and <code>RAW</code> subfolders (.xmp files go with their RAW). If any name is already taken, nothing is moved. Splitting by hand? Name your folders exactly <code>JPG</code> (or <code>HEIF</code>) and <code>RAW</code>, and skip step 2.</li>
+      <li><strong>Split JPG / RAW (step 2, optional)</strong>: files lying directly in the folder are moved into <code>JPG</code>, <code>HEIF</code> and <code>RAW</code> subfolders (.xmp files go with their RAW). If any name is already taken, nothing is moved. Splitting by hand? Skip step 2. Any folder names work (e.g. <code>JPEG</code> and <code>NEF</code>): the app looks for one folder with only RAW files and a folder with only JPG/HEIF files, and asks you to pick when it isn't sure.</li>
       <li><strong>Cull</strong>: open the <code>JPG</code> (or <code>HEIF</code>) folder in any photo viewer and delete the shots you don't want.</li>
       <li><strong>Clean up orphaned RAWs (step 3)</strong>: the app checks the files in the <code>RAW</code> folder and moves each RAW without a JPG/HEIF of the same name to the <code>${TRASH_NAME}</code> folder. A RAW is kept if a JPG/HEIF with its name is anywhere in the folder (for example in <code>Selects</code>), or if a JPG with a different name was shot at the same moment. Shots that only ever had a RAW are moved too, so check the list before you confirm.</li>
       <li>Check the result. Once you're sure, delete the <code>${TRASH_NAME}</code> folder yourself.</li>

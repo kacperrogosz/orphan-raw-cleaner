@@ -3,9 +3,9 @@
 /**
  * Step 3: Clean up orphaned RAWs.
  *
- * Only two places are compared:
- *   keepers: every JPG/HEIF file anywhere inside the "JPG" folder (and the "HEIF" folder, if any)
- *   RAWs:    every RAW file anywhere inside the "RAW" (or "ARW") folder
+ * Only two places are compared (which folders: see folders.js, U19):
+ *   keepers: every JPG/HEIF file anywhere inside the JPG folder(s) ("JPG", "HEIF", or found by content)
+ *   RAWs:    every RAW file anywhere inside the one RAW folder ("RAW"/"ARW", found, or picked by the user)
  * A RAW is kept if ANY keeper has the same file name (ignoring extension, letter case and the
  * Unicode form of accented letters). Extra safety nets, which only ever keep MORE files:
  *  - a JPG/HEIF with the same name ANYWHERE else in the working folder (e.g. "Selects/",
@@ -17,36 +17,32 @@
 
 const path = require('path');
 const C = require('./constants');
-const { walkFiles, findChildDir, nameKey, fileFingerprint, safeMove, toPosixRel, fromPosixRel, SafetyError } = require('./fsutil');
+const { walkFiles, nameKey, fileFingerprint, safeMove, toPosixRel, fromPosixRel, SafetyError } = require('./fsutil');
 const { getCaptureTime, mapLimit } = require('./exif');
 const history = require('./history');
 const { excludedSet } = require('./selection');
+const { resolveFolders } = require('./folders');
 
 const stemKey = file => nameKey(path.parse(file).name);
 const isKeeper = f => C.KEEPER_EXTENSIONS.has(path.extname(f).toLowerCase());
 const isRaw = f => C.RAW_EXTENSIONS.has(path.extname(f).toLowerCase());
 
-async function findFolders(root) {
-  const jpgDir = await findChildDir(root, C.JPG_DIR);
-  const heifDir = await findChildDir(root, C.HEIF_DIR);
-  const rawDir = (await findChildDir(root, C.RAW_DIR)) || (await findChildDir(root, C.LEGACY_RAW_DIR));
-  return { jpgDir, heifDir, rawDir };
-}
-
-async function analyzeCleanup(root) {
+/**
+ * `folders` ({ jpg, raw }: folder names) is the user's pick when the app could not tell which
+ * folders to compare. Without it the folders are found automatically.
+ */
+async function analyzeCleanup(root, { folders } = {}) {
   const blockers = [];
   const interrupted = await history.getInterrupted(root);
   if (interrupted) blockers.push('INTERRUPTED_OPERATION');
 
-  const { jpgDir, heifDir, rawDir } = await findFolders(root);
-  if (!jpgDir && !heifDir) blockers.push('NO_KEEPER_FOLDER');
-  if (!rawDir) blockers.push('NO_RAW_FOLDER');
-  if (blockers.includes('NO_KEEPER_FOLDER') || blockers.includes('NO_RAW_FOLDER')) {
-    return { ok: false, blockers };
-  }
+  const found = await resolveFolders(root, folders);
+  if (found.status === 'missing') return { ok: false, blockers: [...blockers, ...found.blockers] };
+  if (found.status === 'unclear') return { ok: false, blockers: [...blockers, 'FOLDERS_UNCLEAR'], pickFolders: found.choice };
+  const { keeperDirs, rawDir } = found;
 
   const keeperFiles = [];
-  for (const dir of [jpgDir, heifDir].filter(Boolean)) {
+  for (const dir of keeperDirs) {
     // Hidden sub-folders (e.g. "JPG/.picks") count too: a keeper is a keeper wherever it sits.
     for (const f of await walkFiles(dir, { includeHidden: true })) {
       if (isKeeper(f)) keeperFiles.push(f);
@@ -158,10 +154,13 @@ async function analyzeCleanup(root) {
     blockers,
     warnings,
     folders: {
-      jpg: jpgDir && path.basename(jpgDir),
-      heif: heifDir && path.basename(heifDir),
-      raw: path.basename(rawDir)
+      jpg: path.basename(keeperDirs[0]),
+      keepers: keeperDirs.map(d => path.basename(d)),
+      raw: path.basename(rawDir),
+      source: found.source
     },
+    // The user's pick, kept so the re-check before moving compares the very same folders.
+    folderChoice: folders ? { jpg: folders.jpg, raw: folders.raw } : null,
     keeperCount: keeperFiles.length,
     rawCount: rawFiles.length,
     rawElsewhere,
@@ -200,8 +199,11 @@ function selectCleanup(plan, exclude) {
 async function executeCleanup(root, plan, { appVersion, exclude } = {}) {
   if (!plan || !plan.ok) throw new SafetyError('PLAN_INVALID');
   const chosen = selectCleanup(plan, exclude);
-  const fresh = await analyzeCleanup(root);
+  const fresh = await analyzeCleanup(root, { folders: plan.folderChoice || undefined });
   if (!fresh.ok) throw new SafetyError('CHANGED_SINCE_ANALYSIS', { blockers: fresh.blockers });
+  if (!plan.folders || fresh.folders.keepers.join('/') !== plan.folders.keepers.join('/') || fresh.folders.raw !== plan.folders.raw) {
+    throw new SafetyError('CHANGED_SINCE_ANALYSIS');
+  }
   if (fresh.keeperCount !== plan.keeperCount || fresh.rawCount !== plan.rawCount || !sameOrphanList(fresh.orphans, plan.orphans) || !sameOrphanList(fresh.sidecars, plan.sidecars)) {
     throw new SafetyError('CHANGED_SINCE_ANALYSIS');
   }

@@ -10,6 +10,7 @@ const { surveyFolder } = require('./src/core/folder-survey');
 const history = require('./src/core/history');
 const cleanup = require('./src/core/cleanup');
 const split = require('./src/core/split');
+const { splitLayout } = require('./src/core/folders');
 const rename = require('./src/core/rename');
 const { excludedSet } = require('./src/core/selection');
 
@@ -170,7 +171,9 @@ handle('folder:check', async folderPath => {
   }
   const undoable = history.summarize(await history.getUndoable(root));
   const interrupted = history.summarize(await history.getInterrupted(root));
-  return { ok: true, resolved: root, undoable, interrupted, survey: { reasons: s.survey.reasons, stats: s.survey.stats }, sure: s.sure };
+  // U20: read-only, so step 2 can say "Already split" without an analysis.
+  const layout = await splitLayout(root);
+  return { ok: true, resolved: root, undoable, interrupted, layout, survey: { reasons: s.survey.reasons, stats: s.survey.stats }, sure: s.sure };
 });
 
 handle('folder:confirmOneShoot', async ({ folderPath, sure }) => {
@@ -191,9 +194,11 @@ handle('folder:openTrash', async folderPath => {
 });
 
 // --- Cleanup ---
-handle('cleanup:analyze', async folderPath => {
+// `folders` ({ jpg, raw }: folder names) only when the user picked the folders (U19);
+// cleanup.js checks that both are real, different sub-folders of this session.
+handle('cleanup:analyze', async ({ folderPath, folders } = {}) => {
   const root = await requireFolder(folderPath, { survey: true });
-  const plan = await cleanup.analyzeCleanup(root);
+  const plan = await cleanup.analyzeCleanup(root, { folders: folders || undefined });
   const planId = newId();
   plans.cleanup = { planId, root, plan };
   return {
@@ -212,6 +217,7 @@ handle('cleanup:analyze', async folderPath => {
     sidecarOwners: (plan.sidecars || []).map(s => s.owners),
     sidecarCount: (plan.sidecars || []).length,
     folders: plan.folders,
+    pickFolders: plan.pickFolders || null,
     requiresTypedConfirmation: !!plan.requiresTypedConfirmation
   };
 }, { exclusive: true });

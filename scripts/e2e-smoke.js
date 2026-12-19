@@ -69,7 +69,14 @@ app.whenReady().then(async () => {
   const win = BrowserWindow.getAllWindows()[0];
   const wc = win.webContents;
   const js = code => wc.executeJavaScript(`(async () => { ${code} })()`);
-  const shot = async name => fs.writeFileSync(path.join(shotDir, name + '.png'), (await wc.capturePage()).toPNG());
+  // capturePage sometimes fails at random (UnknownVizError). Screenshots are not checks: retry, then skip.
+  const shot = async name => {
+    for (let i = 0; i < 3; i++) {
+      // The first capture can return the previous frame: capture once, wait, then keep the second.
+      try { await wc.capturePage(); await sleep(300); fs.writeFileSync(path.join(shotDir, name + '.png'), (await wc.capturePage()).toPNG()); return; } catch (e) { await sleep(500); }
+    }
+    console.log(`(screenshot ${name} skipped: capturePage failed)`);
+  };
   const waitIdle = async () => { for (let i = 0; i < 100 && await js('return document.body.style.cursor === "progress"'); i++) await sleep(100); await sleep(200); };
   const click = async id => { await js(`document.getElementById(${JSON.stringify(id)}).click()`); await sleep(300); await waitIdle(); };
   const confirmOk = async () => { await sleep(300); await js('document.getElementById("btn-confirm-ok").click()'); await sleep(400); await waitIdle(); };
@@ -126,6 +133,7 @@ app.whenReady().then(async () => {
     check('a normal shoot gets no warning, and "Gather" stays on', !(await visible('folder-survey')) && (await js('return document.getElementById("rename-merge").checked')));
     check('folder error cleared after a good folder', !(await visible('folder-status')));
     check('steps and History shown once the folder is accepted', (await shown('#card-cleanup')) && (await shown('.console-card')));
+    check('U20: loose photos -> step 2 offers Analyze, no "Already split"', (await shown('#btn-analyze-split')) && !(await visible('split-already')));
     check('culling row shown between steps 2 and 3', (await shown('.cull-step')) && (await js('return document.querySelector(".cull-hint").textContent')).includes('JPG folder'));
     check('rename options folded until "Set up"', !(await shown('#rename-prefix')));
     await click('btn-rename-setup');
@@ -164,6 +172,9 @@ app.whenReady().then(async () => {
     check('split: 10 JPG + 10 RAW', count('JPG') === 10 && count('RAW') === 10, `(JPG ${count('JPG')}, RAW ${count('RAW')})`);
     check('split result + "cull next" shown in the card',
       (await visible('split-status')) && (await text('split-status')).includes('photo viewer'));
+    check('U20: after Split, step 2 says "Already split" (JPG · RAW) instead of Analyze',
+      (await visible('split-already')) && !(await shown('#btn-analyze-split')) && (await text('split-already-detail')).includes('JPG · RAW'));
+    await js('document.getElementById("card-split").scrollIntoView({ block: "center" })');
     await sleep(500);
     await shot('02b-after-split');
 
@@ -222,6 +233,43 @@ app.whenReady().then(async () => {
     check('undo restores 10 RAW', count('RAW') === 10, `(found ${count('RAW')})`);
     check('undo result shown under the Undo bar',
       (await visible('history-status')) && (await text('history-status')).includes('restored'));
+
+    // U19: folders split by hand with other names. Nothing is moved here (the dialog is cancelled).
+    fs.renameSync(path.join(sessionDir, 'JPG'), path.join(sessionDir, 'JPEG'));
+    fs.renameSync(path.join(sessionDir, 'RAW'), path.join(sessionDir, 'NEF'));
+    fs.mkdirSync(path.join(sessionDir, 'Old RAWs'));
+    fs.writeFileSync(path.join(sessionDir, 'Old RAWs', 'OLD_1.NEF'), 'Fake NEF file for the e2e test');
+    const reCheck = async () => { await js('document.getElementById("folder-path").value = ' + JSON.stringify(sessionDir)); await click('btn-verify-path'); };
+    await reCheck();
+    check('U20: two RAW-only folders -> not "already split", Analyze offered', !(await visible('split-already')) && (await shown('#btn-analyze-split')));
+    await click('btn-analyze-cleanup');
+    check('U19: unclear folders -> step 3 asks which folders, nothing found yet',
+      (await shown('#cleanup-folder-pick')) && !(await visible('cleanup-results')) && !(await visible('btn-execute-cleanup')));
+    check('U19: the picker lists the subfolders and suggests the JPG folder',
+      (await js('return [...document.querySelectorAll("#pick-raw option")].map(o => o.value).join("|")')) === '|JPEG|NEF|Old RAWs' &&
+      (await js('return document.getElementById("pick-jpg").value')) === 'JPEG' &&
+      (await js('return document.getElementById("btn-pick-folders").disabled')));
+    await js('const s = document.getElementById("pick-raw"); s.value = "NEF"; s.dispatchEvent(new Event("change"))');
+    await js('document.getElementById("cleanup-folder-pick").scrollIntoView({ block: "center" })');
+    await sleep(200);
+    await shot('03c-folder-picker');
+    await click('btn-pick-folders');
+    check('U19: after picking JPEG + NEF, 3 orphans are found and the folders are named',
+      (await text('cleanup-orphaned-count')) === '3' && (await text('cleanup-notices')).includes('RAW in "NEF"'));
+    await click('btn-execute-cleanup');
+    check('U19: the confirm dialog names the RAW folder', (await text('confirm-body')).includes('RAW folder: "NEF"'));
+    await js('document.getElementById("btn-confirm-cancel").click()');
+    await sleep(300);
+    check('U19: cancel changes nothing', count('NEF') === 10 && count('Old RAWs') === 1);
+    fs.rmSync(path.join(sessionDir, 'Old RAWs'), { recursive: true });
+    await reCheck();
+    check('U20: hand-named folders count as split ("JPEG · NEF")', (await visible('split-already')) && (await text('split-already-detail')).includes('JPEG · NEF'));
+    await click('btn-analyze-cleanup');
+    check('U19: one RAW-only folder -> found automatically, no picker, folders named',
+      !(await shown('#cleanup-folder-pick')) && (await text('cleanup-orphaned-count')) === '3' && (await text('cleanup-notices')).includes('JPG/HEIF in "JPEG"'));
+    await js('document.getElementById("cleanup-notices").scrollIntoView({ block: "center" })');
+    await sleep(200);
+    await shot('03d-folders-found');
 
     // How the "working" state looks (display only; nothing runs)
     await js(`setStatus('cleanup-status', 'working', [t('status-working')]); document.getElementById('btn-analyze-cleanup').classList.add('is-working'); document.getElementById('btn-analyze-cleanup').disabled = true; document.getElementById('cleanup-status').scrollIntoView()`);

@@ -12,7 +12,7 @@ A free Windows app for photographers who shoot RAW + JPG (or RAW + HEIF). Cull b
 
 1. Copy one shoot from your memory card(s) into a folder, and choose that folder in the app.
 2. **Rename** *(optional)*: gives every shot a numbered name, such as `Wedding_1.jpg` + `Wedding_1.arw` + `Wedding_1.xmp`. This is useful with several cameras or cards. It can also gather photos from subfolders.
-3. **Split JPG / RAW** *(optional)*: moves the files into `JPG`, `HEIF` and `RAW` subfolders (`.xmp` files go with their RAW). If you split by hand, name the folders exactly `JPG` (or `HEIF`) and `RAW`.
+3. **Split JPG / RAW** *(optional)*: moves the files into `JPG`, `HEIF` and `RAW` subfolders (`.xmp` files go with their RAW). Split by hand already? Any folder names work (e.g. `JPEG` and `NEF`); the app asks you to pick the folders if it isn't sure.
 4. **Cull**: open the `JPG` folder in any photo viewer and delete the shots you don't want.
 5. **Clean up orphaned RAWs**: the RAWs of the deleted shots move to `_OrphanRawCleaner_Trash`.
 6. Check the result. Once you're sure, delete `_OrphanRawCleaner_Trash` yourself to free the space.

@@ -77,8 +77,8 @@ To the app they look orphaned, so Clean up would move them to the trash folder, 
 ### I culled, but "Find orphaned RAWs" finds nothing.
 The JPGs are probably still on disk. For example, Lightroom's "Remove" only takes a photo out of the catalog. Delete the unwanted JPGs from the disk in your photo viewer or in File Explorer. Also check that no copy of them remains elsewhere in the session folder (see the "picks" question above).
 
-### "No JPG or HEIF folder found": what does that mean?
-Clean up needs a `JPG` (or `HEIF`) folder and a `RAW` folder directly inside the session folder. Step 2 (Split) creates them. If you split the files by hand, name the folders exactly `JPG` and `RAW` (letter case doesn't matter). Other names, such as `JPEG` or `NEF`, aren't recognised.
+### "No folder with JPG or HEIF files found": what does that mean?
+Clean up needs a folder with your JPG/HEIF files and a folder with your RAW files, directly inside the session folder. Step 2 (Split) creates them (`JPG`, `HEIF`, `RAW`). If you split the files by hand, any names work, such as `JPEG` and `NEF`: the app uses the folder that holds only RAW files and the folder(s) that hold only JPG/HEIF files. If it isn't sure (for example, two folders with only RAWs), it asks you to pick the two folders. Only RAWs in the RAW folder are ever moved.
 
 ### Which cameras and formats are supported?
 JPG, HEIF (HEIC, HEIF, HIF), and RAW from Sony (ARW), Canon (CR2, CR3), Nikon (NEF), Fujifilm (RAF), Panasonic (RW2), Olympus/OM System (ORF), plus DNG. Other RAW types (for example Pentax PEF or Nikon NRW) are ignored and never moved. Ask for your format on GitHub.

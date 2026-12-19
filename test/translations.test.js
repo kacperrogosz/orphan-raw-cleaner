@@ -9,7 +9,8 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-const src = fs.readFileSync(path.join(__dirname, '..', 'public', 'app.js'), 'utf8');
+// Line endings normalised: a Windows checkout (git core.autocrlf) has CRLF.
+const src = fs.readFileSync(path.join(__dirname, '..', 'public', 'app.js'), 'utf8').replace(/\r\n/g, '\n');
 
 function load(lang) {
   const table = src.slice(src.indexOf('const TRANSLATIONS = {'), src.indexOf('\n};\n', src.indexOf('const TRANSLATIONS = {')) + 3);

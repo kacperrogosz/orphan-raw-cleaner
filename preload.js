@@ -10,7 +10,7 @@ contextBridge.exposeInMainWorld('api', {
   confirmOneShoot: (folderPath, sure) => ipcRenderer.invoke('folder:confirmOneShoot', { folderPath, sure }),
   openTrash: folderPath => ipcRenderer.invoke('folder:openTrash', folderPath),
 
-  analyzeCleanup: folderPath => ipcRenderer.invoke('cleanup:analyze', folderPath),
+  analyzeCleanup: (folderPath, folders) => ipcRenderer.invoke('cleanup:analyze', { folderPath, folders }),
   executeCleanup: (planId, confirmation, exclude) => ipcRenderer.invoke('cleanup:execute', { planId, confirmation, exclude }),
 
   analyzeSplit: folderPath => ipcRenderer.invoke('split:analyze', folderPath),
