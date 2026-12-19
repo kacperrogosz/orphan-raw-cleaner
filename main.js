@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, nativeTheme } = require('electron');
 const path = require('path');
 const crypto = require('crypto');
 
@@ -27,7 +27,9 @@ function createWindow() {
     minHeight: 700,
     autoHideMenuBar: true,
     title: 'Orphan Raw Cleaner',
-    backgroundColor: '#0f172a',
+    icon: path.join(__dirname, 'public', 'icon.ico'),
+    // Same colour as the page, so there is no flash while it loads (it follows the Windows light/dark setting).
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#13161b' : '#f5f6f8',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,

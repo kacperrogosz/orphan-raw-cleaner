@@ -16,90 +16,101 @@ const LIST_LIMIT = 300; // max file names shown in a list
 const TRANSLATIONS = {
   en: {
     'app-title-head': 'Orphan Raw Cleaner',
-    'app-subtitle': 'Find and safely remove RAW files whose JPGs you deleted while culling',
+    'app-subtitle': "Find RAW files whose JPG you deleted, and set them aside safely.",
+    'safety-line': "Files are only moved, never deleted. Undo is always available.",
     'no-api-warning': '⚠️ This page only works inside the Orphan Raw Cleaner app.',
-    'path-header': 'Working folder (one photo session)',
+    'path-header': "Photo session folder",
     'path-verified': 'Folder OK',
-    'path-placeholder': 'e.g. D:\\Photos\\2026-06-14_Wedding',
-    'select-btn-text': 'Browse...',
+    'path-placeholder': "D:\\Photos\\2026-06-14_Wedding",
+    'select-btn-text': "Choose folder…",
     'verify-btn-text': 'Check',
-    'path-help': 'Choose the folder of a single photo session, not a whole drive or photo library.',
+    'path-help': "One shoot, not a whole drive or photo library.",
     'interrupted-banner': '⚠️ A previous operation in this folder was interrupted (for example by a crash or power loss). Click <strong>Undo</strong> to put all its files back before doing anything else.',
     'open-trash-btn': 'Open trash folder',
     'undo-btn': 'Undo',
     'history-last': 'Last operation: <strong>{op}</strong> · {count} files · {date}',
     'history-last-partial': 'Last operation: <strong>{op}</strong> · {count} files · {date} · <em>undo was incomplete; you can try again</em>',
 
-    'rename-title': 'Rename &amp; Merge',
-    'rename-desc': 'Gives every shot in this folder and its subfolders a new name: your prefix plus a number (e.g. Wedding_1.jpg + Wedding_1.arw + Wedding_1.xmp). Useful when you shot with several cameras or cards and file names repeat. Supported: JPG, HEIF and RAW (ARW, CR2, CR3, NEF, RAF, RW2, ORF, DNG).',
+    'rename-title': "Rename",
+    'optional-tag': "Optional",
+    'how-link': "How it works",
+    'rename-setup-btn': "Set up…",
+    'rename-hide-btn': "Hide options",
+    'rename-desc': "Gives every photo a clear numbered name, like Wedding_1.",
     'rename-prefix-label': 'Name prefix',
     'rename-prefix-placeholder': 'e.g. Wedding',
-    'rename-prefix-help': 'Letters, digits, spaces, "-", "_" and "." only.',
+    'rename-prefix-help': "Letters, digits, spaces, - _ .",
     'rename-start-label': 'First number',
     'rename-sort-label': 'Numbering order',
-    'sort-date': 'By capture time (EXIF, or file date if missing)',
-    'sort-name': 'By folder and file name',
-    'rename-merge-check': 'Move all photos into the main folder (folders left empty go to the trash folder)',
-    'rename-analyze-btn': '1. Analyze',
+    'sort-date': "By capture time",
+    'sort-name': "By file name",
+    'rename-merge-check': "Gather photos from subfolders into this folder",
+    'analyze-btn': "Analyze",
     'stat-pairs': 'Shots with JPG/HEIF + RAW:',
     'stat-single-jpg': 'JPG/HEIF only:',
     'stat-single-raw': 'RAW only:',
     'stat-sidecars': '.xmp sidecar files:',
     'stat-total': 'Shots to rename:',
-    'rename-exec-btn': '2. Rename files…',
+    'rename-exec-btn': "Rename files…",
 
     'split-title': 'Split JPG / RAW',
-    'split-desc': 'Moves files lying directly in the working folder into subfolders: JPG → JPG, HEIF → HEIF, RAW (and their .xmp files) → RAW. If any name is already taken in a subfolder, nothing is moved.',
-    'split-analyze-btn': '1. Analyze',
+    'split-desc': "Moves JPGs and RAWs into separate folders, ready for culling.",
     'stat-jpg': 'JPG files:',
     'stat-heif': 'HEIF files:',
     'stat-raw': 'RAW files:',
     'stat-split-total': 'Files to move:',
-    'split-exec-btn': '2. Move into folders…',
+    'split-exec-btn': "Move into folders…",
 
-    'cleanup-title': 'Clean Up Orphaned RAWs',
-    'cleanup-desc': 'After culling (deleting unwanted photos in the JPG or HEIF folder), finds RAW files in the RAW folder that no longer have a JPG/HEIF with the same name. They are not deleted: they are moved to the trash folder (' + TRASH_NAME + ') inside your working folder, and Undo puts them back.',
-    'cleanup-analyze-btn': '1. Find orphaned RAWs',
-    'stat-active-jpg': 'JPG/HEIF kept:',
+    'cleanup-title': "Clean up orphaned RAWs",
+    'cleanup-desc': "Finds RAWs whose JPG you deleted and moves them to a trash folder.",
+    'cleanup-analyze-btn': "Find orphaned RAWs",
+    'stat-active-jpg': "JPGs kept:",
     'stat-all-raw': 'RAW files:',
-    'stat-orphaned': 'Orphaned RAWs (no JPG/HEIF):',
-    'cleanup-exec-btn': '2. Move orphaned RAWs to trash…',
-    'cleanup-cull-hint': 'Before this step: open the JPG (or HEIF) folder in your photo viewer and delete the shots you don\'t want. Then click below.',
+    'stat-orphaned': "RAWs without a JPG:",
+    'cleanup-exec-btn': "Move orphaned RAWs to trash…",
+    'cleanup-cull-hint': "First, delete the shots you don’t want from the JPG folder.",
+    'cull-title': "Cull",
 
     // feedback shown inside the cards
     'status-working': 'Working… With many files this can take a while. Please keep the app open.',
-    'status-rename-next': 'Next: step 2, Split JPG / RAW.',
-    'status-split-next': 'Next: open the JPG (or HEIF) folder in your photo viewer and delete the shots you don\'t want. Then come back for step 3.',
+    'status-rename-next': "Next: step 2, Split JPG / RAW (optional).",
+    'status-split-next': "Next: in your photo viewer, delete the shots you don’t want from the JPG folder. Then run step 3.",
     'status-cleanup-done': 'Done. Moved {count} RAW files to the trash folder.',
     'status-cleanup-next': 'Check them in the trash folder first. When you\'re sure you don\'t need them, delete the "{trash}" folder yourself to free up disk space. Until you do, Undo can put them back.',
-    'status-failures': '{n} files could not be moved. Details are in the Activity log below.',
-    'status-see-log': 'Details are in the Activity log below.',
+    'status-failures': "{n} files could not be moved. Details are in History below (Show details).",
+    'status-see-log': "Details are in History below (Show details).",
 
-    'console-title': 'Activity log',
+    'console-title': "History",
     'console-clear-btn': 'Clear',
+    'console-show-btn': "Show details",
+    'console-hide-btn': "Hide details",
     'footer-credit': 'Free and open source (MIT License)',
     'footer-about': 'About',
     'footer-bug': 'Report a bug',
     'modal-title': 'About Orphan Raw Cleaner',
     'cancel-btn': 'Cancel',
+    'aria-lang': "Przełącz na polski",
+    'aria-theme': "Switch between light and dark",
+    'aria-about': "About",
+    'aria-close': "Close",
     'more-files': '…and {n} more',
 
     // operation names
     'op-cleanup': 'Clean up orphaned RAWs',
     'op-split': 'Split JPG / RAW',
-    'op-rename': 'Rename & Merge',
+    'op-rename': "Rename",
 
     // confirmation dialogs
     'confirm-cleanup-title': 'Move orphaned RAWs to the trash folder?',
-    'confirm-cleanup-text': '{count} RAW files have no JPG/HEIF with the same name and will be moved to "{trash}" inside your working folder. Nothing is deleted. You can undo this.',
+    'confirm-cleanup-text': "{count} RAW files have no JPG/HEIF with the same name and will be moved to \"{trash}\" inside this folder. Nothing is deleted. You can undo this.",
     'confirm-cleanup-sidecars': '{n} .xmp sidecar files of these RAWs will be moved with them.',
     'confirm-cleanup-ok': 'Move {count} files',
     'confirm-split-title': 'Move files into subfolders?',
-    'confirm-split-text': '{count} files lying directly in the working folder will be moved into the JPG, HEIF and RAW subfolders. You can undo this.',
+    'confirm-split-text': "{count} files lying directly in this folder will be moved into the JPG, HEIF and RAW subfolders. You can undo this.",
     'confirm-split-ok': 'Move {count} files',
     'confirm-rename-title': 'Rename files?',
     'confirm-rename-text': '{count} files will get new names. Examples:',
-    'confirm-rename-merge': 'All photos will be moved into the main working folder. Folders left empty will be moved to the trash folder.',
+    'confirm-rename-merge': "All photos will be moved into this folder. Folders left empty will be moved to the trash folder.",
     'confirm-rename-undo': 'A record of every change is saved, and you can undo this.',
     'confirm-rename-ok': 'Rename {count} files',
     'confirm-undo-title': 'Undo the last operation?',
@@ -111,7 +122,7 @@ const TRANSLATIONS = {
     'notice-HIGH_ORPHAN_RATIO': '⚠️ {percent}% of all RAW files would be moved. Did you really delete that many JPG/HEIF files? If the JPG folder is still syncing or files are missing, stop here.',
     'notice-LARGE_OPERATION': '⚠️ This affects more than 1000 files. You will need to type the number of files to confirm.',
     'notice-RAW_OUTSIDE_RAW_FOLDER': 'ℹ️ {n} RAW files outside the "{raw}" folder were ignored and will not be touched.',
-    'notice-rescued': 'ℹ️ {n} RAW files have a JPG/HEIF with a different name but the same capture time; they are kept.',
+    'notice-rescued': "ℹ️ {n} RAW files are kept: their JPG/HEIF has a different name but the same capture time.",
     'notice-paired-by-time': 'ℹ️ {n} JPG/HEIF and RAW files with different names were matched by capture time.',
     'notice-raw-only': 'ℹ️ {n} shots have a RAW but no JPG/HEIF. Step 3 will treat them as orphaned later.',
     'notice-leftover-temps': '⚠️ {n} files with a temporary name ({suffix}) were found. Use Undo first, if a previous rename was interrupted.',
@@ -120,13 +131,13 @@ const TRANSLATIONS = {
 
     // blockers (operation not possible)
     'block-INTERRUPTED_OPERATION': '⛔ A previous operation was interrupted. Use Undo first.',
-    'block-NO_KEEPER_FOLDER': '⛔ No "JPG" or "HEIF" folder found in the working folder. Run step 2 first, or choose the right folder.',
-    'block-NO_RAW_FOLDER': '⛔ No "RAW" folder found in the working folder. Run step 2 first, or choose the right folder.',
+    'block-NO_KEEPER_FOLDER': "⛔ No \"JPG\" or \"HEIF\" folder found. If you split the files yourself, name the folders JPG and RAW. Otherwise run step 2 first.",
+    'block-NO_RAW_FOLDER': "⛔ No \"RAW\" folder found. If you split the files yourself, name the folders JPG and RAW. Otherwise run step 2 first.",
     'block-NO_KEEPERS': '⛔ The JPG/HEIF folder is empty. Every RAW would look orphaned, so cleanup is blocked. Make sure your JPG files are there (and fully synced) before continuing.',
     'block-NAME_CONFLICTS': '⛔ Some files already exist in the target folders, so nothing will be moved:',
 
     // errors
-    'err-FOLDER_EMPTY_PATH': 'Type a folder path or click "Browse...".',
+    'err-FOLDER_EMPTY_PATH': "Type a folder path or click \"Choose folder…\".",
     'err-FOLDER_NOT_ABSOLUTE': 'Type the full path, starting with a drive letter (e.g. D:\\Photos\\Session).',
     'err-FOLDER_NOT_FOUND': 'This folder does not exist.',
     'err-FOLDER_NOT_DIR': 'This path points to a file, not a folder.',
@@ -144,7 +155,7 @@ const TRANSLATIONS = {
     'err-INVALID_START_NUMBER': 'The first number must be a whole number between 0 and 9999999.',
     'err-FAILED_AND_REVERTED': 'Renaming failed ({error}). All changes were reverted; your files have their original names.',
     'err-FAILED_REVERT_INCOMPLETE': 'Renaming failed ({error}) and some files could not be reverted automatically. Use Undo again, and check the manifest.csv file in the trash folder.',
-    'err-TRASH_NOT_FOUND': 'There is no trash folder in this working folder yet.',
+    'err-TRASH_NOT_FOUND': "There is no trash folder in this folder yet.",
     'err-NOTHING_TO_UNDO': 'There is nothing to undo.',
     'err-UNEXPECTED': 'Unexpected error: {message}',
     'err-generic': 'Error: {code}',
@@ -154,6 +165,7 @@ const TRANSLATIONS = {
     'log-theme-light': 'Switched to light theme.',
     'log-lang-pl': 'Przełączono język na polski.',
     'log-lang-en': 'Language switched to English.',
+    'log-lang-cleared': "Step results were cleared after the language change. Run a step again to see them.",
     'log-console-cleared': 'Log cleared.',
     'log-app-loaded': 'Orphan Raw Cleaner is ready.',
     'log-app-welcome': 'Start by choosing the folder of one photo session.',
@@ -177,87 +189,98 @@ const TRANSLATIONS = {
 
   pl: {
     'app-title-head': 'Orphan Raw Cleaner',
-    'app-subtitle': 'Znajdź i bezpiecznie usuń pliki RAW, których JPG usunięto podczas selekcji',
+    'app-subtitle': "Znajdź pliki RAW, których JPG usunięto, i bezpiecznie odłóż je na bok.",
+    'safety-line': "Pliki są tylko przenoszone, nigdy kasowane. Zawsze możesz cofnąć.",
     'no-api-warning': '⚠️ Ta strona działa tylko wewnątrz aplikacji Orphan Raw Cleaner.',
-    'path-header': 'Folder roboczy (jedna sesja zdjęciowa)',
+    'path-header': "Folder sesji zdjęciowej",
     'path-verified': 'Folder poprawny',
-    'path-placeholder': 'np. D:\\Zdjęcia\\2026-06-14_Ślub',
-    'select-btn-text': 'Wybierz...',
+    'path-placeholder': "D:\\Zdjęcia\\2026-06-14_Ślub",
+    'select-btn-text': "Wybierz folder…",
     'verify-btn-text': 'Sprawdź',
-    'path-help': 'Wybierz folder jednej sesji zdjęciowej, a nie cały dysk ani całą bibliotekę zdjęć.',
+    'path-help': "Jedna sesja, nie cały dysk ani biblioteka zdjęć.",
     'interrupted-banner': '⚠️ Poprzednia operacja w tym folderze została przerwana (np. przez awarię lub brak prądu). Kliknij <strong>Cofnij</strong>, aby przywrócić wszystkie jej pliki, zanim zrobisz cokolwiek innego.',
     'open-trash-btn': 'Otwórz folder kosza',
     'undo-btn': 'Cofnij',
     'history-last': 'Ostatnia operacja: <strong>{op}</strong> · plików: {count} · {date}',
     'history-last-partial': 'Ostatnia operacja: <strong>{op}</strong> · plików: {count} · {date} · <em>cofanie było niepełne; możesz spróbować ponownie</em>',
 
-    'rename-title': 'Zmiana nazw i scalanie',
-    'rename-desc': 'Nadaje każdemu zdjęciu w tym folderze i jego podfolderach nową nazwę: Twój prefiks i numer (np. Ślub_1.jpg + Ślub_1.arw + Ślub_1.xmp). Przydatne, gdy fotografujesz kilkoma aparatami lub na kilka kart i nazwy plików się powtarzają. Obsługiwane: JPG, HEIF i RAW (ARW, CR2, CR3, NEF, RAF, RW2, ORF, DNG).',
+    'rename-title': "Zmiana nazw",
+    'optional-tag': "Opcjonalnie",
+    'how-link': "Jak to działa",
+    'rename-setup-btn': "Ustaw…",
+    'rename-hide-btn': "Ukryj opcje",
+    'rename-desc': "Nadaje każdemu zdjęciu czytelną nazwę z numerem, np. Ślub_1.",
     'rename-prefix-label': 'Prefiks nazwy',
     'rename-prefix-placeholder': 'np. Ślub',
-    'rename-prefix-help': 'Tylko litery, cyfry, spacje oraz „-”, „_” i „.”.',
+    'rename-prefix-help': "Litery, cyfry, spacje, - _ .",
     'rename-start-label': 'Pierwszy numer',
     'rename-sort-label': 'Kolejność numeracji',
-    'sort-date': 'Według czasu wykonania (EXIF lub data pliku)',
-    'sort-name': 'Według folderu i nazwy pliku',
-    'rename-merge-check': 'Przenieś wszystkie zdjęcia do folderu głównego (puste foldery trafią do folderu kosza)',
-    'rename-analyze-btn': '1. Analizuj',
+    'sort-date': "Według czasu wykonania",
+    'sort-name': "Według nazwy pliku",
+    'rename-merge-check': "Zbierz zdjęcia z podfolderów do tego folderu",
+    'analyze-btn': "Analizuj",
     'stat-pairs': 'Zdjęcia z JPG/HEIF + RAW:',
     'stat-single-jpg': 'Tylko JPG/HEIF:',
     'stat-single-raw': 'Tylko RAW:',
     'stat-sidecars': 'Pliki .xmp:',
     'stat-total': 'Zdjęcia do zmiany nazw:',
-    'rename-exec-btn': '2. Zmień nazwy…',
+    'rename-exec-btn': "Zmień nazwy…",
 
     'split-title': 'Rozdziel JPG / RAW',
-    'split-desc': 'Przenosi pliki leżące bezpośrednio w folderze roboczym do podfolderów: JPG → JPG, HEIF → HEIF, RAW (wraz z plikami .xmp) → RAW. Jeśli jakaś nazwa jest już zajęta w podfolderze, nic nie zostanie przeniesione.',
-    'split-analyze-btn': '1. Analizuj',
+    'split-desc': "Przenosi JPG i RAW do osobnych folderów, gotowych do selekcji.",
     'stat-jpg': 'Pliki JPG:',
     'stat-heif': 'Pliki HEIF:',
     'stat-raw': 'Pliki RAW:',
     'stat-split-total': 'Pliki do przeniesienia:',
-    'split-exec-btn': '2. Przenieś do folderów…',
+    'split-exec-btn': "Przenieś do folderów…",
 
-    'cleanup-title': 'Usuń osierocone RAW',
-    'cleanup-desc': 'Po selekcji (usunięciu nieudanych zdjęć z folderu JPG lub HEIF) program znajduje pliki RAW w folderze RAW, które nie mają już JPG/HEIF o tej samej nazwie. Nie są one kasowane, tylko przenoszone do folderu kosza (' + TRASH_NAME + ') wewnątrz folderu roboczego, a przycisk Cofnij przywraca je na miejsce.',
-    'cleanup-analyze-btn': '1. Znajdź osierocone RAW',
-    'stat-active-jpg': 'Zachowane JPG/HEIF:',
+    'cleanup-title': "Sprzątanie osieroconych RAW",
+    'cleanup-desc': "Znajduje RAW, których JPG usunięto, i przenosi je do folderu kosza.",
+    'cleanup-analyze-btn': "Znajdź osierocone RAW",
+    'stat-active-jpg': "Zachowane JPG:",
     'stat-all-raw': 'Pliki RAW:',
-    'stat-orphaned': 'Osierocone RAW (brak JPG/HEIF):',
-    'cleanup-exec-btn': '2. Przenieś osierocone RAW do kosza…',
-    'cleanup-cull-hint': 'Przed tym krokiem: otwórz folder JPG (lub HEIF) w przeglądarce zdjęć i usuń nieudane ujęcia. Potem kliknij poniżej.',
+    'stat-orphaned': "RAW bez JPG:",
+    'cleanup-exec-btn': "Przenieś osierocone RAW do kosza…",
+    'cleanup-cull-hint': "Najpierw usuń nieudane zdjęcia z folderu JPG.",
+    'cull-title': "Selekcja",
 
     'status-working': 'Trwa praca… Przy wielu plikach może to chwilę potrwać. Nie zamykaj programu.',
-    'status-rename-next': 'Dalej: krok 2, Rozdziel JPG / RAW.',
-    'status-split-next': 'Dalej: otwórz folder JPG (lub HEIF) w przeglądarce zdjęć i usuń nieudane ujęcia. Potem wróć do kroku 3.',
+    'status-rename-next': "Dalej: krok 2, Rozdziel JPG / RAW (opcjonalnie).",
+    'status-split-next': "Dalej: w przeglądarce zdjęć usuń nieudane ujęcia z folderu JPG. Potem wykonaj krok 3.",
     'status-cleanup-done': 'Gotowe. Przeniesiono pliki RAW do folderu kosza: {count}.',
     'status-cleanup-next': 'Najpierw sprawdź je w folderze kosza. Gdy masz pewność, że nie są Ci potrzebne, sam usuń folder „{trash}”, aby zwolnić miejsce na dysku. Dopóki tego nie zrobisz, przycisk Cofnij może je przywrócić.',
-    'status-failures': 'Nie udało się przenieść plików: {n}. Szczegóły są w dzienniku operacji poniżej.',
-    'status-see-log': 'Szczegóły są w dzienniku operacji poniżej.',
+    'status-failures': "Nie udało się przenieść plików: {n}. Szczegóły są w Historii poniżej (Pokaż szczegóły).",
+    'status-see-log': "Szczegóły są w Historii poniżej (Pokaż szczegóły).",
 
-    'console-title': 'Dziennik operacji',
+    'console-title': "Historia",
     'console-clear-btn': 'Wyczyść',
+    'console-show-btn': "Pokaż szczegóły",
+    'console-hide-btn': "Ukryj szczegóły",
     'footer-credit': 'Darmowy program open source (licencja MIT)',
     'footer-about': 'O programie',
     'footer-bug': 'Zgłoś błąd',
     'modal-title': 'O programie Orphan Raw Cleaner',
     'cancel-btn': 'Anuluj',
+    'aria-lang': "Switch to English",
+    'aria-theme': "Przełącz motyw jasny / ciemny",
+    'aria-about': "O programie",
+    'aria-close': "Zamknij",
     'more-files': '…i jeszcze {n}',
 
-    'op-cleanup': 'Usuwanie osieroconych RAW',
+    'op-cleanup': "Sprzątanie osieroconych RAW",
     'op-split': 'Rozdzielanie JPG / RAW',
-    'op-rename': 'Zmiana nazw i scalanie',
+    'op-rename': "Zmiana nazw",
 
     'confirm-cleanup-title': 'Przenieść osierocone RAW do folderu kosza?',
-    'confirm-cleanup-text': 'Plików RAW bez JPG/HEIF o tej samej nazwie: {count}. Zostaną przeniesione do folderu „{trash}” wewnątrz folderu roboczego. Nic nie zostanie skasowane. Tę operację można cofnąć.',
+    'confirm-cleanup-text': "Plików RAW bez JPG/HEIF o tej samej nazwie: {count}. Zostaną przeniesione do folderu „{trash}” wewnątrz tego folderu. Nic nie zostanie skasowane. Tę operację można cofnąć.",
     'confirm-cleanup-sidecars': 'Razem z nimi zostaną przeniesione ich pliki .xmp: {n}.',
     'confirm-cleanup-ok': 'Przenieś pliki ({count})',
     'confirm-split-title': 'Przenieść pliki do podfolderów?',
-    'confirm-split-text': 'Plików leżących bezpośrednio w folderze roboczym: {count}. Zostaną przeniesione do podfolderów JPG, HEIF i RAW. Tę operację można cofnąć.',
+    'confirm-split-text': "Plików leżących bezpośrednio w tym folderze: {count}. Zostaną przeniesione do podfolderów JPG, HEIF i RAW. Tę operację można cofnąć.",
     'confirm-split-ok': 'Przenieś pliki ({count})',
     'confirm-rename-title': 'Zmienić nazwy plików?',
     'confirm-rename-text': 'Plików, które dostaną nowe nazwy: {count}. Przykłady:',
-    'confirm-rename-merge': 'Wszystkie zdjęcia zostaną przeniesione do głównego folderu roboczego. Puste foldery trafią do folderu kosza.',
+    'confirm-rename-merge': "Wszystkie zdjęcia zostaną przeniesione do tego folderu. Puste foldery trafią do folderu kosza.",
     'confirm-rename-undo': 'Każda zmiana jest zapisywana i można ją cofnąć.',
     'confirm-rename-ok': 'Zmień nazwy ({count})',
     'confirm-undo-title': 'Cofnąć ostatnią operację?',
@@ -268,7 +291,7 @@ const TRANSLATIONS = {
     'notice-HIGH_ORPHAN_RATIO': '⚠️ Przeniesionych zostałoby {percent}% wszystkich plików RAW. Czy na pewno usunięto aż tyle plików JPG/HEIF? Jeśli folder JPG nadal się synchronizuje lub brakuje w nim plików, przerwij.',
     'notice-LARGE_OPERATION': '⚠️ Operacja dotyczy ponad 1000 plików. Aby ją potwierdzić, trzeba będzie wpisać liczbę plików.',
     'notice-RAW_OUTSIDE_RAW_FOLDER': 'ℹ️ Pominięto pliki RAW poza folderem „{raw}”: {n}. Nie zostaną ruszone.',
-    'notice-rescued': 'ℹ️ Pliki RAW, które mają JPG/HEIF o innej nazwie, ale z tym samym czasem wykonania: {n}. Zostają zachowane.',
+    'notice-rescued': "ℹ️ Zachowane pliki RAW, których JPG/HEIF ma inną nazwę, ale ten sam czas wykonania: {n}.",
     'notice-paired-by-time': 'ℹ️ Pliki JPG/HEIF i RAW o różnych nazwach dopasowane po czasie wykonania: {n}.',
     'notice-raw-only': 'ℹ️ Zdjęcia, które mają RAW, ale nie mają JPG/HEIF: {n}. Krok 3 potraktuje je później jako osierocone.',
     'notice-leftover-temps': '⚠️ Znaleziono pliki z tymczasową nazwą ({suffix}): {n}. Jeśli poprzednia zmiana nazw została przerwana, najpierw użyj przycisku Cofnij.',
@@ -276,12 +299,12 @@ const TRANSLATIONS = {
     'notice-unchanged': 'ℹ️ Pliki, które już mają właściwą nazwę i zostaną bez zmian: {n}.',
 
     'block-INTERRUPTED_OPERATION': '⛔ Poprzednia operacja została przerwana. Najpierw użyj przycisku Cofnij.',
-    'block-NO_KEEPER_FOLDER': '⛔ W folderze roboczym nie ma folderu „JPG” ani „HEIF”. Najpierw wykonaj krok 2 albo wybierz właściwy folder.',
-    'block-NO_RAW_FOLDER': '⛔ W folderze roboczym nie ma folderu „RAW”. Najpierw wykonaj krok 2 albo wybierz właściwy folder.',
+    'block-NO_KEEPER_FOLDER': "⛔ Nie ma folderu „JPG” ani „HEIF”. Jeśli rozdzielasz pliki samodzielnie, nazwij foldery JPG i RAW. W przeciwnym razie najpierw wykonaj krok 2.",
+    'block-NO_RAW_FOLDER': "⛔ Nie ma folderu „RAW”. Jeśli rozdzielasz pliki samodzielnie, nazwij foldery JPG i RAW. W przeciwnym razie najpierw wykonaj krok 2.",
     'block-NO_KEEPERS': '⛔ Folder JPG/HEIF jest pusty. Każdy RAW wyglądałby na osierocony, więc czyszczenie jest zablokowane. Upewnij się, że pliki JPG są na miejscu (i w pełni zsynchronizowane).',
     'block-NAME_CONFLICTS': '⛔ Niektóre pliki już istnieją w folderach docelowych, więc nic nie zostanie przeniesione:',
 
-    'err-FOLDER_EMPTY_PATH': 'Wpisz ścieżkę folderu lub kliknij „Wybierz...”.',
+    'err-FOLDER_EMPTY_PATH': "Wpisz ścieżkę folderu lub kliknij „Wybierz folder…”.",
     'err-FOLDER_NOT_ABSOLUTE': 'Wpisz pełną ścieżkę zaczynającą się od litery dysku (np. D:\\Zdjęcia\\Sesja).',
     'err-FOLDER_NOT_FOUND': 'Ten folder nie istnieje.',
     'err-FOLDER_NOT_DIR': 'Ta ścieżka prowadzi do pliku, a nie do folderu.',
@@ -299,7 +322,7 @@ const TRANSLATIONS = {
     'err-INVALID_START_NUMBER': 'Pierwszy numer musi być liczbą całkowitą od 0 do 9999999.',
     'err-FAILED_AND_REVERTED': 'Zmiana nazw nie powiodła się ({error}). Wszystkie zmiany zostały cofnięte, pliki mają swoje pierwotne nazwy.',
     'err-FAILED_REVERT_INCOMPLETE': 'Zmiana nazw nie powiodła się ({error}) i części plików nie udało się automatycznie przywrócić. Użyj ponownie przycisku Cofnij i sprawdź plik manifest.csv w folderze kosza.',
-    'err-TRASH_NOT_FOUND': 'W tym folderze roboczym nie ma jeszcze folderu kosza.',
+    'err-TRASH_NOT_FOUND': "W tym folderze nie ma jeszcze folderu kosza.",
     'err-NOTHING_TO_UNDO': 'Nie ma nic do cofnięcia.',
     'err-UNEXPECTED': 'Nieoczekiwany błąd: {message}',
     'err-generic': 'Błąd: {code}',
@@ -308,6 +331,7 @@ const TRANSLATIONS = {
     'log-theme-light': 'Przełączono na motyw jasny.',
     'log-lang-pl': 'Przełączono język na polski.',
     'log-lang-en': 'Language switched to English.',
+    'log-lang-cleared': "Po zmianie języka wyniki kroków zostały wyczyszczone. Wykonaj krok ponownie, aby je zobaczyć.",
     'log-console-cleared': 'Wyczyszczono dziennik.',
     'log-app-loaded': 'Orphan Raw Cleaner jest gotowy.',
     'log-app-welcome': 'Zacznij od wybrania folderu jednej sesji zdjęciowej.',
@@ -413,6 +437,7 @@ function setStatus(id, kind, lines, extraNodes = []) {
   extraNodes.forEach(n => textWrap.appendChild(n));
   box.appendChild(textWrap);
   show(box, true, kind === 'working' ? 'flex' : 'block');
+  markOutputs();
   // The card may reach below the window: bring the message into view.
   box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
@@ -422,6 +447,15 @@ function clearStatus(...ids) {
     $(id).innerHTML = '';
     show($(id), false);
   }
+  markOutputs();
+}
+
+/** A step card gets a divider above its results only when something is shown there. */
+function markOutputs() {
+  document.querySelectorAll('.op-card').forEach(card => {
+    const body = card.querySelector('.op-body');
+    card.classList.toggle('has-output', [...body.children].some(c => c.offsetParent !== null));
+  });
 }
 
 /** Shows an error both in the log and in the given status box. */
@@ -473,15 +507,20 @@ function confirmDialog({ title, paragraphs = [], files = null, okLabel, typedCou
     ok.disabled = typedCount !== null;
     if (input) input.addEventListener('input', () => { ok.disabled = input.value.trim() !== String(typedCount); });
 
+    const returnFocus = document.activeElement;
     const close = value => {
       modal.style.display = 'none';
+      if (returnFocus && returnFocus.focus) returnFocus.focus({ preventScroll: true });
       ok.onclick = null;
       $('btn-confirm-cancel').onclick = null;
       $('btn-confirm-close').onclick = null;
       document.removeEventListener('keydown', onKey);
       resolve(value);
     };
-    const onKey = e => { if (e.key === 'Escape') close(null); };
+    const onKey = e => {
+      if (e.key === 'Escape') close(null);
+      if (e.key === 'Tab') trapFocus(e, modal);
+    };
     ok.onclick = () => close(input ? input.value.trim() : true);
     $('btn-confirm-cancel').onclick = () => close(null);
     $('btn-confirm-close').onclick = () => close(null);
@@ -490,6 +529,17 @@ function confirmDialog({ title, paragraphs = [], files = null, okLabel, typedCou
     modal.style.display = 'flex';
     (input || $('btn-confirm-cancel')).focus(); // the safe choice has focus by default
   });
+}
+
+/** Keeps the Tab key inside an open dialog. */
+function trapFocus(e, modal) {
+  const items = [...modal.querySelectorAll('button, input, select, a[href]')].filter(n => !n.disabled && n.offsetParent !== null);
+  if (!items.length) return;
+  const first = items[0];
+  const last = items[items.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  else if (!modal.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
 }
 
 // -------------------------------------------------------------------------------------
@@ -519,8 +569,15 @@ function resetResults() {
 
 function updateUI() {
   const ready = !!state.folder && !state.busy;
+  // The steps appear only once a folder has been accepted.
+  document.body.classList.toggle('folder-ready', !!state.folder);
   $('btn-select-folder').disabled = state.busy;
   $('btn-verify-path').disabled = state.busy;
+  $('btn-lang-toggle').disabled = state.busy;
+  // Once orphans are found, "Move to trash" (red) is the next step: "Find" steps back to a plain button.
+  const found = !!(state.plans.cleanup && state.plans.cleanup.canExecute);
+  $('btn-analyze-cleanup').classList.toggle('btn-primary', !found);
+  $('btn-analyze-cleanup').classList.toggle('btn-secondary', found);
   show($('path-verified-badge'), !!state.folder, 'inline-block');
   for (const id of ['btn-analyze-rename', 'btn-analyze-split', 'btn-analyze-cleanup']) $(id).disabled = !ready;
 
@@ -542,6 +599,7 @@ function updateUI() {
   $('btn-undo').disabled = state.busy || !u;
   $('btn-open-trash').disabled = state.busy;
   show($('interrupted-banner'), !!state.folder && state.interrupted, 'block');
+  markOutputs();
 }
 
 function escapeHtml(s) {
@@ -677,7 +735,8 @@ async function executeRename() {
     paragraphs,
     files: preview.length < prep.total ? [...preview, t('more-files', { n: prep.total - preview.length })] : preview,
     okLabel: t('confirm-rename-ok', { count: prep.total }),
-    typedCount: prep.requiresTypedConfirmation ? prep.total : null
+    typedCount: prep.requiresTypedConfirmation ? prep.total : null,
+    danger: false // red is kept for Cleanup only
   });
   if (confirmation === null) return cancelled('rename-status');
 
@@ -886,23 +945,23 @@ function getAboutModalContent(lang) {
   if (lang === 'pl') {
     return `
       <h4>Do czego służy</h4>
-      <p>Orphan Raw Cleaner pomaga fotografującym w formacie RAW + JPG (lub HEIF). Selekcję robisz na lekkich plikach JPG/HEIF, a program znajduje pliki RAW, których JPG/HEIF usunięto, i odkłada je na bok. Obsługiwane formaty RAW: Sony (ARW), Canon (CR2, CR3), Nikon (NEF), Fujifilm (RAF), Panasonic (RW2), Olympus (ORF) i DNG.</p>
+      <p>Orphan Raw Cleaner pomaga fotografującym w formacie RAW + JPG (lub HEIF). Selekcję robisz na lekkich plikach JPG/HEIF, a program znajduje pliki RAW, których JPG/HEIF usunięto, i odkłada je na bok. W programie „JPG” oznacza zawsze JPG lub HEIF. Obsługiwane formaty RAW: Sony (ARW), Canon (CR2, CR3), Nikon (NEF), Fujifilm (RAF), Panasonic (RW2), Olympus (ORF) i DNG.</p>
 
-      <h4>Jak z niego korzystać</h4>
+      <h4>Jak to działa</h4>
       <ol>
-        <li><strong>Zmiana nazw i scalanie (krok 1, opcjonalny)</strong>: program nada zdjęciom spójne nazwy z numerem, aby nazwy z różnych aparatów lub kart się nie powtarzały, i może zebrać je w jednym folderze.</li>
-        <li><strong>Rozdziel JPG / RAW (krok 2)</strong>: pliki trafiają do podfolderów <code>JPG</code>, <code>HEIF</code> i <code>RAW</code>.</li>
+        <li><strong>Zmiana nazw (krok 1, opcjonalny)</strong>: każde zdjęcie w folderze i jego podfolderach dostaje nazwę z Twoim prefiksem i numerem (np. Ślub_1.jpg + Ślub_1.arw + Ślub_1.xmp), więc nazwy z kilku aparatów lub kart się nie powtarzają. Kolejność wg czasu wykonania bierze datę z EXIF, a gdy jej brak, datę pliku. Opcja „Zbierz zdjęcia z podfolderów” przenosi wszystko do wybranego folderu; puste foldery trafiają do folderu kosza.</li>
+        <li><strong>Rozdziel JPG / RAW (krok 2, opcjonalny)</strong>: pliki leżące bezpośrednio w folderze trafiają do podfolderów <code>JPG</code>, <code>HEIF</code> i <code>RAW</code> (pliki .xmp razem ze swoimi RAW). Jeśli jakaś nazwa jest już zajęta, nic nie zostanie przeniesione. Rozdzielasz pliki samodzielnie? Nazwij foldery <code>JPG</code> (lub <code>HEIF</code>) i <code>RAW</code>, a krok 2 możesz pominąć.</li>
         <li><strong>Selekcja</strong>: otwórz folder <code>JPG</code> (lub <code>HEIF</code>) w dowolnej przeglądarce zdjęć i usuń nieudane ujęcia.</li>
-        <li><strong>Usuń osierocone RAW (krok 3)</strong>: program znajdzie pliki RAW bez pasującego JPG/HEIF i przeniesie je do folderu kosza.</li>
+        <li><strong>Sprzątanie osieroconych RAW (krok 3)</strong>: program znajduje w folderze <code>RAW</code> pliki bez JPG/HEIF o tej samej nazwie (RAW z JPG o innej nazwie, ale tym samym czasie wykonania, jest zachowywany) i przenosi je do folderu <code>${TRASH_NAME}</code>.</li>
         <li>Sprawdź wynik. Gdy masz pewność, sam usuń folder <code>${TRASH_NAME}</code>.</li>
       </ol>
 
       <h4>Bezpieczeństwo Twoich zdjęć</h4>
       <ul>
-        <li><strong>Nic nie jest kasowane</strong>: pliki są tylko przenoszone do folderu <code>${TRASH_NAME}</code> wewnątrz folderu roboczego.</li>
+        <li><strong>Nic nie jest kasowane</strong>: pliki są tylko przenoszone do folderu <code>${TRASH_NAME}</code> wewnątrz wybranego folderu.</li>
         <li><strong>Cofnij</strong>: każda operacja zapisuje dokładną listę zmian (manifest.json i manifest.csv), a przycisk Cofnij przywraca pliki na miejsce.</li>
         <li><strong>Najpierw analiza i potwierdzenie</strong>: program pokazuje, co zmieni, i nic nie robi bez Twojego potwierdzenia.</li>
-        <li><strong>Blokady bezpieczeństwa</strong>: program nie pozwala wybrać całego dysku ani folderów systemowych, blokuje czyszczenie, gdy folder JPG jest pusty, i nigdy nie nadpisuje plików.</li>
+        <li><strong>Blokady bezpieczeństwa</strong>: program nie pozwala wybrać całego dysku ani folderów systemowych, blokuje sprzątanie, gdy folder JPG jest pusty, i nigdy nie nadpisuje plików.</li>
         <li><strong>Prywatność</strong>: program działa wyłącznie na Twoim komputerze. Nie łączy się z internetem, nie ma kont ani telemetrii.</li>
         <li><strong>Otwarty kod</strong>: kod źródłowy jest publiczny na GitHubie.</li>
       </ul>
@@ -917,20 +976,20 @@ function getAboutModalContent(lang) {
   }
   return `
     <h4>What it does</h4>
-    <p>Orphan Raw Cleaner helps photographers who shoot RAW + JPG (or HEIF). You cull using the lightweight JPG/HEIF files, and the app finds the RAW files whose JPG/HEIF you deleted and sets them aside. Supported RAW formats: Sony (ARW), Canon (CR2, CR3), Nikon (NEF), Fujifilm (RAF), Panasonic (RW2), Olympus (ORF) and DNG.</p>
+    <p>Orphan Raw Cleaner helps photographers who shoot RAW + JPG (or HEIF). You cull using the lightweight JPG/HEIF files, and the app finds the RAW files whose JPG/HEIF you deleted and sets them aside. In the app, "JPG" always means JPG or HEIF. Supported RAW formats: Sony (ARW), Canon (CR2, CR3), Nikon (NEF), Fujifilm (RAF), Panasonic (RW2), Olympus (ORF) and DNG.</p>
 
-    <h4>How to use it</h4>
+    <h4>How it works</h4>
     <ol>
-      <li><strong>Rename &amp; Merge (step 1, optional)</strong>: gives your photos consistent numbered names, so names from different cameras or cards never clash, and can gather them into one folder.</li>
-      <li><strong>Split JPG / RAW (step 2)</strong>: files are moved into <code>JPG</code>, <code>HEIF</code> and <code>RAW</code> subfolders.</li>
+      <li><strong>Rename (step 1, optional)</strong>: every photo in the folder and its subfolders gets your prefix plus a number (e.g. Wedding_1.jpg + Wedding_1.arw + Wedding_1.xmp), so names from several cameras or cards never clash. "By capture time" uses the EXIF date, or the file date if there is none. "Gather photos from subfolders" moves everything into the chosen folder; folders left empty go to the trash folder.</li>
+      <li><strong>Split JPG / RAW (step 2, optional)</strong>: files lying directly in the folder are moved into <code>JPG</code>, <code>HEIF</code> and <code>RAW</code> subfolders (.xmp files go with their RAW). If any name is already taken, nothing is moved. Splitting by hand? Name your folders <code>JPG</code> (or <code>HEIF</code>) and <code>RAW</code>, and skip step 2.</li>
       <li><strong>Cull</strong>: open the <code>JPG</code> (or <code>HEIF</code>) folder in any photo viewer and delete the shots you don't want.</li>
-      <li><strong>Clean Up Orphaned RAWs (step 3)</strong>: the app finds RAW files without a matching JPG/HEIF and moves them to the trash folder.</li>
+      <li><strong>Clean up orphaned RAWs (step 3)</strong>: the app finds RAW files in the <code>RAW</code> folder without a JPG/HEIF of the same name (a RAW whose JPG has a different name but the same capture time is kept) and moves them to the <code>${TRASH_NAME}</code> folder.</li>
       <li>Check the result. Once you're sure, delete the <code>${TRASH_NAME}</code> folder yourself.</li>
     </ol>
 
     <h4>Keeping your photos safe</h4>
     <ul>
-      <li><strong>Nothing is deleted</strong>: files are only moved, into the <code>${TRASH_NAME}</code> folder inside your working folder.</li>
+      <li><strong>Nothing is deleted</strong>: files are only moved, into the <code>${TRASH_NAME}</code> folder inside the folder you chose.</li>
       <li><strong>Undo</strong>: every operation saves an exact list of changes (manifest.json and manifest.csv), and the Undo button puts files back.</li>
       <li><strong>Analyze and confirm first</strong>: the app shows what it will change and does nothing without your confirmation.</li>
       <li><strong>Safety locks</strong>: whole drives and system folders can't be selected, cleanup is blocked when the JPG folder is empty, and files are never overwritten.</li>
@@ -950,7 +1009,16 @@ function getAboutModalContent(lang) {
 function applyLanguage() {
   const lang = getLang();
   document.documentElement.lang = lang;
-  $('btn-lang-toggle').textContent = lang === 'pl' ? 'EN' : 'PL';
+  // The language button names the language it switches TO, in that language.
+  const langBtn = $('btn-lang-toggle');
+  langBtn.textContent = lang === 'pl' ? 'English' : 'Polski';
+  langBtn.lang = lang === 'pl' ? 'en' : 'pl';
+  langBtn.setAttribute('aria-label', t('aria-lang'));
+  langBtn.title = t('aria-lang');
+  for (const [id, key] of [['btn-theme-toggle', 'aria-theme'], ['btn-info-toggle', 'aria-about'], ['btn-modal-close', 'aria-close'], ['btn-confirm-close', 'aria-close']]) {
+    $(id).setAttribute('aria-label', t(key));
+    $(id).title = t(key);
+  }
   document.querySelectorAll('[data-i18n]').forEach(node => {
     const key = node.getAttribute('data-i18n');
     if (TRANSLATIONS[lang][key] !== undefined) node.innerHTML = TRANSLATIONS[lang][key];
@@ -960,16 +1028,35 @@ function applyLanguage() {
     if (TRANSLATIONS[lang][key] !== undefined) node.setAttribute('placeholder', TRANSLATIONS[lang][key]);
   });
   $('modal-body-content').innerHTML = getAboutModalContent(lang);
+  syncToggles();
   updateUI();
+}
+
+/** Texts of the two fold/unfold buttons follow their state. */
+function syncToggles() {
+  const renameFolded = $('card-rename').classList.contains('folded');
+  $('btn-rename-setup').textContent = t(renameFolded ? 'rename-setup-btn' : 'rename-hide-btn');
+  $('btn-rename-setup').setAttribute('aria-expanded', String(!renameFolded));
+  const logFolded = document.querySelector('.console-card').classList.contains('folded');
+  $('btn-toggle-console').textContent = t(logFolded ? 'console-show-btn' : 'console-hide-btn');
+  $('btn-toggle-console').setAttribute('aria-expanded', String(!logFolded));
 }
 
 function initLanguage() {
   applyLanguage();
   $('btn-lang-toggle').addEventListener('click', () => {
+    if (state.busy) return;
     const next = getLang() === 'pl' ? 'en' : 'pl';
     localStorage.setItem('lang', next);
+    // Messages and notices in the steps were written in the old language: clear them (U18).
+    // Nothing is lost: the step can simply be analyzed again.
+    const hadResults = Object.values(state.plans).some(Boolean) ||
+      ['rename-status', 'split-status', 'cleanup-status', 'history-status', 'folder-status'].some(id => $(id).style.display !== 'none');
+    resetResults();
+    clearStatus('folder-status');
     applyLanguage();
     log(t(next === 'pl' ? 'log-lang-pl' : 'log-lang-en'), 'system');
+    if (hadResults) log(t('log-lang-cleared'), 'system');
   });
 }
 
@@ -981,7 +1068,11 @@ function initTheme() {
     sun.style.display = light ? 'none' : 'inline-block';
     moon.style.display = light ? 'inline-block' : 'none';
   };
-  apply(localStorage.getItem('theme') === 'light');
+  // Until the user picks a theme, follow the Windows light/dark setting.
+  const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+  const saved = localStorage.getItem('theme');
+  apply(saved ? saved === 'light' : !systemDark.matches);
+  systemDark.addEventListener('change', e => { if (!localStorage.getItem('theme')) apply(!e.matches); });
   $('btn-theme-toggle').addEventListener('click', () => {
     const light = !document.body.classList.contains('theme-light');
     localStorage.setItem('theme', light ? 'light' : 'dark');
@@ -992,12 +1083,40 @@ function initTheme() {
 
 function initAbout() {
   const modal = $('info-modal');
-  const open = e => { e.preventDefault(); modal.style.display = 'flex'; };
+  let returnFocus = null;
+  const open = e => {
+    e.preventDefault();
+    returnFocus = document.activeElement;
+    modal.style.display = 'flex';
+    $('btn-modal-close').focus();
+  };
+  const close = () => {
+    if (modal.style.display === 'none') return;
+    modal.style.display = 'none';
+    if (returnFocus && returnFocus.focus) returnFocus.focus({ preventScroll: true });
+  };
   $('btn-about').addEventListener('click', open);
   $('btn-info-toggle').addEventListener('click', open);
-  $('btn-modal-close').addEventListener('click', () => { modal.style.display = 'none'; });
-  modal.addEventListener('click', e => { if (e.target === modal) modal.style.display = 'none'; });
-  window.addEventListener('keydown', e => { if (e.key === 'Escape') modal.style.display = 'none'; });
+  document.querySelectorAll('.how-link').forEach(a => a.addEventListener('click', open));
+  $('btn-modal-close').addEventListener('click', close);
+  modal.addEventListener('click', e => { if (e.target === modal) close(); });
+  window.addEventListener('keydown', e => {
+    if (modal.style.display === 'none') return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'Tab') trapFocus(e, modal);
+  });
+}
+
+function initFolds() {
+  $('btn-rename-setup').addEventListener('click', () => {
+    $('card-rename').classList.toggle('folded');
+    syncToggles();
+    markOutputs();
+  });
+  $('btn-toggle-console').addEventListener('click', () => {
+    document.querySelector('.console-card').classList.toggle('folded');
+    syncToggles();
+  });
 }
 
 // -------------------------------------------------------------------------------------
@@ -1007,6 +1126,7 @@ async function init() {
   initLanguage();
   initTheme();
   initAbout();
+  initFolds();
 
   if (!window.api) {
     show($('no-api-warning'), true, 'block');

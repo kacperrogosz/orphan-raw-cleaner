@@ -2,8 +2,10 @@
 
 /**
  * End-to-end smoke test: starts the real app window and clicks through the whole workflow.
- *   npx electron scripts/e2e-smoke.js <session folder (a throwaway copy!)> <screenshot folder>
- * The session folder must contain fake/copied photos only. Never point it at real originals.
+ *   npx electron scripts/e2e-smoke.js <new, empty session folder> <screenshot folder>
+ * The test builds its own tiny fake session in that folder (10 JPG + RAW pairs, 5 of them in a
+ * subfolder; a few bytes each, no images). It refuses a folder that already contains anything,
+ * so it can never touch real photos. The folder must be outside AppData (the folder guard refuses AppData).
  */
 
 const { app, BrowserWindow, shell } = require('electron');
@@ -12,6 +14,25 @@ const path = require('path');
 
 const [sessionDir, shotDir] = process.argv.slice(-2).map(p => path.resolve(p));
 fs.mkdirSync(shotDir, { recursive: true });
+
+// Build the fake session: DSC0001-0005 in the folder itself, DSC0006-0010 in "card2".
+// Each pair gets its own modified time, one minute apart, so they sort and pair by time like real shots.
+if (fs.existsSync(sessionDir) && fs.readdirSync(sessionDir).length > 0) {
+  console.error(`Refusing: ${sessionDir} is not empty. Give a new, empty throwaway folder.`);
+  process.exit(2);
+}
+fs.mkdirSync(path.join(sessionDir, 'card2'), { recursive: true });
+const t0 = new Date('2026-06-14T12:00:00').getTime();
+for (let i = 1; i <= 10; i++) {
+  const name = 'DSC' + String(i).padStart(4, '0');
+  const dir = i <= 5 ? sessionDir : path.join(sessionDir, 'card2');
+  for (const ext of ['.JPG', '.ARW']) {
+    const f = path.join(dir, name + ext);
+    fs.writeFileSync(f, `Fake ${ext.slice(1)} file for the e2e test, shot ${i}`);
+    const t = new Date(t0 + i * 60000);
+    fs.utimesSync(f, t, t);
+  }
+}
 
 // Record "open in browser" requests instead of really opening the browser.
 const opened = [];
@@ -39,11 +60,16 @@ app.whenReady().then(async () => {
   const visible = id => js(`return document.getElementById(${JSON.stringify(id)}).style.display !== 'none'`);
   const count = (...p) => fs.existsSync(path.join(sessionDir, ...p)) ? fs.readdirSync(path.join(sessionDir, ...p)).filter(f => fs.statSync(path.join(sessionDir, ...p, f)).isFile()).length : 0;
 
+  // The test runs in the app's real profile: remember the user's language/theme and put them back at the end.
+  let saved = null;
   try {
-    await js('localStorage.setItem("lang","en")');
+    saved = await js('return [localStorage.getItem("lang"), localStorage.getItem("theme")]');
+    await js('localStorage.setItem("lang","en"); localStorage.setItem("theme","light")');
     await wc.reload();
     await sleep(1200);
     await shot('01-start');
+    const shown = sel => js(`const n = document.querySelector(${JSON.stringify(sel)}); return !!n && n.offsetParent !== null`);
+    check('first screen: steps hidden until a folder is chosen', !(await shown('#card-cleanup')) && !(await shown('.console-card')));
 
     // Guard: a drive root is refused
     await js('document.getElementById("folder-path").value = "C:\\\\"');
@@ -57,7 +83,11 @@ app.whenReady().then(async () => {
     await click('btn-verify-path');
     check('session folder accepted', await visible('path-verified-badge'));
     check('folder error cleared after a good folder', !(await visible('folder-status')));
-    check('culling hint shown in step 3', (await js('return document.querySelector(".cull-hint").textContent')).includes('photo viewer'));
+    check('steps and History shown once the folder is accepted', (await shown('#card-cleanup')) && (await shown('.console-card')));
+    check('culling row shown between steps 2 and 3', (await shown('.cull-step')) && (await js('return document.querySelector(".cull-hint").textContent')).includes('JPG folder'));
+    check('rename options folded until "Set up"', !(await shown('#rename-prefix')));
+    await click('btn-rename-setup');
+    check('rename options open after "Set up"', await shown('#rename-prefix'));
 
     // Step 1: rename & merge
     await click('btn-analyze-rename');
@@ -66,6 +96,8 @@ app.whenReady().then(async () => {
     await click('btn-execute-rename');
     await shot('02-rename-confirm');
     check('rename confirm dialog shown', await visible('confirm-modal'));
+    check('rename confirm button is not red (red is for Cleanup only)', await js('return !document.getElementById("btn-confirm-ok").classList.contains("btn-danger")'));
+    check('confirm dialog: focus starts on Cancel', (await js('return document.activeElement.id')) === 'btn-confirm-cancel');
     await confirmOk();
     check('rename: 20 files in main folder', count() === 20, `(found ${count()})`);
     check('undo bar shown after rename', await visible('history-bar'));
@@ -87,6 +119,7 @@ app.whenReady().then(async () => {
     await click('btn-analyze-cleanup');
     await shot('03-cleanup-analysis');
     check('cleanup finds 3 orphans', (await text('cleanup-orphaned-count')) === '3');
+    check('after finding orphans, red "Move" is the only strong button', await js('const f = document.getElementById("btn-analyze-cleanup"); return f.classList.contains("btn-secondary") && !f.classList.contains("btn-primary")'));
     await click('btn-execute-cleanup');
     await shot('04-cleanup-confirm');
     // Cancel first: nothing may change
@@ -125,6 +158,8 @@ app.whenReady().then(async () => {
     await sleep(300);
     await shot('07-polish');
     check('Polish UI', (await text('btn-analyze-cleanup')).includes('osierocone'));
+    check('language switch clears old-language messages', !(await visible('history-status')) && !(await visible('cleanup-status')));
+    check('language button names the other language', (await text('btn-lang-toggle')) === 'English');
 
     // The bug-report link must go to the external browser, not load inside the app window.
     const urlBefore = wc.getURL();
@@ -143,6 +178,9 @@ app.whenReady().then(async () => {
     check('no unexpected error', false, err.stack);
   }
 
+  if (saved) {
+    await js(`const s = ${JSON.stringify(saved)}; ['lang', 'theme'].forEach((k, i) => s[i] === null ? localStorage.removeItem(k) : localStorage.setItem(k, s[i]))`).catch(() => {});
+  }
   const failed = results.filter(r => !r.ok).length;
   console.log(`\n${results.length - failed}/${results.length} checks passed`);
   console.log('PID', process.pid);
