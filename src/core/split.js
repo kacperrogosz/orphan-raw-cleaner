@@ -12,7 +12,7 @@
 const fs = require('fs').promises;
 const path = require('path');
 const C = require('./constants');
-const { findChildDir, fileFingerprint, safeMove, exists, toPosixRel, fromPosixRel, SafetyError } = require('./fsutil');
+const { findChildDir, nameKey, fileFingerprint, safeMove, exists, toPosixRel, fromPosixRel, SafetyError } = require('./fsutil');
 const history = require('./history');
 
 async function analyzeSplit(root) {
@@ -26,8 +26,8 @@ async function analyzeSplit(root) {
   const entries = await fs.readdir(root, { withFileTypes: true });
   const files = entries.filter(e => e.isFile()).map(e => e.name);
   const rawStems = new Set(files.filter(n => C.RAW_EXTENSIONS.has(path.extname(n).toLowerCase()))
-    .map(n => path.parse(n).name.toLowerCase()));
-  const rawNames = new Set(files.filter(n => C.RAW_EXTENSIONS.has(path.extname(n).toLowerCase())).map(n => n.toLowerCase()));
+    .map(n => nameKey(path.parse(n).name)));
+  const rawNames = new Set(files.filter(n => C.RAW_EXTENSIONS.has(path.extname(n).toLowerCase())).map(nameKey));
 
   const moves = [];
   let jpgCount = 0, heifCount = 0, rawCount = 0, sidecarCount = 0;
@@ -38,8 +38,8 @@ async function analyzeSplit(root) {
     else if (C.HEIF_EXTENSIONS.has(ext)) { destDir = heifDir; heifCount++; }
     else if (C.RAW_EXTENSIONS.has(ext)) { destDir = rawDir; rawCount++; }
     else if (C.SIDECAR_EXTENSIONS.has(ext)) {
-      const base = name.slice(0, -ext.length).toLowerCase();
-      if (rawNames.has(base) || rawStems.has(path.parse(name).name.toLowerCase())) { destDir = rawDir; sidecarCount++; }
+      const base = nameKey(name.slice(0, -ext.length));
+      if (rawNames.has(base) || rawStems.has(nameKey(path.parse(name).name))) { destDir = rawDir; sidecarCount++; }
     }
     if (!destDir) continue;
     const src = path.join(root, name);

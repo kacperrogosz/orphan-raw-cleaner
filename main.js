@@ -4,8 +4,9 @@ const { app, BrowserWindow, ipcMain, dialog, shell, nativeTheme } = require('ele
 const path = require('path');
 const crypto = require('crypto');
 
-const { SafetyError } = require('./src/core/fsutil');
+const { SafetyError, samePath } = require('./src/core/fsutil');
 const { validateWorkingFolder, defaultProtectedFolders } = require('./src/core/folder-guard');
+const { surveyFolder } = require('./src/core/folder-survey');
 const history = require('./src/core/history');
 const cleanup = require('./src/core/cleanup');
 const split = require('./src/core/split');
@@ -87,9 +88,30 @@ function clearPlans() {
   plans = {};
 }
 
-async function requireFolder(folderPath) {
+// "Does this folder look like one photo shoot?" for the current folder (SAFETY_CHECKLIST A13).
+// sure: the user ticked "I'm sure this is one shoot" for this folder.
+let folderSurvey = null; // { root, survey, sure }
+
+async function surveyFor(root, { fresh = false } = {}) {
+  const same = folderSurvey && samePath(folderSurvey.root, root);
+  if (same && !fresh) return folderSurvey;
+  folderSurvey = { root, survey: await surveyFolder(root), sure: same ? folderSurvey.sure : false };
+  return folderSurvey;
+}
+
+/**
+ * Validates the folder. With `survey`, it must also not be a code folder or a photo catalog,
+ * and if it does not look like one shoot, the user must have confirmed it. Undo and "open trash"
+ * skip the survey, so files can always be put back.
+ */
+async function requireFolder(folderPath, { survey = false } = {}) {
   const check = await validateWorkingFolder(folderPath, protectedFolders());
   if (!check.ok) throw new SafetyError('FOLDER_' + check.code);
+  if (survey) {
+    const s = await surveyFor(check.resolved);
+    if (s.survey.blocked) throw new SafetyError('FOLDER_' + s.survey.blocked, { marker: s.survey.marker });
+    if (s.survey.reasons.length && !s.sure) throw new SafetyError('FOLDER_NOT_CONFIRMED');
+  }
   return check.resolved;
 }
 
@@ -141,9 +163,23 @@ handle('folder:check', async folderPath => {
   const check = await validateWorkingFolder(folderPath, protectedFolders());
   if (!check.ok) return { ok: false, code: 'FOLDER_' + check.code, resolved: check.resolved };
   const root = check.resolved;
+  const s = await surveyFor(root, { fresh: true });
+  if (s.survey.blocked) {
+    return { ok: false, code: 'FOLDER_' + s.survey.blocked, details: { marker: s.survey.marker }, resolved: root };
+  }
   const undoable = history.summarize(await history.getUndoable(root));
   const interrupted = history.summarize(await history.getInterrupted(root));
-  return { ok: true, resolved: root, undoable, interrupted };
+  return { ok: true, resolved: root, undoable, interrupted, survey: { reasons: s.survey.reasons, stats: s.survey.stats }, sure: s.sure };
+});
+
+handle('folder:confirmOneShoot', async ({ folderPath, sure }) => {
+  const check = await validateWorkingFolder(folderPath, protectedFolders());
+  if (!check.ok) return { ok: false, code: 'FOLDER_' + check.code };
+  const s = await surveyFor(check.resolved);
+  if (s.survey.blocked) return { ok: false, code: 'FOLDER_' + s.survey.blocked, details: { marker: s.survey.marker } };
+  clearPlans();
+  s.sure = sure === true;
+  return { ok: true };
 });
 
 handle('folder:openTrash', async folderPath => {
@@ -155,7 +191,7 @@ handle('folder:openTrash', async folderPath => {
 
 // --- Cleanup ---
 handle('cleanup:analyze', async folderPath => {
-  const root = await requireFolder(folderPath);
+  const root = await requireFolder(folderPath, { survey: true });
   const plan = await cleanup.analyzeCleanup(root);
   const planId = newId();
   plans.cleanup = { planId, root, plan };
@@ -169,6 +205,7 @@ handle('cleanup:analyze', async folderPath => {
     rawCount: plan.rawCount || 0,
     rawElsewhere: plan.rawElsewhere || 0,
     rescuedByTime: plan.rescuedByTime || 0,
+    keptByKeeperElsewhere: (plan.keptByKeeperElsewhere || []).slice(0, 200),
     orphans: (plan.orphans || []).map(o => o.rel),
     sidecarCount: (plan.sidecars || []).length,
     folders: plan.folders,
@@ -182,7 +219,7 @@ handle('cleanup:execute', async ({ planId, confirmation }) => {
   if (!confirmationMatches(stored.plan.requiresTypedConfirmation, stored.plan.orphans.length, confirmation)) {
     throw new SafetyError('CONFIRMATION_MISMATCH');
   }
-  const root = await requireFolder(stored.root);
+  const root = await requireFolder(stored.root, { survey: true });
   clearPlans();
   const result = await cleanup.executeCleanup(root, stored.plan, { appVersion: appVersion() });
   return { ...result, ok: true, hadFailures: !result.ok };
@@ -190,7 +227,7 @@ handle('cleanup:execute', async ({ planId, confirmation }) => {
 
 // --- Split ---
 handle('split:analyze', async folderPath => {
-  const root = await requireFolder(folderPath);
+  const root = await requireFolder(folderPath, { survey: true });
   const plan = await split.analyzeSplit(root);
   const planId = newId();
   plans.split = { planId, root, plan };
@@ -215,7 +252,7 @@ handle('split:execute', async ({ planId, confirmation }) => {
   if (!confirmationMatches(stored.plan.requiresTypedConfirmation, stored.plan.moves.length, confirmation)) {
     throw new SafetyError('CONFIRMATION_MISMATCH');
   }
-  const root = await requireFolder(stored.root);
+  const root = await requireFolder(stored.root, { survey: true });
   clearPlans();
   const result = await split.executeSplit(root, stored.plan, { appVersion: appVersion() });
   return { ...result, ok: true, hadFailures: !result.ok };
@@ -223,7 +260,7 @@ handle('split:execute', async ({ planId, confirmation }) => {
 
 // --- Rename ---
 handle('rename:analyze', async folderPath => {
-  const root = await requireFolder(folderPath);
+  const root = await requireFolder(folderPath, { survey: true });
   const analysis = await rename.analyzeRename(root);
   const planId = newId();
   plans.rename = { planId, root, analysis };
@@ -264,6 +301,7 @@ handle('rename:prepare', async ({ planId, options }) => {
     conflictCount: prepared.conflictCount,
     total: prepared.entries.length,
     unchanged: prepared.unchanged,
+    fromFolders: prepared.fromFolders,
     preview: prepared.preview,
     requiresTypedConfirmation: prepared.requiresTypedConfirmation
   };
@@ -275,7 +313,7 @@ handle('rename:execute', async ({ prepareId, confirmation }) => {
   if (!confirmationMatches(stored.prepared.requiresTypedConfirmation, stored.prepared.entries.length, confirmation)) {
     throw new SafetyError('CONFIRMATION_MISMATCH');
   }
-  const root = await requireFolder(stored.root);
+  const root = await requireFolder(stored.root, { survey: true });
   clearPlans();
   const result = await rename.executeRename(root, stored.analysis, stored.prepared, { appVersion: appVersion() });
   if (!result.ok) return { ok: false, code: result.code, details: { error: result.error, problems: result.undo && result.undo.problems } };

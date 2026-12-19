@@ -88,6 +88,17 @@
       <p class="path-help" data-i18n="path-help"></p>
       <div id="folder-status" class="status-box" role="status" aria-live="polite" style="display: none;"></div>
 
+      <!-- Shown when the folder does not look like one photo shoot (SAFETY_CHECKLIST A13). -->
+      <div id="folder-survey" class="notice danger survey-warning" role="alert" style="display: none;">
+        <p class="survey-title" data-i18n="survey-title">⚠️ This doesn't look like one photo shoot</p>
+        <ul id="survey-reasons" class="survey-reasons"></ul>
+        <p data-i18n="survey-explain"></p>
+        <label class="checkbox-label survey-sure">
+          <input type="checkbox" id="survey-sure">
+          <span data-i18n="survey-sure">I'm sure this folder is one photo shoot</span>
+        </label>
+      </div>
+
       <div id="interrupted-banner" class="notice danger" style="display: none;" data-i18n="interrupted-banner"></div>
 
       <div id="history-bar" class="history-bar" style="display: none;">

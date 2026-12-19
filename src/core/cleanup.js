@@ -6,18 +6,24 @@
  * Only two places are compared:
  *   keepers: every JPG/HEIF file anywhere inside the "JPG" folder (and the "HEIF" folder, if any)
  *   RAWs:    every RAW file anywhere inside the "RAW" (or "ARW") folder
- * A RAW is kept if ANY keeper has the same file name (ignoring extension and letter case), or,
- * as an extra safety net, if a keeper without a same-named RAW was shot within 90 ms of it.
- * Files anywhere else in the working folder are never touched.
+ * A RAW is kept if ANY keeper has the same file name (ignoring extension, letter case and the
+ * Unicode form of accented letters). Extra safety nets, which only ever keep MORE files:
+ *  - a JPG/HEIF with the same name ANYWHERE else in the working folder (e.g. "Selects/",
+ *    "JPG/.picks/", or left inside "RAW/") keeps the RAW too; those RAWs are listed for the user;
+ *  - a keeper whose capture time is within 90 ms of the RAW keeps it, when that keeper has no
+ *    same-named RAW, or its same-named RAW was shot at a different moment (a renamed JPG).
+ * Files outside the RAW folder are never touched.
  */
 
 const path = require('path');
 const C = require('./constants');
-const { walkFiles, findChildDir, fileFingerprint, safeMove, toPosixRel, fromPosixRel, SafetyError } = require('./fsutil');
+const { walkFiles, findChildDir, nameKey, fileFingerprint, safeMove, toPosixRel, fromPosixRel, SafetyError } = require('./fsutil');
 const { getCaptureTime, mapLimit } = require('./exif');
 const history = require('./history');
 
-const stemKey = file => path.parse(file).name.toLowerCase();
+const stemKey = file => nameKey(path.parse(file).name);
+const isKeeper = f => C.KEEPER_EXTENSIONS.has(path.extname(f).toLowerCase());
+const isRaw = f => C.RAW_EXTENSIONS.has(path.extname(f).toLowerCase());
 
 async function findFolders(root) {
   const jpgDir = await findChildDir(root, C.JPG_DIR);
@@ -40,34 +46,70 @@ async function analyzeCleanup(root) {
 
   const keeperFiles = [];
   for (const dir of [jpgDir, heifDir].filter(Boolean)) {
-    for (const f of await walkFiles(dir)) {
-      if (C.KEEPER_EXTENSIONS.has(path.extname(f).toLowerCase())) keeperFiles.push(f);
+    // Hidden sub-folders (e.g. "JPG/.picks") count too: a keeper is a keeper wherever it sits.
+    for (const f of await walkFiles(dir, { includeHidden: true })) {
+      if (isKeeper(f)) keeperFiles.push(f);
     }
   }
-  const rawFiles = (await walkFiles(rawDir)).filter(f => C.RAW_EXTENSIONS.has(path.extname(f).toLowerCase()));
+  const rawFiles = (await walkFiles(rawDir)).filter(isRaw);
 
-  // RAW files outside the RAW folder are reported but never touched.
+  // Everything else in the working folder: RAWs there are reported but never touched, and
+  // JPG/HEIF files there (picks moved to "Selects", a JPG left in "RAW"...) protect their RAW.
+  const keeperSet = new Set(keeperFiles);
   const rawSet = new Set(rawFiles);
-  const rawElsewhere = (await walkFiles(root)).filter(f =>
-    C.RAW_EXTENSIONS.has(path.extname(f).toLowerCase()) && !rawSet.has(f)).length;
+  const everything = await walkFiles(root, { includeHidden: true });
+  const rawElsewhere = everything.filter(f => isRaw(f) && !rawSet.has(f)).length;
+  const outsideKeepers = new Map(); // stem -> first file found
+  for (const f of everything) {
+    if (isKeeper(f) && !keeperSet.has(f) && !outsideKeepers.has(stemKey(f))) outsideKeepers.set(stemKey(f), f);
+  }
 
   if (keeperFiles.length === 0) blockers.push('NO_KEEPERS');
 
   const keeperStems = new Set(keeperFiles.map(stemKey));
-  const rawStems = new Set(rawFiles.map(stemKey));
   let candidates = rawFiles.filter(f => !keeperStems.has(stemKey(f)));
 
-  // Safety net: a keeper with no same-named RAW may still be the JPG of a candidate RAW
-  // (different file names, same moment). Such RAWs are kept.
+  // Safety net 1: a same-named JPG/HEIF elsewhere in the working folder keeps the RAW.
+  const keptByKeeperElsewhere = [];
+  candidates = candidates.filter(f => {
+    const other = outsideKeepers.get(stemKey(f));
+    if (!other) return true;
+    keptByKeeperElsewhere.push({ raw: toPosixRel(path.relative(root, f)), keeper: toPosixRel(path.relative(root, other)) });
+    return false;
+  });
+  keptByKeeperElsewhere.sort((a, b) => a.raw.localeCompare(b.raw, undefined, { numeric: true }));
+
+  // Safety net 2 (capture time): a keeper may be the JPG of a candidate RAW under another name.
+  // Keepers checked: those with no same-named RAW, and those whose same-named RAW was shot at a
+  // different moment (the JPG was renamed to another shot's name). A keeper that matches its own
+  // RAW in time is that RAW's JPG, so it is not used (this keeps bursts precise).
   let rescuedByTime = 0;
-  const lonelyKeepers = keeperFiles.filter(f => !rawStems.has(stemKey(f)));
-  if (candidates.length > 0 && lonelyKeepers.length > 0) {
-    const keeperTimes = (await mapLimit(lonelyKeepers, 16, getCaptureTime)).map(t => t.time);
-    const candTimes = await mapLimit(candidates, 16, getCaptureTime);
-    const keep = new Set();
-    candTimes.forEach((ct, i) => {
-      if (keeperTimes.some(kt => Math.abs(kt - ct.time) < C.PAIRING_TOLERANCE_MS)) keep.add(candidates[i]);
+  if (candidates.length > 0) {
+    const rawByStem = new Map();
+    for (const f of rawFiles) {
+      const k = stemKey(f);
+      if (!rawByStem.has(k)) rawByStem.set(k, []);
+      rawByStem.get(k).push(f);
+    }
+    const near = (a, b) => Math.abs(a - b) < C.PAIRING_TOLERANCE_MS;
+    const timeOf = new Map();
+    const timesFor = async files => {
+      const todo = files.filter(f => !timeOf.has(f));
+      (await mapLimit(todo, 16, getCaptureTime)).forEach((t, i) => timeOf.set(todo[i], t));
+    };
+    const lonely = keeperFiles.filter(f => !rawByStem.has(stemKey(f)));
+    await timesFor([...candidates, ...keeperFiles]);
+    const candTimes = candidates.map(c => timeOf.get(c).time);
+    // Only keepers shot at the same moment as some candidate can matter; read just their RAWs.
+    const named = keeperFiles.filter(f => rawByStem.has(stemKey(f)) && candTimes.some(ct => near(ct, timeOf.get(f).time)));
+    await timesFor(named.flatMap(f => rawByStem.get(stemKey(f))));
+    const suspect = named.filter(k => {
+      const kt = timeOf.get(k);
+      if (!kt.fromExif) return false;
+      return rawByStem.get(stemKey(k)).every(r => timeOf.get(r).fromExif && !near(timeOf.get(r).time, kt.time));
     });
+    const keeperTimes = [...lonely, ...suspect].map(f => timeOf.get(f).time);
+    const keep = new Set(candidates.filter(c => keeperTimes.some(kt => near(kt, timeOf.get(c).time))));
     rescuedByTime = keep.size;
     candidates = candidates.filter(f => !keep.has(f));
   }
@@ -80,11 +122,11 @@ async function analyzeCleanup(root) {
 
   // Sidecar files (.xmp edits) of orphaned RAWs travel with them: "DSC1.xmp" and "DSC1.ARW.xmp".
   const orphanKeys = new Set(candidates.map(f => path.join(path.dirname(f), stemKey(f)).toLowerCase()));
-  const orphanNames = new Set(candidates.map(f => f.toLowerCase()));
+  const orphanNames = new Set(candidates.map(nameKey));
   const sidecars = [];
   for (const f of await walkFiles(rawDir)) {
     if (!C.SIDECAR_EXTENSIONS.has(path.extname(f).toLowerCase())) continue;
-    const withoutExt = f.slice(0, -path.extname(f).length).toLowerCase();
+    const withoutExt = nameKey(f.slice(0, -path.extname(f).length));
     const key = path.join(path.dirname(f), stemKey(f)).toLowerCase();
     if (orphanNames.has(withoutExt) || orphanKeys.has(key)) {
       sidecars.push({ rel: toPosixRel(path.relative(root, f)), ...(await fileFingerprint(f)) });
@@ -97,6 +139,7 @@ async function analyzeCleanup(root) {
   if (orphanRatio > C.ORPHAN_RATIO_WARNING) warnings.push('HIGH_ORPHAN_RATIO');
   if (orphans.length > C.LARGE_OPERATION_FILES) warnings.push('LARGE_OPERATION');
   if (rawElsewhere > 0) warnings.push('RAW_OUTSIDE_RAW_FOLDER');
+  if (keptByKeeperElsewhere.length > 0) warnings.push('KEEPER_OUTSIDE_JPG_FOLDER');
 
   return {
     ok: blockers.length === 0,
@@ -111,6 +154,7 @@ async function analyzeCleanup(root) {
     rawCount: rawFiles.length,
     rawElsewhere,
     rescuedByTime,
+    keptByKeeperElsewhere,
     orphans,
     sidecars,
     orphanRatio,

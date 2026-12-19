@@ -367,6 +367,11 @@ input[type="radio"]:focus-visible {
 .notice.warning, .status-box.warning { background: var(--warning-soft); border-color: var(--warning-soft-border); color: var(--warning); }
 .notice.danger, .status-box.error { background: var(--danger-soft); border-color: var(--danger-soft-border); color: var(--danger); }
 .status-box { animation: fadeIn 0.2s ease; }
+.survey-warning { margin-top: 0.75rem; border-width: 2px; }
+.survey-warning .survey-title { font-weight: 700; font-size: 1rem; margin-bottom: 0.4rem; }
+.survey-reasons { margin: 0 0 0.5rem 1.2rem; }
+.survey-reasons li + li { margin-top: 0.15rem; }
+.survey-warning .survey-sure { margin-top: 0.6rem; font-weight: 600; color: var(--text-main); }
 .status-box p + p { margin-top: 0.4rem; }
 .status-box .status-title { font-weight: 600; }
 .status-box .btn { margin-top: 0.6rem; padding: 0.45rem 0.9rem; font-size: 0.875rem; display: inline-flex; }

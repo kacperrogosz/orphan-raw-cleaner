@@ -16,7 +16,7 @@ const fs = require('fs').promises;
 const path = require('path');
 const C = require('./constants');
 const { walkFiles, fileFingerprint, safeMove, exists, samePath, isStrictlyInside, isDirectory,
-  normalizeForCompare, toPosixRel, fromPosixRel, SafetyError } = require('./fsutil');
+  normalizeForCompare, nameKey, toPosixRel, fromPosixRel, SafetyError } = require('./fsutil');
 const { getCaptureTime, mapLimit } = require('./exif');
 const history = require('./history');
 
@@ -45,6 +45,7 @@ async function analyzeRename(root) {
   const photos = photoPaths.map((p, i) => ({
     path: p,
     ext: path.extname(p).toLowerCase(),
+    origExt: path.extname(p), // the new name keeps the camera's letter case (.ARW stays .ARW)
     time: times[i].time,
     fromExif: times[i].fromExif
   }));
@@ -56,7 +57,7 @@ async function analyzeRename(root) {
     const parsed = path.parse(ph.path);
     let groupDir = parsed.dir;
     if (C.TYPE_DIR_NAMES.has(path.basename(groupDir).toLowerCase())) groupDir = path.dirname(groupDir);
-    const key = `${normalizeForCompare(groupDir)}|${parsed.name.toLowerCase()}`;
+    const key = `${normalizeForCompare(groupDir)}|${nameKey(parsed.name)}`;
     if (!groups.has(key)) groups.set(key, { key, dir: groupDir, stem: parsed.name, files: [], time: Infinity, pairedByTime: false });
     const g = groups.get(key);
     g.files.push(ph);
@@ -104,14 +105,14 @@ async function analyzeRename(root) {
       const parsed = path.parse(f.path);
       const options = [
         { p: path.join(parsed.dir, parsed.name + '.xmp'), style: 'stem' },
-        { p: f.path + '.xmp', style: 'full', photoExt: f.ext }
+        { p: f.path + '.xmp', style: 'full', photoExt: f.origExt }
       ];
       for (const o of options) {
         const key = normalizeForCompare(o.p);
         if (sidecarIndex.has(key) && !usedSidecars.has(key)) {
           usedSidecars.add(key);
           const real = sidecarIndex.get(key);
-          g.sidecars.push({ path: real, style: o.style, photoExt: o.photoExt, ext: path.extname(real).toLowerCase() });
+          g.sidecars.push({ path: real, style: o.style, photoExt: o.photoExt, ext: path.extname(real) });
         }
       }
     }
@@ -167,7 +168,7 @@ async function prepareRename(root, analysis, options) {
     const base = `${prefix}_${n++}`;
     for (const f of g.files) {
       const dir = merge ? root : path.dirname(f.path);
-      moves.push({ from: f.path, to: path.join(dir, base + f.ext) });
+      moves.push({ from: f.path, to: path.join(dir, base + f.origExt) });
     }
     for (const s of g.sidecars) {
       const dir = merge ? root : path.dirname(s.path);
@@ -195,7 +196,12 @@ async function prepareRename(root, analysis, options) {
   }
 
   const rel = p => toPosixRel(path.relative(root, p));
+  // With "gather", how many different sub-folders files will be taken out of (shown to the user).
+  const fromFolders = merge
+    ? new Set(active.map(m => path.dirname(m.from)).filter(d => !samePath(d, root)).map(normalizeForCompare)).size
+    : 0;
   return {
+    fromFolders,
     ok: conflicts.length === 0,
     conflicts: conflicts.slice(0, 50),
     conflictCount: conflicts.length,
@@ -252,6 +258,9 @@ async function executeRename(root, analysis, prepared, { appVersion } = {}) {
     return { ok: false, code: undo.ok ? 'FAILED_AND_REVERTED' : 'FAILED_REVERT_INCOMPLETE', error: err.code || err.message, undo };
   }
 
+  // Count files now: the folder entries added below share this list (manifest.entries).
+  const renamedFiles = entries.length;
+
   // Merge: folders that are now empty are moved into this operation's trash folder.
   const movedDirs = [];
   if (prepared.options.merge) {
@@ -283,7 +292,7 @@ async function executeRename(root, analysis, prepared, { appVersion } = {}) {
   manifest.phase = 'done';
   manifest.finishedAt = new Date().toISOString();
   await history.writeManifest(batch.dir, manifest);
-  return { ok: true, renamed: entries.length, movedDirs, batchDir: batch.dir };
+  return { ok: true, renamed: renamedFiles, movedDirs, batchDir: batch.dir };
 }
 
 module.exports = { analyzeRename, prepareRename, executeRename, validatePrefix, validateStartNumber };

@@ -54,13 +54,13 @@ test('two cameras with clashing names: merged, numbered, pairs and sidecars stay
 
   const res = await executeRename(root, analysis, prepared);
   assert.equal(res.ok, true);
-  for (const f of ['W_1.jpg', 'W_1.arw', 'W_1.xmp', 'W_2.jpg', 'W_2.arw', 'W_2.arw.xmp', 'CamB/notes.txt']) assert.ok(has(root, f), f);
+  for (const f of ['W_1.JPG', 'W_1.ARW', 'W_1.xmp', 'W_2.JPG', 'W_2.ARW', 'W_2.ARW.xmp', 'CamB/notes.txt']) assert.ok(has(root, f), f);
   assert.ok(!has(root, 'CamA'), 'empty folder moved to trash');
   assert.ok(sameContents(before, snapshot(root)), 'no content lost');
-  // Right pairing: W_1.jpg and W_1.arw both came from CamA.
+  // Right pairing: W_1.JPG and W_1.ARW both came from CamA (the camera's extension case is kept).
   const snap = snapshot(root);
-  assert.equal(snap.get('W_1.jpg'), before.get('CamA/DSC0001.JPG'));
-  assert.equal(snap.get('W_1.arw'), before.get('CamA/DSC0001.ARW'));
+  assert.equal(snap.get('W_1.JPG'), before.get('CamA/DSC0001.JPG'));
+  assert.equal(snap.get('W_1.ARW'), before.get('CamA/DSC0001.ARW'));
 
   const undo = await history.undoLast(root);
   assert.equal(undo.ok, true);

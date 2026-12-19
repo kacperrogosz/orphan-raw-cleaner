@@ -111,6 +111,7 @@ const TRANSLATIONS = {
     'confirm-rename-title': 'Rename files?',
     'confirm-rename-text': '{count} files will get new names. Examples:',
     'confirm-rename-merge': "All photos will be moved into this folder. Folders left empty will be moved to the trash folder.",
+    'confirm-rename-from-folders': 'Photos will be taken out of {n} subfolders.',
     'confirm-rename-undo': 'A record of every change is saved, and you can undo this.',
     'confirm-rename-ok': 'Rename {count} files',
     'confirm-undo-title': 'Undo the last operation?',
@@ -122,6 +123,7 @@ const TRANSLATIONS = {
     'notice-HIGH_ORPHAN_RATIO': '⚠️ {percent}% of all RAW files would be moved. Did you really delete that many JPG/HEIF files? If the JPG folder is still syncing or files are missing, stop here.',
     'notice-LARGE_OPERATION': '⚠️ This affects more than 1000 files. You will need to type the number of files to confirm.',
     'notice-RAW_OUTSIDE_RAW_FOLDER': 'ℹ️ {n} RAW files outside the "{raw}" folder were ignored and will not be touched.',
+    'notice-KEEPER_OUTSIDE_JPG_FOLDER': 'ℹ️ {n} RAW files are kept because a JPG/HEIF with the same name is outside the "{jpg}" folder (for example in "Selects"). If you rejected those JPGs, delete them, then search again.',
     'notice-rescued': "ℹ️ {n} RAW files are kept: their JPG/HEIF has a different name but the same capture time.",
     'notice-paired-by-time': 'ℹ️ {n} JPG/HEIF and RAW files with different names were matched by capture time.',
     'notice-raw-only': 'ℹ️ {n} shots have a RAW but no JPG/HEIF. Step 3 will treat them as orphaned later.',
@@ -145,6 +147,17 @@ const TRANSLATIONS = {
     'err-FOLDER_SYSTEM_FOLDER': 'This is a system or program folder and cannot be used.',
     'err-FOLDER_PROFILE_FOLDER': 'This is a main user folder (like Pictures or Desktop). Choose the folder of one photo session inside it.',
     'err-FOLDER_INSIDE_TRASH': 'This folder is inside a trash folder and cannot be used.',
+    'err-FOLDER_CODE_FOLDER': 'This folder contains program code or a software project ("{marker}"), not a photo shoot. Choose the folder of one shoot.',
+    'err-FOLDER_PHOTO_CATALOG': 'This folder contains a photo catalog or library ("{marker}"). Renaming or moving files here would break the catalog\'s links to them. Choose a folder of photos without a catalog.',
+    'err-FOLDER_NOT_CONFIRMED': "This folder doesn't look like one photo shoot. Tick \"I'm sure\" under the folder box first.",
+    'survey-title': "⚠️ This doesn't look like one photo shoot",
+    'survey-explain': 'Renaming or moving files here could mix up photos from many places. Choose the folder of one shoot instead. Continue only if you are sure.',
+    'survey-sure': "I'm sure this folder is one photo shoot",
+    'survey-MANY_SUBFOLDERS': '{n} subfolders',
+    'survey-MANY_OTHER_FILES': '{n} files that are not photos or videos ({percent}% of all files)',
+    'survey-LONG_DATE_RANGE': 'Photos taken over {days} days ({from} – {to})',
+    'survey-MANY_SHOTS': '{n} shots',
+    'survey-TOO_MANY_FILES': 'More than {n} files and folders (the check stopped there)',
     'err-BUSY': 'Another operation is still running. Please wait.',
     'err-PLAN_EXPIRED': 'The analysis is out of date. Please click Analyze again.',
     'err-PLAN_INVALID': 'Please run the analysis first.',
@@ -281,6 +294,7 @@ const TRANSLATIONS = {
     'confirm-rename-title': 'Zmienić nazwy plików?',
     'confirm-rename-text': 'Plików, które dostaną nowe nazwy: {count}. Przykłady:',
     'confirm-rename-merge': "Wszystkie zdjęcia zostaną przeniesione do tego folderu. Puste foldery trafią do folderu kosza.",
+    'confirm-rename-from-folders': 'Zdjęcia zostaną wyjęte z podfolderów: {n}.',
     'confirm-rename-undo': 'Każda zmiana jest zapisywana i można ją cofnąć.',
     'confirm-rename-ok': 'Zmień nazwy ({count})',
     'confirm-undo-title': 'Cofnąć ostatnią operację?',
@@ -291,6 +305,7 @@ const TRANSLATIONS = {
     'notice-HIGH_ORPHAN_RATIO': '⚠️ Przeniesionych zostałoby {percent}% wszystkich plików RAW. Czy na pewno usunięto aż tyle plików JPG/HEIF? Jeśli folder JPG nadal się synchronizuje lub brakuje w nim plików, przerwij.',
     'notice-LARGE_OPERATION': '⚠️ Operacja dotyczy ponad 1000 plików. Aby ją potwierdzić, trzeba będzie wpisać liczbę plików.',
     'notice-RAW_OUTSIDE_RAW_FOLDER': 'ℹ️ Pominięto pliki RAW poza folderem „{raw}”: {n}. Nie zostaną ruszone.',
+    'notice-KEEPER_OUTSIDE_JPG_FOLDER': 'ℹ️ Zachowane pliki RAW: {n}, bo plik JPG/HEIF o tej samej nazwie leży poza folderem „{jpg}” (np. w „Selects”). Jeśli te JPG są odrzucone, usuń je i wyszukaj ponownie.',
     'notice-rescued': "ℹ️ Zachowane pliki RAW, których JPG/HEIF ma inną nazwę, ale ten sam czas wykonania: {n}.",
     'notice-paired-by-time': 'ℹ️ Pliki JPG/HEIF i RAW o różnych nazwach dopasowane po czasie wykonania: {n}.',
     'notice-raw-only': 'ℹ️ Zdjęcia, które mają RAW, ale nie mają JPG/HEIF: {n}. Krok 3 potraktuje je później jako osierocone.',
@@ -312,6 +327,17 @@ const TRANSLATIONS = {
     'err-FOLDER_SYSTEM_FOLDER': 'To folder systemowy lub folder programu i nie można go użyć.',
     'err-FOLDER_PROFILE_FOLDER': 'To główny folder użytkownika (np. Obrazy lub Pulpit). Wybierz znajdujący się w nim folder jednej sesji.',
     'err-FOLDER_INSIDE_TRASH': 'Ten folder znajduje się w folderze kosza i nie można go użyć.',
+    'err-FOLDER_CODE_FOLDER': 'Ten folder zawiera kod programu lub projekt („{marker}”), a nie sesję zdjęciową. Wybierz folder jednej sesji.',
+    'err-FOLDER_PHOTO_CATALOG': 'Ten folder zawiera katalog lub bibliotekę zdjęć („{marker}”). Zmiana nazw lub przenoszenie plików zerwałoby ich powiązania w katalogu. Wybierz folder ze zdjęciami bez katalogu.',
+    'err-FOLDER_NOT_CONFIRMED': 'Ten folder nie wygląda na jedną sesję. Najpierw zaznacz „Mam pewność” pod polem folderu.',
+    'survey-title': '⚠️ To nie wygląda na jedną sesję zdjęciową',
+    'survey-explain': 'Zmiana nazw lub przenoszenie plików w tym miejscu może pomieszać zdjęcia z wielu miejsc. Lepiej wybierz folder jednej sesji. Kontynuuj tylko, jeśli masz pewność.',
+    'survey-sure': 'Mam pewność, że to folder jednej sesji zdjęciowej',
+    'survey-MANY_SUBFOLDERS': 'Podfoldery: {n}',
+    'survey-MANY_OTHER_FILES': 'Pliki, które nie są zdjęciami ani filmami: {n} ({percent}% wszystkich plików)',
+    'survey-LONG_DATE_RANGE': 'Zdjęcia z {days} dni ({from} – {to})',
+    'survey-MANY_SHOTS': 'Zdjęcia: {n}',
+    'survey-TOO_MANY_FILES': 'Ponad {n} plików i folderów (sprawdzanie zatrzymało się na tej liczbie)',
     'err-BUSY': 'Inna operacja wciąż trwa. Poczekaj chwilę.',
     'err-PLAN_EXPIRED': 'Analiza jest nieaktualna. Kliknij ponownie Analizuj.',
     'err-PLAN_INVALID': 'Najpierw wykonaj analizę.',
@@ -377,7 +403,7 @@ function tText(key, params) {
 function errorText(res) {
   if (!res) return t('err-UNEXPECTED', { message: '?' });
   const key = 'err-' + res.code;
-  const params = { message: res.message || '', error: (res.details && res.details.error) || '' };
+  const params = { message: res.message || '', error: (res.details && res.details.error) || '', marker: (res.details && res.details.marker) || '' };
   return (TRANSLATIONS.en[key] ? t(key, params) : t('err-generic', { code: res.code }));
 }
 
@@ -549,6 +575,8 @@ const state = {
   folder: null,       // validated working folder
   undoable: null,     // last operation that can be undone
   interrupted: false,
+  survey: null,       // signs that the folder is not one photo shoot (from the main process)
+  sure: false,        // the user ticked "I'm sure this is one shoot"
   busy: false,
   plans: { rename: null, split: null, cleanup: null }
 };
@@ -567,8 +595,37 @@ function resetResults() {
   clearStatus('rename-status', 'split-status', 'cleanup-status', 'history-status');
 }
 
+/** True when the folder looks like more than one shoot and the user has not confirmed it yet. */
+function needsSure() {
+  return !!(state.folder && state.survey && state.survey.reasons.length && !state.sure);
+}
+
+function formatDay(ms) {
+  try {
+    return new Date(ms).toLocaleDateString(getLang() === 'pl' ? 'pl-PL' : 'en-GB', { dateStyle: 'medium' });
+  } catch (e) {
+    return String(ms);
+  }
+}
+
+/** The red "doesn't look like one shoot" box under the folder field. */
+function renderSurvey() {
+  const reasons = (state.folder && state.survey && state.survey.reasons) || [];
+  show($('folder-survey'), reasons.length > 0, 'block');
+  const list = $('survey-reasons');
+  list.innerHTML = '';
+  for (const r of reasons) {
+    const params = { ...r, from: r.from ? formatDay(r.from) : '', to: r.to ? formatDay(r.to) : '' };
+    if (typeof params.n === 'number') params.n = params.n.toLocaleString(getLang() === 'pl' ? 'pl-PL' : 'en-GB');
+    list.appendChild(el('li', { text: t('survey-' + r.code, params) }));
+  }
+  $('survey-sure').checked = state.sure;
+  $('survey-sure').disabled = state.busy;
+}
+
 function updateUI() {
-  const ready = !!state.folder && !state.busy;
+  const ready = !!state.folder && !state.busy && !needsSure();
+  renderSurvey();
   // The steps appear only once a folder has been accepted.
   document.body.classList.toggle('folder-ready', !!state.folder);
   $('btn-select-folder').disabled = state.busy;
@@ -578,7 +635,7 @@ function updateUI() {
   const found = !!(state.plans.cleanup && state.plans.cleanup.canExecute);
   $('btn-analyze-cleanup').classList.toggle('btn-primary', !found);
   $('btn-analyze-cleanup').classList.toggle('btn-secondary', found);
-  show($('path-verified-badge'), !!state.folder, 'inline-block');
+  show($('path-verified-badge'), !!state.folder && !needsSure(), 'inline-block');
   for (const id of ['btn-analyze-rename', 'btn-analyze-split', 'btn-analyze-cleanup']) $(id).disabled = !ready;
 
   $('btn-execute-rename').disabled = !ready || !state.plans.rename || !state.plans.rename.canExecute || !$('rename-prefix').value.trim();
@@ -635,7 +692,29 @@ async function refreshFolderState() {
   if (res.ok) {
     state.undoable = res.undoable;
     state.interrupted = !!res.interrupted;
+    state.survey = res.survey || null;
+    state.sure = !!res.sure;
   }
+  updateUI();
+}
+
+async function onSureChanged() {
+  const box = $('survey-sure');
+  if (!box.checked) {
+    // Unticking is always allowed; the steps lock again.
+    state.sure = false;
+    resetResults();
+    await window.api.confirmOneShoot(state.folder, false);
+    updateUI();
+    return;
+  }
+  const res = await call(() => window.api.confirmOneShoot(state.folder, true));
+  if (!res.ok) {
+    box.checked = false;
+    return fail('folder-status', res);
+  }
+  state.sure = true;
+  log(t('survey-sure'), 'warning');
   updateUI();
 }
 
@@ -652,6 +731,8 @@ async function verifyFolder() {
   state.folder = null;
   state.undoable = null;
   state.interrupted = false;
+  state.survey = null;
+  state.sure = false;
   clearStatus('folder-status');
   const res = await call(() => window.api.checkFolder($('folder-path').value), { button: $('btn-verify-path') });
   if (!res.ok) {
@@ -662,8 +743,17 @@ async function verifyFolder() {
   state.folder = res.resolved;
   state.undoable = res.undoable;
   state.interrupted = !!res.interrupted;
+  state.survey = res.survey || null;
+  state.sure = !!res.sure;
   $('folder-path').value = res.resolved;
   log(t('log-folder-verify-success', { path: res.resolved }), 'success');
+  // "Gather photos from subfolders" is off by default when there are more than a few subfolders.
+  const subfolders = (res.survey && res.survey.stats && res.survey.stats.subfolders) || 0;
+  $('rename-merge').checked = subfolders <= 3;
+  if (needsSure()) {
+    log(t('survey-title'), 'warning');
+    $('folder-survey').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
   updateUI();
 }
 
@@ -727,6 +817,7 @@ async function executeRename() {
   const preview = prep.preview.map(p => `${p.from}  →  ${p.to}`);
   const paragraphs = [];
   if (options.merge) paragraphs.push(t('confirm-rename-merge'));
+  if (options.merge && prep.fromFolders) paragraphs.push(t('confirm-rename-from-folders', { n: prep.fromFolders }));
   if (prep.unchanged) paragraphs.push(tText('notice-unchanged', { n: prep.unchanged }));
   paragraphs.push(t('confirm-rename-undo'));
   paragraphs.push(t('confirm-rename-text', { count: prep.total }));
@@ -840,8 +931,17 @@ async function analyzeCleanup() {
       setStatus('cleanup-status', 'success', [t('log-cleanup-none')]);
     }
     const percent = res.rawCount ? Math.round((res.orphans.length / res.rawCount) * 100) : 0;
-    (res.warnings || []).forEach(w => notice(box, w === 'RAW_OUTSIDE_RAW_FOLDER' ? 'info' : 'warning', 'notice-' + w,
-      { percent, n: res.rawElsewhere, raw: (res.folders && res.folders.raw) || 'RAW' }));
+    const kept = res.keptByKeeperElsewhere || [];
+    (res.warnings || []).forEach(w => {
+      const info = w === 'RAW_OUTSIDE_RAW_FOLDER' || w === 'KEEPER_OUTSIDE_JPG_FOLDER';
+      notice(box, info ? 'info' : 'warning', 'notice-' + w, {
+        percent,
+        n: w === 'KEEPER_OUTSIDE_JPG_FOLDER' ? kept.length : res.rawElsewhere,
+        raw: (res.folders && res.folders.raw) || 'RAW',
+        jpg: (res.folders && (res.folders.jpg || res.folders.heif)) || 'JPG'
+      });
+      if (w === 'KEEPER_OUTSIDE_JPG_FOLDER') box.appendChild(fileList(kept.map(k => `${k.raw}  ←  ${k.keeper}`)));
+    });
     if (res.rescuedByTime) notice(box, 'info', 'notice-rescued', { n: res.rescuedByTime });
   }
   show($('btn-execute-cleanup'), res.canExecute);
@@ -1157,6 +1257,7 @@ async function init() {
   $('btn-analyze-cleanup').addEventListener('click', analyzeCleanup);
   $('btn-execute-cleanup').addEventListener('click', executeCleanup);
   $('btn-undo').addEventListener('click', undoLast);
+  $('survey-sure').addEventListener('change', onSureChanged);
   $('btn-open-trash').addEventListener('click', openTrash);
   $('rename-prefix').addEventListener('input', updateUI);
   $('btn-clear-console').addEventListener('click', () => {

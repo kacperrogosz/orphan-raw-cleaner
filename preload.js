@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('api', {
   appInfo: () => ipcRenderer.invoke('app:info'),
   selectFolder: () => ipcRenderer.invoke('dialog:selectFolder'),
   checkFolder: folderPath => ipcRenderer.invoke('folder:check', folderPath),
+  confirmOneShoot: (folderPath, sure) => ipcRenderer.invoke('folder:confirmOneShoot', { folderPath, sure }),
   openTrash: folderPath => ipcRenderer.invoke('folder:openTrash', folderPath),
 
   analyzeCleanup: folderPath => ipcRenderer.invoke('cleanup:analyze', folderPath),

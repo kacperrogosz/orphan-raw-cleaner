@@ -34,6 +34,23 @@ for (let i = 1; i <= 10; i++) {
   }
 }
 
+// Two more fake folders next to it (wrong-folder checks, SAFETY_CHECKLIST A13):
+//   <session>-projects: 12 "projects" with documents and a photo each -> warning + "I'm sure" tick
+//   <session>-code:     a software project (.git)                     -> refused outright
+const projectsDir = sessionDir + '-projects';
+const codeDir = sessionDir + '-code';
+for (const d of [projectsDir, codeDir]) {
+  if (fs.existsSync(d)) { console.error(`Refusing: ${d} already exists.`); process.exit(2); }
+}
+for (let p = 1; p <= 12; p++) {
+  const d = path.join(projectsDir, `Project ${p}`);
+  fs.mkdirSync(d, { recursive: true });
+  for (const f of ['report.docx', 'budget.xlsx', 'notes.pdf', 'photo.jpg']) fs.writeFileSync(path.join(d, f), `Fake file for the e2e test (${f})`);
+}
+fs.mkdirSync(path.join(codeDir, 'app', '.git'), { recursive: true });
+fs.writeFileSync(path.join(codeDir, 'photo.jpg'), 'Fake JPG for the e2e test');
+const removeExtraFolders = () => { for (const d of [projectsDir, codeDir]) fs.rmSync(d, { recursive: true, force: true }); };
+
 // Record "open in browser" requests instead of really opening the browser.
 const opened = [];
 shell.openExternal = async url => { opened.push(url); };
@@ -79,9 +96,34 @@ app.whenReady().then(async () => {
       (await visible('folder-status')) && (await text('folder-status')).includes('whole drive'));
     await shot('01b-folder-error');
 
+    // Wrong folder (A13): a software project is refused outright
+    await js(`document.getElementById("folder-path").value = ${JSON.stringify(codeDir)}`);
+    await click('btn-verify-path');
+    check('code folder refused', !(await visible('path-verified-badge')) && (await text('folder-status')).includes('program code'));
+
+    // Wrong folder (A13): many projects with documents -> big warning, steps locked until "I'm sure"
+    await js(`document.getElementById("folder-path").value = ${JSON.stringify(projectsDir)}`);
+    await click('btn-verify-path');
+    const stepButtonsDisabled = () => js('return ["btn-analyze-rename","btn-analyze-split","btn-analyze-cleanup"].every(id => document.getElementById(id).disabled)');
+    check('projects folder: red "not one shoot" warning shown', (await visible('folder-survey')) &&
+      (await text('survey-reasons')).includes('12 subfolders') && (await text('survey-reasons')).includes('not photos or videos'));
+    check('projects folder: step buttons locked and no "Folder OK" until "I\'m sure" is ticked', (await stepButtonsDisabled()) && !(await visible('path-verified-badge')));
+    check('projects folder: "Gather from subfolders" is off by default', !(await js('return document.getElementById("rename-merge").checked')));
+    const sneak = await js(`return await window.api.analyzeRename(${JSON.stringify(projectsDir)})`);
+    check('projects folder: the app itself refuses to work there before the tick', !sneak.ok && sneak.code === 'FOLDER_NOT_CONFIRMED', JSON.stringify(sneak));
+    await shot('01c-not-one-shoot');
+    await js('const b = document.getElementById("survey-sure"); b.checked = true; b.dispatchEvent(new Event("change"))');
+    await sleep(300); await waitIdle();
+    check('projects folder: ticking "I\'m sure" unlocks the steps', !(await stepButtonsDisabled()));
+    await js('const b = document.getElementById("survey-sure"); b.checked = false; b.dispatchEvent(new Event("change"))');
+    await sleep(300); await waitIdle();
+    const sneak2 = await js(`return await window.api.analyzeRename(${JSON.stringify(projectsDir)})`);
+    check('projects folder: unticking locks them again (window and app)', (await stepButtonsDisabled()) && sneak2.code === 'FOLDER_NOT_CONFIRMED');
+
     await js(`document.getElementById("folder-path").value = ${JSON.stringify(sessionDir)}`);
     await click('btn-verify-path');
     check('session folder accepted', await visible('path-verified-badge'));
+    check('a normal shoot gets no warning, and "Gather" stays on', !(await visible('folder-survey')) && (await js('return document.getElementById("rename-merge").checked')));
     check('folder error cleared after a good folder', !(await visible('folder-status')));
     check('steps and History shown once the folder is accepted', (await shown('#card-cleanup')) && (await shown('.console-card')));
     check('culling row shown between steps 2 and 3', (await shown('.cull-step')) && (await js('return document.querySelector(".cull-hint").textContent')).includes('JPG folder'));
@@ -178,6 +220,7 @@ app.whenReady().then(async () => {
     check('no unexpected error', false, err.stack);
   }
 
+  removeExtraFolders();
   if (saved) {
     await js(`const s = ${JSON.stringify(saved)}; ['lang', 'theme'].forEach((k, i) => s[i] === null ? localStorage.removeItem(k) : localStorage.setItem(k, s[i]))`).catch(() => {});
   }

@@ -20,6 +20,15 @@ function normalizeForCompare(p) {
   return process.platform === 'win32' ? resolved.toLowerCase() : resolved;
 }
 
+/**
+ * Key for comparing file NAMES (not paths): one Unicode form + ignore case.
+ * "Ś" can be stored as one character (Windows) or as "S" + accent (files copied from a Mac);
+ * both must count as the same name, or a RAW could lose its JPG pair.
+ */
+function nameKey(name) {
+  return String(name).normalize('NFC').toLowerCase();
+}
+
 function samePath(a, b) {
   return normalizeForCompare(a) === normalizeForCompare(b);
 }
@@ -62,16 +71,18 @@ function isSkippedDirName(name) {
  * Lists regular files below `dir`, recursively.
  * Never follows symbolic links or junctions (so a scan can never leave the folder) and never
  * enters skipped folders (our trash, hidden folders, Windows system folders).
+ * `includeHidden: true` also enters dot-named folders (our trash and system folders stay skipped).
  */
-async function walkFiles(dir, { recursive = true } = {}) {
+async function walkFiles(dir, { recursive = true, includeHidden = false } = {}) {
   const result = [];
+  const skip = name => (includeHidden ? SKIPPED_DIR_NAMES.has(name.toLowerCase()) : isSkippedDirName(name));
   async function visit(current) {
     const entries = await fs.readdir(current, { withFileTypes: true });
     for (const entry of entries) {
       const full = path.join(current, entry.name);
       if (entry.isSymbolicLink()) continue;
       if (entry.isDirectory()) {
-        if (recursive && !isSkippedDirName(entry.name)) await visit(full);
+        if (recursive && !skip(entry.name)) await visit(full);
       } else if (entry.isFile()) {
         result.push(full);
       }
@@ -136,6 +147,7 @@ function fromPosixRel(root, rel) {
 module.exports = {
   SafetyError,
   normalizeForCompare,
+  nameKey,
   samePath,
   isInsideOrEqual,
   isStrictlyInside,
