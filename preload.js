@@ -11,10 +11,10 @@ contextBridge.exposeInMainWorld('api', {
   openTrash: folderPath => ipcRenderer.invoke('folder:openTrash', folderPath),
 
   analyzeCleanup: folderPath => ipcRenderer.invoke('cleanup:analyze', folderPath),
-  executeCleanup: (planId, confirmation) => ipcRenderer.invoke('cleanup:execute', { planId, confirmation }),
+  executeCleanup: (planId, confirmation, exclude) => ipcRenderer.invoke('cleanup:execute', { planId, confirmation, exclude }),
 
   analyzeSplit: folderPath => ipcRenderer.invoke('split:analyze', folderPath),
-  executeSplit: (planId, confirmation) => ipcRenderer.invoke('split:execute', { planId, confirmation }),
+  executeSplit: (planId, confirmation, exclude) => ipcRenderer.invoke('split:execute', { planId, confirmation, exclude }),
 
   analyzeRename: folderPath => ipcRenderer.invoke('rename:analyze', folderPath),
   prepareRename: (planId, options) => ipcRenderer.invoke('rename:prepare', { planId, options }),

@@ -166,6 +166,7 @@
             <div class="stat-row"><span class="stat-label" data-i18n="stat-sidecars">.xmp sidecar files:</span><span class="stat-val" id="rename-sidecar-count">0</span></div>
             <div class="stat-row total"><span class="stat-label" data-i18n="stat-total">Shots to rename:</span><span class="stat-val" id="rename-total-groups">0</span></div>
           </div>
+          <div id="rename-review" class="review" style="display: none;"></div>
           <div id="rename-notices" class="notices"></div>
 
           <button id="btn-execute-rename" class="btn btn-primary btn-block" disabled style="display: none;" data-i18n="rename-exec-btn">Rename files…</button>
@@ -194,6 +195,7 @@
             <div class="stat-row"><span class="stat-label" data-i18n="stat-sidecars">.xmp sidecar files:</span><span class="stat-val" id="split-sidecar-count">0</span></div>
             <div class="stat-row total"><span class="stat-label" data-i18n="stat-split-total">Files to move:</span><span class="stat-val" id="split-total-count">0</span></div>
           </div>
+          <div id="split-review" class="review" style="display: none;"></div>
           <div id="split-notices" class="notices"></div>
 
           <button id="btn-execute-split" class="btn btn-primary btn-block" disabled style="display: none;" data-i18n="split-exec-btn">Move into folders…</button>
@@ -225,7 +227,7 @@
             <div class="stat-row"><span class="stat-label" data-i18n="stat-all-raw">RAW files:</span><span class="stat-val" id="cleanup-arw-count">0</span></div>
             <div class="stat-row result-row"><span class="stat-label" data-i18n="stat-orphaned">RAWs without a JPG:</span><span class="stat-val" id="cleanup-orphaned-count">0</span></div>
           </div>
-          <ul id="cleanup-orphan-list" class="file-list" style="display: none;"></ul>
+          <div id="cleanup-review" class="review" style="display: none;"></div>
           <div id="cleanup-notices" class="notices"></div>
 
           <button id="btn-execute-cleanup" class="btn btn-danger btn-block" disabled style="display: none;" data-i18n="cleanup-exec-btn">Move orphaned RAWs to trash…</button>

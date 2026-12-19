@@ -14,6 +14,7 @@ const path = require('path');
 const C = require('./constants');
 const { findChildDir, nameKey, fileFingerprint, safeMove, exists, toPosixRel, fromPosixRel, SafetyError } = require('./fsutil');
 const history = require('./history');
+const { excludedSet } = require('./selection');
 
 async function analyzeSplit(root) {
   const blockers = [];
@@ -34,16 +35,21 @@ async function analyzeSplit(root) {
   for (const name of files) {
     const ext = path.extname(name).toLowerCase();
     let destDir = null;
+    // One shot = files with the same name (JPG, HEIF, RAW, and the RAW's .xmp). The user ticks or
+    // unticks whole shots, so a pair is never split up by the selection.
+    let shot = nameKey(path.parse(name).name);
     if (C.JPG_EXTENSIONS.has(ext)) { destDir = jpgDir; jpgCount++; }
     else if (C.HEIF_EXTENSIONS.has(ext)) { destDir = heifDir; heifCount++; }
     else if (C.RAW_EXTENSIONS.has(ext)) { destDir = rawDir; rawCount++; }
     else if (C.SIDECAR_EXTENSIONS.has(ext)) {
       const base = nameKey(name.slice(0, -ext.length));
-      if (rawNames.has(base) || rawStems.has(nameKey(path.parse(name).name))) { destDir = rawDir; sidecarCount++; }
+      if (rawNames.has(base)) { destDir = rawDir; sidecarCount++; shot = nameKey(path.parse(base).name); }
+      else if (rawStems.has(shot)) { destDir = rawDir; sidecarCount++; }
     }
     if (!destDir) continue;
     const src = path.join(root, name);
     moves.push({
+      shot,
       from: toPosixRel(name),
       to: toPosixRel(path.relative(root, path.join(destDir, name))),
       ...(await fileFingerprint(src))
@@ -75,15 +81,31 @@ function sameMoves(a, b) {
     a.every((x, i) => x.from === b[i].from && x.to === b[i].to && x.size === b[i].size && x.mtimeMs === b[i].mtimeMs);
 }
 
-async function executeSplit(root, plan, { appVersion } = {}) {
+/** The shots of a split plan, for the review list: [{ id, files: [file names] }]. */
+function splitShots(plan) {
+  const shots = new Map();
+  for (const m of plan.moves) {
+    if (!shots.has(m.shot)) shots.set(m.shot, { id: m.shot, files: [] });
+    shots.get(m.shot).files.push(m.from);
+  }
+  return [...shots.values()].sort((a, b) => a.files[0].localeCompare(b.files[0], undefined, { numeric: true }));
+}
+
+/**
+ * Moves the files of `plan`, minus the shots the user unticked (`exclude`, a list of shot ids
+ * from the plan). Re-analyzes first: if anything changed in the meantime, nothing is moved.
+ */
+async function executeSplit(root, plan, { appVersion, exclude } = {}) {
   if (!plan || !plan.ok) throw new SafetyError('PLAN_INVALID');
+  const skip = excludedSet(plan.moves.map(m => m.shot), exclude);
   const fresh = await analyzeSplit(root);
   if (!fresh.ok || !sameMoves(fresh.moves, plan.moves)) throw new SafetyError('CHANGED_SINCE_ANALYSIS');
-  if (plan.moves.length === 0) throw new SafetyError('NOTHING_TO_DO');
+  const chosen = plan.moves.filter(m => !skip.has(m.shot));
+  if (chosen.length === 0) throw new SafetyError('NOTHING_TO_DO');
 
   const batch = await history.createBatch(root, 'split');
-  const entries = plan.moves.map(m => ({ type: 'file', from: m.from, to: m.to, state: 'planned' }));
-  const manifest = history.newManifest(root, batch, 'split', entries, appVersion);
+  const entries = chosen.map(m => ({ type: 'file', from: m.from, to: m.to, state: 'planned' }));
+  const manifest = history.newManifest(root, batch, 'split', entries, appVersion, { leftOutByUser: skip.size });
   // Remember which destination folders (JPG/HEIF/RAW) do not exist yet, so Undo can remove them
   // again (only if they are empty).
   manifest.createdDirs = [];
@@ -111,9 +133,10 @@ async function executeSplit(root, plan, { appVersion } = {}) {
     movedJpg: entries.filter(e => e.state === 'moved' && C.JPG_EXTENSIONS.has(path.extname(e.from).toLowerCase())).length,
     movedHeif: entries.filter(e => e.state === 'moved' && C.HEIF_EXTENSIONS.has(path.extname(e.from).toLowerCase())).length,
     movedRaw: entries.filter(e => e.state === 'moved' && C.RAW_EXTENSIONS.has(path.extname(e.from).toLowerCase())).length,
+    skipped: skip.size,
     failures,
     batchDir: batch.dir
   };
 }
 
-module.exports = { analyzeSplit, executeSplit };
+module.exports = { analyzeSplit, executeSplit, splitShots };

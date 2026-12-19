@@ -19,6 +19,7 @@ const { walkFiles, fileFingerprint, safeMove, exists, samePath, isStrictlyInside
   normalizeForCompare, nameKey, toPosixRel, fromPosixRel, SafetyError } = require('./fsutil');
 const { getCaptureTime, mapLimit } = require('./exif');
 const history = require('./history');
+const { excludedSet } = require('./selection');
 
 const PREFIX_RE = /^[\p{L}\p{N}](?:[\p{L}\p{N} _.-]{0,78}[\p{L}\p{N}_-])?$/u;
 
@@ -119,6 +120,8 @@ async function analyzeRename(root) {
   }
 
   const groupList = [...groups.values()];
+  // Stable id of each shot (folder + name), used when the user unticks shots in the review list.
+  for (const g of groupList) g.id = `${toPosixRel(path.relative(root, g.dir)) || '.'}|${nameKey(g.stem)}`;
   let pairs = 0, keeperOnlyCount = 0, rawOnlyCount = 0;
   for (const g of groupList) {
     if (hasKeeper(g) && hasRaw(g)) pairs++;
@@ -154,7 +157,10 @@ async function prepareRename(root, analysis, options) {
   if (!validateStartNumber(startNumber)) throw new SafetyError('INVALID_START_NUMBER');
   if (!analysis || !analysis.ok) throw new SafetyError('PLAN_INVALID');
 
-  const groups = [...analysis.groups];
+  // Shots the user unticked keep their names, are not numbered, and stay where they are. They
+  // are not in `originals` below, so a new name that would land on one of them is a conflict.
+  const skip = excludedSet(analysis.groups.map(g => g.id), options.exclude);
+  const groups = analysis.groups.filter(g => !skip.has(g.id));
   if (sortOrder === 'name') {
     groups.sort((a, b) => a.dir.localeCompare(b.dir) ||
       a.stem.localeCompare(b.stem, undefined, { numeric: true, sensitivity: 'base' }));
@@ -205,7 +211,8 @@ async function prepareRename(root, analysis, options) {
     ok: conflicts.length === 0,
     conflicts: conflicts.slice(0, 50),
     conflictCount: conflicts.length,
-    options: { prefix, startNumber, sortOrder: sortOrder === 'name' ? 'name' : 'date', merge: !!merge },
+    options: { prefix, startNumber, sortOrder: sortOrder === 'name' ? 'name' : 'date', merge: !!merge, exclude: [...skip].sort() },
+    skipped: skip.size,
     entries: active.map(m => ({ from: rel(m.from), to: rel(m.to) })),
     unchanged: moves.length - active.length,
     preview: active.slice(0, 8).map(m => ({ from: rel(m.from), to: rel(m.to) })),
@@ -232,7 +239,8 @@ async function executeRename(root, analysis, prepared, { appVersion } = {}) {
 
   const batch = await history.createBatch(root, 'rename');
   const entries = prepared.entries.map(e => ({ type: 'file', from: e.from, temp: e.from + C.TEMP_SUFFIX, to: e.to, state: 'planned' }));
-  const manifest = history.newManifest(root, batch, 'rename', entries, appVersion, prepared.options);
+  const { exclude, ...details } = prepared.options;
+  const manifest = history.newManifest(root, batch, 'rename', entries, appVersion, { ...details, leftOutByUser: exclude.length });
   manifest.phase = 'pass1';
   await history.writeManifest(batch.dir, manifest);
   const abs = r => fromPosixRel(root, r);
@@ -295,4 +303,11 @@ async function executeRename(root, analysis, prepared, { appVersion } = {}) {
   return { ok: true, renamed: renamedFiles, movedDirs, batchDir: batch.dir };
 }
 
-module.exports = { analyzeRename, prepareRename, executeRename, validatePrefix, validateStartNumber };
+/** The shots of a rename analysis, for the review list: [{ id, files: [paths relative to root] }]. */
+function renameShots(root, analysis) {
+  return analysis.groups
+    .map(g => ({ id: g.id, files: [...g.files.map(f => f.path), ...g.sidecars.map(s => s.path)].map(p => toPosixRel(path.relative(root, p))) }))
+    .sort((a, b) => a.files[0].localeCompare(b.files[0], undefined, { numeric: true }));
+}
+
+module.exports = { analyzeRename, prepareRename, executeRename, renameShots, validatePrefix, validateStartNumber };

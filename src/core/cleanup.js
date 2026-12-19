@@ -20,6 +20,7 @@ const C = require('./constants');
 const { walkFiles, findChildDir, nameKey, fileFingerprint, safeMove, toPosixRel, fromPosixRel, SafetyError } = require('./fsutil');
 const { getCaptureTime, mapLimit } = require('./exif');
 const history = require('./history');
+const { excludedSet } = require('./selection');
 
 const stemKey = file => nameKey(path.parse(file).name);
 const isKeeper = f => C.KEEPER_EXTENSIONS.has(path.extname(f).toLowerCase());
@@ -121,15 +122,26 @@ async function analyzeCleanup(root) {
   orphans.sort((a, b) => a.rel.localeCompare(b.rel, undefined, { numeric: true }));
 
   // Sidecar files (.xmp edits) of orphaned RAWs travel with them: "DSC1.xmp" and "DSC1.ARW.xmp".
-  const orphanKeys = new Set(candidates.map(f => path.join(path.dirname(f), stemKey(f)).toLowerCase()));
-  const orphanNames = new Set(candidates.map(nameKey));
+  // `owners` lists the orphaned RAW(s) a sidecar belongs to: if the user leaves one of them out,
+  // the sidecar stays with it.
+  const relOf = f => toPosixRel(path.relative(root, f));
+  const orphanKeys = new Map(); // folder + name without extension -> orphan RAWs
+  const orphanNames = new Map(); // full name -> orphan RAW
+  for (const f of candidates) {
+    const key = path.join(path.dirname(f), stemKey(f)).toLowerCase();
+    if (!orphanKeys.has(key)) orphanKeys.set(key, []);
+    orphanKeys.get(key).push(relOf(f));
+    orphanNames.set(nameKey(f), relOf(f));
+  }
   const sidecars = [];
   for (const f of await walkFiles(rawDir)) {
     if (!C.SIDECAR_EXTENSIONS.has(path.extname(f).toLowerCase())) continue;
     const withoutExt = nameKey(f.slice(0, -path.extname(f).length));
     const key = path.join(path.dirname(f), stemKey(f)).toLowerCase();
-    if (orphanNames.has(withoutExt) || orphanKeys.has(key)) {
-      sidecars.push({ rel: toPosixRel(path.relative(root, f)), ...(await fileFingerprint(f)) });
+    const owners = new Set(orphanKeys.get(key) || []);
+    if (orphanNames.has(withoutExt)) owners.add(orphanNames.get(withoutExt));
+    if (owners.size) {
+      sidecars.push({ rel: relOf(f), owners: [...owners].sort(), ...(await fileFingerprint(f)) });
     }
   }
   sidecars.sort((a, b) => a.rel.localeCompare(b.rel));
@@ -168,23 +180,38 @@ function sameOrphanList(a, b) {
 }
 
 /**
- * Moves exactly the orphans that `plan` (an earlier analyzeCleanup result) showed to the user.
+ * Which files of `plan` move when the user leaves out (unticks) the orphans in `exclude`.
+ * A sidecar moves only if none of its RAWs was left out.
+ */
+function selectCleanup(plan, exclude) {
+  const skip = excludedSet(plan.orphans.map(o => o.rel), exclude);
+  return {
+    skipped: skip.size,
+    orphans: plan.orphans.filter(o => !skip.has(o.rel)),
+    sidecars: plan.sidecars.filter(s => (s.owners || []).every(o => !skip.has(o)))
+  };
+}
+
+/**
+ * Moves exactly the orphans that `plan` (an earlier analyzeCleanup result) showed to the user,
+ * minus the ones the user unticked (`exclude`, a list of orphan paths from the plan).
  * Re-analyzes first: if anything changed in the meantime, nothing is moved.
  */
-async function executeCleanup(root, plan, { appVersion } = {}) {
+async function executeCleanup(root, plan, { appVersion, exclude } = {}) {
   if (!plan || !plan.ok) throw new SafetyError('PLAN_INVALID');
+  const chosen = selectCleanup(plan, exclude);
   const fresh = await analyzeCleanup(root);
   if (!fresh.ok) throw new SafetyError('CHANGED_SINCE_ANALYSIS', { blockers: fresh.blockers });
   if (fresh.keeperCount !== plan.keeperCount || fresh.rawCount !== plan.rawCount || !sameOrphanList(fresh.orphans, plan.orphans) || !sameOrphanList(fresh.sidecars, plan.sidecars)) {
     throw new SafetyError('CHANGED_SINCE_ANALYSIS');
   }
-  if (plan.orphans.length === 0) throw new SafetyError('NOTHING_TO_DO');
+  if (chosen.orphans.length === 0) throw new SafetyError('NOTHING_TO_DO');
 
   const batch = await history.createBatch(root, 'cleanup');
   const batchRel = toPosixRel(path.relative(root, batch.dir));
-  const entries = [...plan.orphans, ...plan.sidecars].map(o => ({ type: 'file', from: o.rel, to: `${batchRel}/${o.rel}`, state: 'planned' }));
+  const entries = [...chosen.orphans, ...chosen.sidecars].map(o => ({ type: 'file', from: o.rel, to: `${batchRel}/${o.rel}`, state: 'planned' }));
   const manifest = history.newManifest(root, batch, 'cleanup', entries, appVersion, {
-    keeperCount: plan.keeperCount, rawCount: plan.rawCount
+    keeperCount: plan.keeperCount, rawCount: plan.rawCount, leftOutByUser: chosen.skipped
   });
   await history.writeManifest(batch.dir, manifest);
 
@@ -204,7 +231,7 @@ async function executeCleanup(root, plan, { appVersion } = {}) {
   manifest.status = failures.length ? 'done-with-errors' : 'done';
   manifest.finishedAt = new Date().toISOString();
   await history.writeManifest(batch.dir, manifest);
-  return { ok: failures.length === 0, moved, failures, batchDir: batch.dir };
+  return { ok: failures.length === 0, moved, skipped: chosen.skipped, failures, batchDir: batch.dir };
 }
 
-module.exports = { analyzeCleanup, executeCleanup };
+module.exports = { analyzeCleanup, executeCleanup, selectCleanup };

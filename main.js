@@ -11,6 +11,7 @@ const history = require('./src/core/history');
 const cleanup = require('./src/core/cleanup');
 const split = require('./src/core/split');
 const rename = require('./src/core/rename');
+const { excludedSet } = require('./src/core/selection');
 
 // Only one copy of the app at a time, so two windows can never work on the same folder at once.
 if (!app.requestSingleInstanceLock()) {
@@ -207,21 +208,25 @@ handle('cleanup:analyze', async folderPath => {
     rescuedByTime: plan.rescuedByTime || 0,
     keptByKeeperElsewhere: (plan.keptByKeeperElsewhere || []).slice(0, 200),
     orphans: (plan.orphans || []).map(o => o.rel),
+    // For the review list: the orphaned RAW(s) each .xmp file belongs to.
+    sidecarOwners: (plan.sidecars || []).map(s => s.owners),
     sidecarCount: (plan.sidecars || []).length,
     folders: plan.folders,
     requiresTypedConfirmation: !!plan.requiresTypedConfirmation
   };
 }, { exclusive: true });
 
-handle('cleanup:execute', async ({ planId, confirmation }) => {
+// `exclude`: orphans the user unticked in the review list. They stay where they are.
+handle('cleanup:execute', async ({ planId, confirmation, exclude }) => {
   const stored = plans.cleanup;
   if (!stored || stored.planId !== planId) throw new SafetyError('PLAN_EXPIRED');
-  if (!confirmationMatches(stored.plan.requiresTypedConfirmation, stored.plan.orphans.length, confirmation)) {
+  const chosen = cleanup.selectCleanup(stored.plan, exclude);
+  if (!confirmationMatches(stored.plan.requiresTypedConfirmation, chosen.orphans.length, confirmation)) {
     throw new SafetyError('CONFIRMATION_MISMATCH');
   }
   const root = await requireFolder(stored.root, { survey: true });
   clearPlans();
-  const result = await cleanup.executeCleanup(root, stored.plan, { appVersion: appVersion() });
+  const result = await cleanup.executeCleanup(root, stored.plan, { appVersion: appVersion(), exclude });
   return { ...result, ok: true, hadFailures: !result.ok };
 }, { exclusive: true });
 
@@ -242,19 +247,23 @@ handle('split:analyze', async folderPath => {
     rawCount: plan.rawCount,
     sidecarCount: plan.sidecarCount,
     total: plan.moves.length,
+    shots: split.splitShots(plan),
     requiresTypedConfirmation: plan.requiresTypedConfirmation
   };
 }, { exclusive: true });
 
-handle('split:execute', async ({ planId, confirmation }) => {
+// `exclude`: shots the user unticked in the review list. Their files stay where they are.
+handle('split:execute', async ({ planId, confirmation, exclude }) => {
   const stored = plans.split;
   if (!stored || stored.planId !== planId) throw new SafetyError('PLAN_EXPIRED');
-  if (!confirmationMatches(stored.plan.requiresTypedConfirmation, stored.plan.moves.length, confirmation)) {
+  const skip = excludedSet(stored.plan.moves.map(m => m.shot), exclude);
+  const fileCount = stored.plan.moves.filter(m => !skip.has(m.shot)).length;
+  if (!confirmationMatches(stored.plan.requiresTypedConfirmation, fileCount, confirmation)) {
     throw new SafetyError('CONFIRMATION_MISMATCH');
   }
   const root = await requireFolder(stored.root, { survey: true });
   clearPlans();
-  const result = await split.executeSplit(root, stored.plan, { appVersion: appVersion() });
+  const result = await split.executeSplit(root, stored.plan, { appVersion: appVersion(), exclude });
   return { ...result, ok: true, hadFailures: !result.ok };
 }, { exclusive: true });
 
@@ -276,7 +285,8 @@ handle('rename:analyze', async folderPath => {
     keeperOnly: analysis.keeperOnly,
     rawOnly: analysis.rawOnly,
     pairedByTime: analysis.pairedByTime,
-    leftoverTemps: analysis.leftoverTemps
+    leftoverTemps: analysis.leftoverTemps,
+    shots: rename.renameShots(root, analysis)
   };
 }, { exclusive: true });
 
@@ -287,7 +297,9 @@ handle('rename:prepare', async ({ planId, options }) => {
     prefix: typeof options.prefix === 'string' ? options.prefix.trim() : '',
     startNumber: Number(options.startNumber),
     sortOrder: options.sortOrder === 'name' ? 'name' : 'date',
-    merge: options.merge === true
+    merge: options.merge === true,
+    // Shots the user unticked in the review list: they keep their names.
+    exclude: options.exclude
   };
   const prepared = await rename.prepareRename(stored.root, stored.analysis, opts);
   const prepareId = newId();
@@ -300,6 +312,7 @@ handle('rename:prepare', async ({ planId, options }) => {
     conflicts: prepared.conflicts,
     conflictCount: prepared.conflictCount,
     total: prepared.entries.length,
+    skipped: prepared.skipped,
     unchanged: prepared.unchanged,
     fromFolders: prepared.fromFolders,
     preview: prepared.preview,

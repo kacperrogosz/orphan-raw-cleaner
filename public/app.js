@@ -101,6 +101,21 @@ const TRANSLATIONS = {
     'aria-close': "Close",
     'more-files': '…and {n} more',
 
+    // review list (untick to leave out)
+    'review-title': 'Check the list. Untick anything you want to leave as it is.',
+    'review-count': '{n} of {total} ticked',
+    'review-all': 'Tick all',
+    'review-none': 'Untick all',
+    'review-shift': 'Tip: hold Shift and click to tick or untick a whole range.',
+    'review-hint-cleanup': 'Unticked RAWs stay in the RAW folder, together with their .xmp files.',
+    'review-hint-split': 'Each line is one shot. Unticked shots stay where they are (JPG, RAW and .xmp together).',
+    'review-hint-rename': 'Each line is one shot. Unticked shots keep their names and are left out of the numbering.',
+    'review-xmp': '+ .xmp',
+    'review-nothing': 'Nothing is ticked. Tick at least one line to continue.',
+    'confirm-left-out-cleanup': '{n} unticked RAW files stay where they are.',
+    'confirm-left-out-shots': '{n} unticked shots stay as they are.',
+    'log-left-out': '{n} unticked items were left as they are.',
+
     // operation names
     'op-cleanup': 'Clean up orphaned RAWs',
     'op-split': 'Split JPG / RAW',
@@ -171,6 +186,7 @@ const TRANSLATIONS = {
     'err-CONFIRMATION_MISMATCH': 'The confirmation did not match. Nothing was changed.',
     'err-CHANGED_SINCE_ANALYSIS': 'Files in the folder changed after the analysis. Nothing was changed. Please analyze again.',
     'err-NOTHING_TO_DO': 'There is nothing to do.',
+    'err-SELECTION_INVALID': 'The list of unticked files did not match the analysis. Nothing was changed. Please analyze again.',
     'err-INVALID_PREFIX': 'The prefix may only contain letters, digits, spaces, "-", "_" and ".", and must start with a letter or digit.',
     'err-INVALID_START_NUMBER': 'The first number must be a whole number between 0 and 9999999.',
     'err-FAILED_AND_REVERTED': 'Renaming failed ({error}). All changes were reverted; your files have their original names.',
@@ -290,6 +306,20 @@ const TRANSLATIONS = {
     'aria-close': "Zamknij",
     'more-files': '…i jeszcze {n}',
 
+    'review-title': 'Sprawdź listę. Odznacz to, czego nie chcesz ruszać.',
+    'review-count': 'Zaznaczono {n} z {total}',
+    'review-all': 'Zaznacz wszystko',
+    'review-none': 'Odznacz wszystko',
+    'review-shift': 'Wskazówka: przytrzymaj Shift i kliknij, aby zaznaczyć lub odznaczyć cały zakres.',
+    'review-hint-cleanup': 'Odznaczone pliki RAW zostaną w folderze RAW, razem ze swoimi plikami .xmp.',
+    'review-hint-split': 'Każdy wiersz to jedno zdjęcie. Odznaczone zdjęcia zostaną na miejscu (JPG, RAW i .xmp razem).',
+    'review-hint-rename': 'Każdy wiersz to jedno zdjęcie. Odznaczone zdjęcia zachowają swoje nazwy i nie dostaną numeru.',
+    'review-xmp': '+ .xmp',
+    'review-nothing': 'Nic nie jest zaznaczone. Zaznacz co najmniej jeden wiersz, aby kontynuować.',
+    'confirm-left-out-cleanup': 'Odznaczone pliki RAW zostaną na swoim miejscu: {n}.',
+    'confirm-left-out-shots': 'Odznaczone zdjęcia zostaną bez zmian: {n}.',
+    'log-left-out': 'Odznaczone pozycje pozostawiono bez zmian: {n}.',
+
     'op-cleanup': "Sprzątanie osieroconych RAW",
     'op-split': 'Rozdzielanie JPG / RAW',
     'op-rename': "Zmiana nazw",
@@ -355,6 +385,7 @@ const TRANSLATIONS = {
     'err-CONFIRMATION_MISMATCH': 'Potwierdzenie się nie zgadza. Nic nie zostało zmienione.',
     'err-CHANGED_SINCE_ANALYSIS': 'Pliki w folderze zmieniły się po analizie. Nic nie zostało zmienione. Wykonaj analizę ponownie.',
     'err-NOTHING_TO_DO': 'Nie ma nic do zrobienia.',
+    'err-SELECTION_INVALID': 'Lista odznaczonych plików nie zgadza się z analizą. Nic nie zostało zmienione. Wykonaj analizę ponownie.',
     'err-INVALID_PREFIX': 'Prefiks może zawierać tylko litery, cyfry, spacje oraz „-”, „_” i „.” i musi zaczynać się od litery lub cyfry.',
     'err-INVALID_START_NUMBER': 'Pierwszy numer musi być liczbą całkowitą od 0 do 9999999.',
     'err-FAILED_AND_REVERTED': 'Zmiana nazw nie powiodła się ({error}). Wszystkie zmiany zostały cofnięte, pliki mają swoje pierwotne nazwy.',
@@ -582,6 +613,88 @@ function trapFocus(e, modal) {
 }
 
 // -------------------------------------------------------------------------------------
+// REVIEW LIST: every file (or shot) of an analysis with a tick box. Unticked lines are left
+// out of the operation. The main process only accepts lines that were in its own plan, and
+// leaving lines out can only make an operation smaller.
+// items: [{ id, label, detail? }]. File names are inserted as text, never as HTML.
+// -------------------------------------------------------------------------------------
+function renderReview(kind, items, hintKey) {
+  const box = $(kind + '-review');
+  box.innerHTML = '';
+  const review = { items, excluded: new Set() };
+  state.review[kind] = review;
+  if (!items.length) { show(box, false); return; }
+
+  const head = el('div', { cls: 'review-head' });
+  const count = el('span', { cls: 'review-count' });
+  count.setAttribute('aria-live', 'polite');
+  const allBtn = el('button', { cls: 'btn btn-secondary btn-small', text: t('review-all') });
+  const noneBtn = el('button', { cls: 'btn btn-secondary btn-small', text: t('review-none') });
+  allBtn.dataset.review = 'all';
+  noneBtn.dataset.review = 'none';
+  const actions = el('div', { cls: 'review-actions' });
+  actions.append(allBtn, noneBtn);
+  head.append(count, actions);
+
+  const list = el('ul', { cls: 'file-list review-list' });
+  const boxes = [];
+  let lastIndex = null;
+  items.forEach((item, i) => {
+    const li = el('li');
+    const label = el('label', { cls: 'review-row' });
+    const cb = el('input');
+    cb.type = 'checkbox';
+    cb.checked = true;
+    cb.value = item.id;
+    cb.addEventListener('click', e => {
+      // Shift+click: give the whole range from the last clicked line the same state.
+      if (e.shiftKey && lastIndex !== null && lastIndex !== i) {
+        const [a, b] = lastIndex < i ? [lastIndex, i] : [i, lastIndex];
+        for (let k = a; k <= b; k++) boxes[k].checked = cb.checked;
+      }
+      lastIndex = i;
+      sync();
+    });
+    boxes.push(cb);
+    label.appendChild(cb);
+    label.appendChild(el('span', { cls: 'review-name', text: item.label }));
+    if (item.detail) label.appendChild(el('span', { cls: 'review-detail', text: item.detail }));
+    li.appendChild(label);
+    list.appendChild(li);
+  });
+
+  const nothing = el('p', { cls: 'review-nothing', text: t('review-nothing') });
+  const sync = () => {
+    review.excluded = new Set(boxes.filter(b => !b.checked).map(b => b.value));
+    boxes.forEach(b => b.closest('li').classList.toggle('unticked', !b.checked));
+    count.textContent = t('review-count', { n: items.length - review.excluded.size, total: items.length });
+    show(nothing, review.excluded.size === items.length, 'block');
+    updateUI();
+  };
+  allBtn.addEventListener('click', () => { boxes.forEach(b => { b.checked = true; }); sync(); });
+  noneBtn.addEventListener('click', () => { boxes.forEach(b => { b.checked = false; }); sync(); });
+
+  box.append(el('p', { cls: 'review-title', text: t('review-title') }), el('p', { cls: 'review-hint', text: t(hintKey) }), head, list);
+  if (items.length > 1) box.appendChild(el('p', { cls: 'review-hint', text: t('review-shift') }));
+  box.appendChild(nothing);
+  show(box, true, 'flex');
+  sync();
+}
+
+/** Ids the user unticked (sent to the main process), and whether anything is still ticked. */
+function excludedIds(kind) {
+  const r = state.review[kind];
+  return r ? [...r.excluded] : [];
+}
+function anyTicked(kind) {
+  const r = state.review[kind];
+  return !r || r.excluded.size < r.items.length;
+}
+
+/** A shot's files as one line: "DSC_1.jpg + DSC_1.ARW + DSC_1.xmp". */
+const shotLabel = files => files.join('  +  ');
+
+// -------------------------------------------------------------------------------------
 // STATE
 // -------------------------------------------------------------------------------------
 const state = {
@@ -591,7 +704,9 @@ const state = {
   survey: null,       // signs that the folder is not one photo shoot (from the main process)
   sure: false,        // the user ticked "I'm sure this is one shoot"
   busy: false,
-  plans: { rename: null, split: null, cleanup: null }
+  plans: { rename: null, split: null, cleanup: null },
+  // Review lists: { items, excluded: Set of unticked ids } per step
+  review: { rename: null, split: null, cleanup: null }
 };
 
 function setBusy(busy) {
@@ -602,7 +717,9 @@ function setBusy(busy) {
 
 function resetResults() {
   state.plans = { rename: null, split: null, cleanup: null };
-  for (const id of ['rename-results', 'split-results', 'cleanup-results', 'cleanup-orphan-list']) show($(id), false);
+  state.review = { rename: null, split: null, cleanup: null };
+  for (const id of ['rename-results', 'split-results', 'cleanup-results', 'rename-review', 'split-review', 'cleanup-review']) show($(id), false);
+  for (const id of ['rename-review', 'split-review', 'cleanup-review']) $(id).innerHTML = '';
   for (const id of ['rename-notices', 'split-notices', 'cleanup-notices']) $(id).innerHTML = '';
   for (const id of ['btn-execute-rename', 'btn-execute-split', 'btn-execute-cleanup']) show($(id), false);
   clearStatus('rename-status', 'split-status', 'cleanup-status', 'history-status');
@@ -651,9 +768,12 @@ function updateUI() {
   show($('path-verified-badge'), !!state.folder && !needsSure(), 'inline-block');
   for (const id of ['btn-analyze-rename', 'btn-analyze-split', 'btn-analyze-cleanup']) $(id).disabled = !ready;
 
-  $('btn-execute-rename').disabled = !ready || !state.plans.rename || !state.plans.rename.canExecute || !$('rename-prefix').value.trim();
-  $('btn-execute-split').disabled = !ready || !state.plans.split || !state.plans.split.canExecute;
-  $('btn-execute-cleanup').disabled = !ready || !state.plans.cleanup || !state.plans.cleanup.canExecute;
+  $('btn-execute-rename').disabled = !ready || !state.plans.rename || !state.plans.rename.canExecute || !$('rename-prefix').value.trim() || !anyTicked('rename');
+  $('btn-execute-split').disabled = !ready || !state.plans.split || !state.plans.split.canExecute || !anyTicked('split');
+  $('btn-execute-cleanup').disabled = !ready || !state.plans.cleanup || !state.plans.cleanup.canExecute || !anyTicked('cleanup');
+  for (const kind of ['rename', 'split', 'cleanup']) {
+    $(kind + '-review').querySelectorAll('input, button').forEach(n => { n.disabled = state.busy; });
+  }
 
   // Undo / history bar
   const u = state.undoable;
@@ -792,6 +912,7 @@ async function analyzeRename() {
   if (res.leftoverTemps) notice(box, 'warning', 'notice-leftover-temps', { n: res.leftoverTemps, suffix: '.orc-tmp' });
   if (res.pairedByTime) notice(box, 'info', 'notice-paired-by-time', { n: res.pairedByTime });
   if (res.rawOnly) notice(box, 'info', 'notice-raw-only', { n: res.rawOnly });
+  if (res.canExecute) renderReview('rename', (res.shots || []).map(s => ({ id: s.id, label: shotLabel(s.files) })), 'review-hint-rename');
   show($('btn-execute-rename'), res.canExecute);
   updateUI();
 }
@@ -803,7 +924,8 @@ async function executeRename() {
     prefix: $('rename-prefix').value.trim(),
     startNumber: Number($('rename-start').value),
     sortOrder: $('rename-sort').value,
-    merge: $('rename-merge').checked
+    merge: $('rename-merge').checked,
+    exclude: excludedIds('rename')
   };
   const prep = await call(() => window.api.prepareRename(plan.planId, options), { button: $('btn-execute-rename'), statusId: 'rename-status' });
   if (!prep.ok) return fail('rename-status', prep);
@@ -832,6 +954,7 @@ async function executeRename() {
   if (options.merge) paragraphs.push(t('confirm-rename-merge'));
   if (options.merge && prep.fromFolders) paragraphs.push(t('confirm-rename-from-folders', { n: prep.fromFolders }));
   if (prep.unchanged) paragraphs.push(tText('notice-unchanged', { n: prep.unchanged }));
+  if (prep.skipped) paragraphs.push(t('confirm-left-out-shots', { n: prep.skipped }));
   paragraphs.push(t('confirm-catalog'));
   paragraphs.push(t('confirm-rename-undo'));
   paragraphs.push(t('confirm-rename-text', { count: prep.total }));
@@ -851,6 +974,7 @@ async function executeRename() {
     fail('rename-status', res);
   } else {
     log(t('log-rename-success', { count: res.renamed }), 'success');
+    if (options.exclude.length) log(t('log-left-out', { n: options.exclude.length }), 'info');
     const dirs = res.movedDirs && res.movedDirs.length ? t('log-rename-dirs', { n: res.movedDirs.length }) : null;
     if (dirs) log(dirs, 'info');
     setStatus('rename-status', 'success', [t('log-rename-success', { count: res.renamed }), dirs, t('status-rename-next')]);
@@ -885,6 +1009,7 @@ async function analyzeSplit() {
     setStatus('split-status', 'info', [t('err-NOTHING_TO_DO')]);
   }
   if (res.requiresTypedConfirmation) notice(box, 'warning', 'notice-LARGE_OPERATION');
+  if (res.canExecute) renderReview('split', (res.shots || []).map(s => ({ id: s.id, label: shotLabel(s.files) })), 'review-hint-split');
   show($('btn-execute-split'), res.canExecute);
   updateUI();
 }
@@ -892,22 +1017,29 @@ async function analyzeSplit() {
 async function executeSplit() {
   const plan = state.plans.split;
   if (!plan) return;
+  const exclude = excludedIds('split');
+  const skip = new Set(exclude);
+  const count = (plan.shots || []).filter(s => !skip.has(s.id)).reduce((n, s) => n + s.files.length, 0);
+  const paragraphs = [t('confirm-split-text', { count })];
+  if (exclude.length) paragraphs.push(t('confirm-left-out-shots', { n: exclude.length }));
+  paragraphs.push(t('confirm-catalog'));
   const confirmation = await confirmDialog({
     title: t('confirm-split-title'),
-    paragraphs: [t('confirm-split-text', { count: plan.total }), t('confirm-catalog')],
-    okLabel: t('confirm-split-ok', { count: plan.total }),
-    typedCount: plan.requiresTypedConfirmation ? plan.total : null,
+    paragraphs,
+    okLabel: t('confirm-split-ok', { count }),
+    typedCount: plan.requiresTypedConfirmation ? count : null,
     danger: false
   });
   if (confirmation === null) return cancelled('split-status');
 
-  const res = await call(() => window.api.executeSplit(plan.planId, confirmation), { button: $('btn-execute-split'), statusId: 'split-status' });
+  const res = await call(() => window.api.executeSplit(plan.planId, confirmation, exclude), { button: $('btn-execute-split'), statusId: 'split-status' });
   resetResults();
   if (!res.ok) {
     fail('split-status', res);
   } else {
     const done = t('log-split-success', { jpg: res.movedJpg, heif: res.movedHeif, raw: res.movedRaw });
     log(done, 'success');
+    if (res.skipped) log(t('log-left-out', { n: res.skipped }), 'info');
     logFailures(res.failures);
     const failed = res.failures && res.failures.length;
     setStatus('split-status', failed ? 'warning' : 'success',
@@ -936,9 +1068,8 @@ async function analyzeCleanup() {
     show($('cleanup-results'), true);
 
     if (res.orphans.length) {
-      const list = fileList(res.orphans);
-      list.id = 'cleanup-orphan-list';
-      $('cleanup-orphan-list').replaceWith(list);
+      const withXmp = new Set((res.sidecarOwners || []).flat());
+      renderReview('cleanup', res.orphans.map(rel => ({ id: rel, label: rel, detail: withXmp.has(rel) ? t('review-xmp') : '' })), 'review-hint-cleanup');
       log(t('log-cleanup-detected', { count: res.orphans.length }), 'warning');
     } else if (!res.blockers.length) {
       log(t('log-cleanup-none'), 'success');
@@ -965,8 +1096,14 @@ async function analyzeCleanup() {
 async function executeCleanup() {
   const plan = state.plans.cleanup;
   if (!plan) return;
-  const paragraphs = [t('confirm-cleanup-text', { count: plan.orphans.length, trash: TRASH_NAME })];
-  if (plan.sidecarCount) paragraphs.push(t('confirm-cleanup-sidecars', { n: plan.sidecarCount }));
+  const exclude = excludedIds('cleanup');
+  const skip = new Set(exclude);
+  const chosen = plan.orphans.filter(rel => !skip.has(rel));
+  // Same rule as the main process: a .xmp file moves only if none of its RAWs was unticked.
+  const sidecars = (plan.sidecarOwners || []).filter(owners => owners.every(o => !skip.has(o))).length;
+  const paragraphs = [t('confirm-cleanup-text', { count: chosen.length, trash: TRASH_NAME })];
+  if (sidecars) paragraphs.push(t('confirm-cleanup-sidecars', { n: sidecars }));
+  if (exclude.length) paragraphs.push(t('confirm-left-out-cleanup', { n: exclude.length }));
   const percent = plan.rawCount ? Math.round((plan.orphans.length / plan.rawCount) * 100) : 0;
   if ((plan.warnings || []).includes('HIGH_ORPHAN_RATIO')) {
     paragraphs.push(el('div', { cls: 'notice warning', text: tText('notice-HIGH_ORPHAN_RATIO', { percent }) }));
@@ -974,18 +1111,19 @@ async function executeCleanup() {
   const confirmation = await confirmDialog({
     title: t('confirm-cleanup-title'),
     paragraphs,
-    files: plan.orphans,
-    okLabel: t('confirm-cleanup-ok', { count: plan.orphans.length }),
-    typedCount: plan.requiresTypedConfirmation ? plan.orphans.length : null
+    files: chosen,
+    okLabel: t('confirm-cleanup-ok', { count: chosen.length }),
+    typedCount: plan.requiresTypedConfirmation ? chosen.length : null
   });
   if (confirmation === null) return cancelled('cleanup-status');
 
-  const res = await call(() => window.api.executeCleanup(plan.planId, confirmation), { button: $('btn-execute-cleanup'), statusId: 'cleanup-status' });
+  const res = await call(() => window.api.executeCleanup(plan.planId, confirmation, exclude), { button: $('btn-execute-cleanup'), statusId: 'cleanup-status' });
   resetResults();
   if (!res.ok) {
     fail('cleanup-status', res);
   } else {
     log(t('log-cleanup-success', { count: res.moved, path: res.batchDir }), 'success');
+    if (res.skipped) log(t('log-left-out', { n: res.skipped }), 'info');
     logFailures(res.failures);
     const failed = res.failures && res.failures.length;
     const openBtn = el('button', { cls: 'btn btn-secondary', text: t('open-trash-btn') });

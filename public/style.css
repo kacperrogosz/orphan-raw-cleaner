@@ -395,6 +395,31 @@ input[type="radio"]:focus-visible {
 .file-list li { color: var(--text-muted); }
 .file-list .more { font-style: italic; }
 
+/* Review list: tick boxes to leave files out of an operation */
+.review { flex-direction: column; gap: 0.45rem; animation: fadeIn 0.3s ease-out; }
+.review-title { font-weight: 600; font-size: 0.95rem; }
+.review-hint { font-size: 0.85rem; color: var(--text-muted); line-height: 1.4; }
+.review-head { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.review-count { font-weight: 600; font-size: 0.9rem; }
+.review-actions { display: flex; gap: 0.4rem; }
+.review-list { max-height: 280px; padding: 0.35rem 0.5rem; }
+.review-list li { color: var(--text-main); }
+.review-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.15rem 0.25rem;
+  border-radius: 4px;
+  cursor: pointer;
+  user-select: none;
+}
+.review-row:hover { background: var(--primary-soft); }
+.review-row input[type="checkbox"] { accent-color: var(--primary); margin-top: 0.3em; flex-shrink: 0; }
+.review-name { flex: 1; min-width: 0; }
+.review-detail { color: var(--text-muted); white-space: nowrap; }
+.review-list li.unticked .review-name { color: var(--text-muted); text-decoration: line-through; }
+.review-nothing { font-size: 0.875rem; color: var(--warning); font-weight: 600; }
+
 /* Undo bar in the folder card */
 .history-bar {
   display: flex;

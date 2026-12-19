@@ -134,6 +134,9 @@ app.whenReady().then(async () => {
     // Step 1: rename & merge
     await click('btn-analyze-rename');
     check('rename analysis: 10 shots', (await text('rename-total-groups')) === '10');
+    const reviewRows = kind => js(`return document.querySelectorAll('#${kind}-review input[type=checkbox]').length`);
+    const reviewCount = kind => js(`return document.querySelector('#${kind}-review .review-count').textContent`);
+    check('rename: review list shows the 10 shots, all ticked', (await reviewRows('rename')) === 10 && (await reviewCount('rename')) === '10 of 10 ticked');
     await js('const p=document.getElementById("rename-prefix"); p.value="Test"; p.dispatchEvent(new Event("input"))');
     await click('btn-execute-rename');
     await shot('02-rename-confirm');
@@ -162,6 +165,27 @@ app.whenReady().then(async () => {
     await shot('03-cleanup-analysis');
     check('cleanup finds 3 orphans', (await text('cleanup-orphaned-count')) === '3');
     check('after finding orphans, red "Move" is the only strong button', await js('const f = document.getElementById("btn-analyze-cleanup"); return f.classList.contains("btn-secondary") && !f.classList.contains("btn-primary")'));
+    // Review list: untick all -> "Move" locked; tick all -> unlocked; untick one -> the dialog counts 2
+    check('cleanup: review list shows the 3 orphans, all ticked', (await reviewRows('cleanup')) === 3 && (await reviewCount('cleanup')) === '3 of 3 ticked');
+    await js('document.querySelector("#cleanup-review [data-review=none]").click()');
+    await sleep(200);
+    check('cleanup: nothing ticked -> "Move" is locked and a note says why',
+      (await js('return document.getElementById("btn-execute-cleanup").disabled')) && (await js('return document.querySelector("#cleanup-review .review-nothing").style.display !== "none"')));
+    await js('document.querySelector("#cleanup-review [data-review=all]").click()');
+    await sleep(200);
+    check('cleanup: tick all -> "Move" unlocked', !(await js('return document.getElementById("btn-execute-cleanup").disabled')));
+    await js('document.querySelector("#cleanup-review input[type=checkbox]").click()');
+    await sleep(200);
+    await shot('03b-cleanup-review-unticked');
+    await click('btn-execute-cleanup');
+    check('cleanup: one unticked -> the dialog moves 2 files and says 1 stays',
+      (await js('return document.getElementById("btn-confirm-ok").textContent')) === 'Move 2 files' &&
+      (await text('confirm-body')).includes('1 unticked RAW files stay where they are') &&
+      (await js('return document.querySelectorAll("#confirm-body .file-list li").length')) === 2);
+    await js('document.getElementById("btn-confirm-cancel").click()');
+    await sleep(300);
+    await js('document.querySelector("#cleanup-review [data-review=all]").click()');
+    await sleep(200);
     await click('btn-execute-cleanup');
     await shot('04-cleanup-confirm');
     // Cancel first: nothing may change
