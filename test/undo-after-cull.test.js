@@ -32,7 +32,7 @@ async function workflowWithCull(root) {
   put(root, 'card2/B2.jpg', { date: d(4) }); put(root, 'card2/B2.arw', { date: d(4) });
   put(root, 'card2/clip.mp4');
   const before = snapshot(root);
-  const analysis = await analyzeRename(root);
+  const analysis = await analyzeRename(root, { merge: true });
   const prepared = await prepareRename(root, analysis, { prefix: 'W', startNumber: 1, sortOrder: 'date', merge: true });
   assert.equal((await executeRename(root, analysis, prepared)).ok, true);
   assert.equal((await executeSplit(root, await analyzeSplit(root))).ok, true);
@@ -74,14 +74,14 @@ test('A14: after culling, Undo ×3 goes Cleanup → Split → Rename and restore
   assert.ok(sameTree(expected, after), 'every other file back at its original place, byte-for-byte');
 }));
 
-test('A14: the missing files stay recorded in the manifest and manifest.csv', withSession(async root => {
+test('A14: the missing files stay recorded in history.json and history.csv', withSession(async root => {
   await workflowWithCull(root);
   await history.undoLast(root, USER_UNDO);
   const u2 = await history.undoLast(root, USER_UNDO);
-  const manifest = JSON.parse(fs.readFileSync(path.join(u2.batchDir, 'manifest.json'), 'utf8'));
+  const manifest = JSON.parse(fs.readFileSync(path.join(u2.batchDir, 'history.json'), 'utf8'));
   assert.equal(manifest.status, 'undone');
   assert.deepEqual(manifest.entries.filter(e => e.state === 'missing').map(e => e.from).sort(), ['W_2.jpg', 'W_4.jpg']);
-  const csv = fs.readFileSync(path.join(u2.batchDir, 'manifest.csv'), 'utf8');
+  const csv = fs.readFileSync(path.join(u2.batchDir, 'history.csv'), 'utf8');
   assert.match(csv, /W_2\.jpg,JPG\/W_2\.jpg,missing/);
 }));
 

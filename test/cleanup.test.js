@@ -54,8 +54,8 @@ test('orphans go to the trash folder with a manifest, and Undo restores them exa
   const after = snapshot(root);
   assert.ok(sameContents(before, after), 'no file content lost or duplicated');
   assert.ok(res.batchDir.includes(TRASH_DIR_NAME));
-  assert.ok(fs.existsSync(path.join(res.batchDir, 'manifest.json')));
-  assert.ok(fs.existsSync(path.join(res.batchDir, 'manifest.csv')));
+  assert.ok(fs.existsSync(path.join(res.batchDir, 'history.json')));
+  assert.ok(fs.existsSync(path.join(res.batchDir, 'history.csv')));
   assert.ok(fs.existsSync(path.join(res.batchDir, 'RAW', 'x2.arw')));
 
   const undo = await history.undoLast(root);

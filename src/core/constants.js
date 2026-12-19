@@ -25,8 +25,13 @@ const SKIPPED_DIR_NAMES = new Set([
   'system volume information'
 ]);
 
-const MANIFEST_JSON = 'manifest.json';
-const MANIFEST_CSV = 'manifest.csv';
+// Each step's record of changes. The JSON file is what Undo reads; the CSV is the same list for
+// people (opens in Excel). Kacper 2026-12-19: called "history", not "manifest".
+const HISTORY_JSON = 'history.json';
+const HISTORY_CSV = 'history.csv';
+// Names used by builds before 2026-12-19. Still read, so older trash folders keep working.
+const LEGACY_HISTORY_JSON = 'manifest.json';
+const LEGACY_HISTORY_CSV = 'manifest.csv';
 const TEMP_SUFFIX = '.orc-tmp';
 
 // Two files with different names are treated as one shot only if their EXIF capture times are
@@ -50,8 +55,10 @@ module.exports = {
   TYPE_DIR_NAMES,
   TRASH_DIR_NAME,
   SKIPPED_DIR_NAMES,
-  MANIFEST_JSON,
-  MANIFEST_CSV,
+  HISTORY_JSON,
+  HISTORY_CSV,
+  LEGACY_HISTORY_JSON,
+  LEGACY_HISTORY_CSV,
   TEMP_SUFFIX,
   PAIRING_TOLERANCE_MS,
   LARGE_OPERATION_FILES,

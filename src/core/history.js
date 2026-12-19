@@ -5,7 +5,9 @@
  *
  * Every operation that moves or renames files gets its own batch folder:
  *   <working folder>/_OrphanRawCleaner_Trash/<operation>_<date>_<time>/
- * containing manifest.json (read by the app) and manifest.csv (for humans / Excel).
+ * containing history.json (read by the app) and history.csv (for humans / Excel). Batches made by
+ * builds before 2026-12-19 use the names manifest.json / manifest.csv: they are still read, and
+ * keep their names when updated.
  * Files moved away by Cleanup (and empty folders left by Rename & Merge) are stored inside
  * that same batch folder.
  *
@@ -17,8 +19,8 @@
 
 const fs = require('fs').promises;
 const path = require('path');
-const { TRASH_DIR_NAME, MANIFEST_JSON, MANIFEST_CSV } = require('./constants');
-const { exists, safeMove, isDirectory, fromPosixRel, toPosixRel, isStrictlyInside, isInsideOrEqual } = require('./fsutil');
+const { TRASH_DIR_NAME, HISTORY_JSON, HISTORY_CSV, LEGACY_HISTORY_JSON, LEGACY_HISTORY_CSV, SKIPPED_DIR_NAMES } = require('./constants');
+const { exists, safeMove, isDirectory, fromPosixRel, toPosixRel, isStrictlyInside, isInsideOrEqual, samePath } = require('./fsutil');
 
 const APP_NAME = 'Orphan Raw Cleaner';
 let lastSequence = 0;
@@ -62,9 +64,25 @@ function csvCell(v) {
   return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
-/** Writes manifest.json safely (temp file + rename) and a human-readable manifest.csv. */
+/**
+ * The file names this batch uses: history.json/.csv, or manifest.json/.csv for a batch made by an
+ * older build (only when it has the old file and not the new one), so one batch never has two
+ * different records.
+ */
+async function recordNames(batchDir) {
+  const legacy = !(await exists(path.join(batchDir, HISTORY_JSON))) && (await exists(path.join(batchDir, LEGACY_HISTORY_JSON)));
+  return legacy ? { json: LEGACY_HISTORY_JSON, csv: LEGACY_HISTORY_CSV } : { json: HISTORY_JSON, csv: HISTORY_CSV };
+}
+
+/** Full path of the batch's spreadsheet list (history.csv, or manifest.csv in older batches). */
+async function historyCsvPath(batchDir) {
+  return path.join(batchDir, (await recordNames(batchDir)).csv);
+}
+
+/** Writes history.json safely (temp file + rename) and a human-readable history.csv. */
 async function writeManifest(batchDir, manifest) {
-  const jsonPath = path.join(batchDir, MANIFEST_JSON);
+  const names = await recordNames(batchDir);
+  const jsonPath = path.join(batchDir, names.json);
   const tmpPath = jsonPath + '.writing';
   await fs.writeFile(tmpPath, JSON.stringify(manifest, null, 2), 'utf8');
   await fs.rm(jsonPath, { force: true }); // our own manifest file only
@@ -75,7 +93,7 @@ async function writeManifest(batchDir, manifest) {
     lines.push([e.type, e.from, e.to, e.state, e.error || ''].map(csvCell).join(','));
   }
   // BOM so Excel opens Polish characters correctly.
-  await fs.writeFile(path.join(batchDir, MANIFEST_CSV), '\uFEFF' + lines.join('\r\n') + '\r\n', 'utf8');
+  await fs.writeFile(path.join(batchDir, names.csv), '\uFEFF' + lines.join('\r\n') + '\r\n', 'utf8');
 }
 
 function newManifest(root, batch, operation, entries, appVersion, details = {}) {
@@ -93,6 +111,61 @@ function newManifest(root, batch, operation, entries, appVersion, details = {}) 
   };
 }
 
+/**
+ * Records each file's size in its manifest entry (before anything moves), so Undo can recognise
+ * the file if it is later found somewhere else (A19). Manifests from before 2026-12-19 have no size.
+ */
+async function recordSizes(root, entries) {
+  for (const e of entries) {
+    if (e.type !== 'file') continue;
+    try { e.size = (await fs.stat(fromPosixRel(root, e.from))).size; } catch (err) { /* checked again when moving */ }
+  }
+}
+
+/**
+ * Every file in the working folder by lower-case name, for finding moved files (A19). Includes
+ * subfolders' own trash folders (a step there may have moved the file), but not this folder's
+ * trash. Read-only.
+ */
+async function indexFilesByName(root) {
+  const index = new Map();
+  const ownTrash = trashRoot(root);
+  async function visit(dir) {
+    let entries;
+    try { entries = await fs.readdir(dir, { withFileTypes: true }); } catch (err) { return; }
+    for (const e of entries) {
+      const full = path.join(dir, e.name);
+      if (e.isSymbolicLink()) continue;
+      if (e.isDirectory()) {
+        if (samePath(full, ownTrash)) continue;
+        const lower = e.name.toLowerCase();
+        if (SKIPPED_DIR_NAMES.has(lower) && lower !== TRASH_DIR_NAME.toLowerCase()) continue; // system folders
+        await visit(full);
+      } else if (e.isFile()) {
+        const key = e.name.toLowerCase();
+        if (!index.has(key)) index.set(key, []);
+        index.get(key).push(full);
+      }
+    }
+  }
+  await visit(root);
+  return index;
+}
+
+/** Where a file this operation lost track of is now: same name (old or new) and, if known, same size. */
+async function findElsewhere(root, index, e) {
+  const names = new Set([e.to, e.from, e.temp].filter(Boolean).map(r => path.posix.basename(r).toLowerCase()));
+  for (const name of names) {
+    for (const full of index.get(name) || []) {
+      if (e.size !== undefined) {
+        try { if ((await fs.stat(full)).size !== e.size) continue; } catch (err) { continue; }
+      }
+      return toPosixRel(path.relative(root, full));
+    }
+  }
+  return null;
+}
+
 /** All operations recorded in this working folder, newest first. Unreadable manifests are skipped. */
 async function listHistory(root) {
   const dir = trashRoot(root);
@@ -102,7 +175,7 @@ async function listHistory(root) {
     if (!entry.isDirectory()) continue;
     const batchDir = path.join(dir, entry.name);
     try {
-      const manifest = JSON.parse(await fs.readFile(path.join(batchDir, MANIFEST_JSON), 'utf8'));
+      const manifest = JSON.parse(await fs.readFile(path.join(batchDir, (await recordNames(batchDir)).json), 'utf8'));
       if (manifest && manifest.app === APP_NAME && Array.isArray(manifest.entries)) {
         items.push({ batchDir, manifest });
       }
@@ -166,6 +239,7 @@ async function undoLast(root, { appVersion, finishWhenOnlyMissing = false } = {}
   // Pass 1: move every file from wherever it is now to a unique temporary name next to it.
   // (Needed because renames can swap names: A->B and B->A.)
   const parked = [];
+  let index = null; // built only when a file is missing (A19)
   // Rename works in two passes (original -> temporary name -> final name). Until the second pass
   // has started, a file is either at its original place or at its temporary name; its final name
   // may still belong to ANOTHER original file, so it must not be looked at.
@@ -181,6 +255,20 @@ async function undoLast(root, { appVersion, finishWhenOnlyMissing = false } = {}
     if (!current) {
       if (await exists(abs(e.from))) {
         e.state = 'restored'; // never moved, or already back
+        delete e.error;
+        delete e.foundAt;
+        continue;
+      }
+      // A19: before calling a file missing, look for it in the whole folder. A later step (for
+      // example in a subfolder) may have moved it. Then it is NOT reported as deleted, and this
+      // Undo stays open, so it can be finished once the file is back.
+      if (!index) index = await indexFilesByName(root);
+      const foundAt = await findElsewhere(root, index, e);
+      if (foundAt) {
+        e.state = 'moved-elsewhere';
+        e.foundAt = foundAt;
+        e.error = 'found at ' + foundAt; // shown in history.csv
+        problems.push({ code: 'FILE_MOVED_ELSEWHERE', file: e.from, foundAt });
       } else {
         e.state = 'missing';
         problems.push({ code: 'FILE_MISSING', file: e.from });
@@ -204,6 +292,7 @@ async function undoLast(root, { appVersion, finishWhenOnlyMissing = false } = {}
       await safeMove(abs(p.parkedRel), abs(p.e.from));
       p.e.state = 'restored';
       delete p.e.error;
+      delete p.e.foundAt;
       restored++;
     } catch (err) {
       try { await safeMove(abs(p.parkedRel), abs(p.current)); } catch (err2) { /* leave parked; reported */ }
@@ -243,7 +332,7 @@ async function undoLast(root, { appVersion, finishWhenOnlyMissing = false } = {}
   // be restored, so trying this Undo again can't help. With finishWhenOnlyMissing (the user's Undo
   // button), such an operation counts as finished, and the next Undo moves on to the older operation.
   // Problems the user CAN fix (original place taken, a file locked) keep it 'undo-partial' for a retry.
-  // The missing files stay listed in the manifest (state 'missing') and in manifest.csv.
+  // The missing files stay listed in the manifest (state 'missing') and in history.csv.
   const retryable = problems.filter(p => p.code !== 'FILE_MISSING');
   const finished = problems.length === 0 || (finishWhenOnlyMissing && retryable.length === 0);
   manifest.status = finished ? 'undone' : 'undo-partial';
@@ -255,8 +344,10 @@ async function undoLast(root, { appVersion, finishWhenOnlyMissing = false } = {}
 
 module.exports = {
   APP_NAME,
+  historyCsvPath,
   trashRoot,
   createBatch,
+  recordSizes,
   writeManifest,
   newManifest,
   listHistory,

@@ -4,25 +4,25 @@
 
 **Cull your JPGs, and the matching RAWs follow.**
 
-A free Windows app for photographers who shoot RAW + JPG (or RAW + HEIF). Cull by deleting the shots you don't want from the light JPG files, in any photo viewer. The app then finds every RAW whose JPG is gone (an "orphaned" RAW) and moves it to a trash folder inside the shoot folder. **Nothing is ever deleted, and every step can be undone.**
+A free Windows app for photographers who shoot RAW + JPG (or RAW + HEIF). Pick your best shots by deleting the ones you don't want from the light JPG files, in any photo viewer (photographers call this *culling*). The app then finds every RAW whose JPG is gone (an "orphaned" RAW) and moves it to a trash folder inside the shoot folder. **Nothing is ever deleted, and every step can be undone.**
 
 > **Status:** being prepared for the first public release (v1.0.0). Not ready for use yet.
 
 ## How it works
 
 1. Copy one shoot from your memory card(s) into a folder, and choose that folder in the app.
-2. **Rename** *(optional)*: gives every shot a numbered name, such as `Wedding_1.jpg` + `Wedding_1.arw` + `Wedding_1.xmp`. This is useful with several cameras or cards. It can also gather photos from subfolders.
+2. **Rename** *(optional)*: gives every shot a numbered name, such as `Wedding_1.jpg` + `Wedding_1.arw` + `Wedding_1.xmp`. This is useful with several cameras or cards. It renames photos directly in the chosen folder; tick **Gather** to bring photos from subfolders into it and rename them too.
 3. **Split JPG / RAW** *(optional)*: moves the files into `JPG`, `HEIF` and `RAW` subfolders (`.xmp` files go with their RAW). Split by hand already? Any folder names work (e.g. `JPEG` and `NEF`); the app asks you to pick the folders if it isn't sure.
 4. **Cull**: open the `JPG` folder in any photo viewer and delete the shots you don't want.
 5. **Clean up orphaned RAWs**: the RAWs of the deleted shots move to `_OrphanRawCleaner_Trash`.
-6. Check the result. Once you're sure, delete `_OrphanRawCleaner_Trash` yourself to free the space.
+6. Check the result. Once you're sure, delete `_OrphanRawCleaner_Trash` yourself to free the space. This also deletes the history of changes, so nothing can be undone in the app after that.
 
 Supported: JPG, HEIF (HEIC/HEIF/HIF) and RAW from Sony (ARW), Canon (CR2, CR3), Nikon (NEF), Fujifilm (RAF), Panasonic (RW2), Olympus/OM System (ORF) and DNG.
 
 ## Your photos are safe
 
 - **Nothing is deleted.** Files are only moved, never overwritten, and only inside the folder you chose. Only you delete the trash folder.
-- **Undo for every step.** Before any file moves, the app saves a restore record (`manifest.json` + `manifest.csv`, readable in Excel). **Undo** puts files back, newest step first, even after a crash, a power cut or a restart.
+- **Undo for every step.** Before any file moves, the app saves a restore record (`history.json` + `history.csv`, readable in Excel). **Undo** puts files back, newest step first, even after a crash, a power cut or a restart.
 - **You see everything first.** Each step shows what it will change (every RAW to be moved is listed by name) and waits for your OK. Big or unusual changes (over 1,000 files, or more than half of all RAWs) need you to type the number of files.
 - **You choose what moves.** Rename, Split and Clean up list every shot (or RAW) with a tick box: untick anything you want to leave exactly where it is.
 - **Your picks are protected.** A RAW is kept if a JPG/HEIF with the same name exists anywhere in the shoot folder (for example in `JPG/Best` or `Selects`), or if a JPG was shot at the same moment. Clean up only looks inside the `RAW` folder.
@@ -38,8 +38,8 @@ Still, always keep a backup of your photos (for example, the memory card) before
 
 ## Download
 
-<!-- TODO before release: Gumroad link first, then GitHub Releases. Check the file names against the real build. -->
-Coming soon: on Gumroad (free, enter $0) and on the [Releases](https://github.com/kacperrogosz/orphan-raw-cleaner/releases) page. Windows 10/11 (64-bit).
+<!-- TODO before release: Ko-fi link first (https://ko-fi.com/s/c990496a53), then GitHub Releases. Check the file names against the real build. -->
+Coming soon: on Ko-fi (free) and on the [Releases](https://github.com/kacperrogosz/orphan-raw-cleaner/releases) page. Windows 10/11 (64-bit).
 
 - **Installer** (recommended): installs for your user only, no admin password needed.
 - **Portable .exe**: runs without installing.

@@ -93,10 +93,10 @@ test('Undo never overwrites: if the original place is taken, the file stays in t
   assert.ok(fs.existsSync(path.join(trashed.batchDir, 'RAW', 'b.arw')), 'the old file is still safe in the trash');
 }));
 
-test('manifest.csv is readable and lists every moved file', withSession(async root => {
+test('history.csv is readable and lists every moved file', withSession(async root => {
   put(root, 'JPG/a.jpg'); put(root, 'RAW/a.arw'); put(root, 'RAW/Ślub,1.arw');
   const res = await executeCleanup(root, await analyzeCleanup(root));
-  const csv = fs.readFileSync(path.join(res.batchDir, 'manifest.csv'), 'utf8');
+  const csv = fs.readFileSync(path.join(res.batchDir, 'history.csv'), 'utf8');
   assert.ok(csv.includes('"RAW/Ślub,1.arw"'));
   assert.ok(csv.includes('moved'));
 }));

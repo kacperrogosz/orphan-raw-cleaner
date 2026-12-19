@@ -18,7 +18,7 @@ function withSession(fn) {
 const d = (s, ms = 0) => new Date(2026, 5, 14, 12, 0, s, ms);
 
 async function run(root, options) {
-  const analysis = await analyzeRename(root);
+  const analysis = await analyzeRename(root, { merge: !(options && options.merge === false) });
   const prepared = await prepareRename(root, analysis, { prefix: 'W', startNumber: 1, sortOrder: 'date', merge: true, ...options });
   return { analysis, prepared };
 }
@@ -124,7 +124,7 @@ test('time pairing only when unambiguous', withSession(async root => {
   put(root, 'B/IMG_2.jpg', { date: d(3), subSec: '100' });
   put(root, 'B/RAW_7.arw', { date: d(3), subSec: '110' });
   put(root, 'B/RAW_8.arw', { date: d(3), subSec: '120' });
-  const analysis = await analyzeRename(root);
+  const analysis = await analyzeRename(root, { merge: true });
   assert.equal(analysis.pairedByTime, 1);
   assert.equal(analysis.pairs, 1);
   assert.equal(analysis.rawOnly, 2);

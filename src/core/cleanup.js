@@ -144,7 +144,9 @@ async function analyzeCleanup(root, { folders } = {}) {
 
   const orphanRatio = rawFiles.length ? orphans.length / rawFiles.length : 0;
   const warnings = [];
-  if (orphanRatio > C.ORPHAN_RATIO_WARNING) warnings.push('HIGH_ORPHAN_RATIO');
+  // Not when there are no JPG/HEIF files at all: then the red NO_KEEPERS block already stops
+  // the cleanup, and a second "100% would be moved" warning only confuses (manual test 2026-12-19).
+  if (keeperFiles.length > 0 && orphanRatio > C.ORPHAN_RATIO_WARNING) warnings.push('HIGH_ORPHAN_RATIO');
   if (orphans.length > C.LARGE_OPERATION_FILES) warnings.push('LARGE_OPERATION');
   if (rawElsewhere > 0) warnings.push('RAW_OUTSIDE_RAW_FOLDER');
   if (keptByKeeperElsewhere.length > 0) warnings.push('KEEPER_OUTSIDE_JPG_FOLDER');
@@ -212,6 +214,7 @@ async function executeCleanup(root, plan, { appVersion, exclude } = {}) {
   const batch = await history.createBatch(root, 'cleanup');
   const batchRel = toPosixRel(path.relative(root, batch.dir));
   const entries = [...chosen.orphans, ...chosen.sidecars].map(o => ({ type: 'file', from: o.rel, to: `${batchRel}/${o.rel}`, state: 'planned' }));
+  await history.recordSizes(root, entries);
   const manifest = history.newManifest(root, batch, 'cleanup', entries, appVersion, {
     keeperCount: plan.keeperCount, rawCount: plan.rawCount, leftOutByUser: chosen.skipped
   });

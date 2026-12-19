@@ -1,10 +1,10 @@
 'use strict';
 
-const { app, BrowserWindow, ipcMain, dialog, shell, nativeTheme } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, nativeTheme, clipboard } = require('electron');
 const path = require('path');
 const crypto = require('crypto');
 
-const { SafetyError, samePath } = require('./src/core/fsutil');
+const { SafetyError, samePath, isDirectory } = require('./src/core/fsutil');
 const { validateWorkingFolder, defaultProtectedFolders } = require('./src/core/folder-guard');
 const { surveyFolder } = require('./src/core/folder-survey');
 const history = require('./src/core/history');
@@ -13,6 +13,7 @@ const split = require('./src/core/split');
 const { splitLayout } = require('./src/core/folders');
 const rename = require('./src/core/rename');
 const { excludedSet } = require('./src/core/selection');
+const { checkNesting } = require('./src/core/session-guard');
 
 // Only one copy of the app at a time, so two windows can never work on the same folder at once.
 if (!app.requestSingleInstanceLock()) {
@@ -109,8 +110,8 @@ async function surveyFor(root, { fresh = false } = {}) {
 
 /**
  * Validates the folder. With `survey`, it must also not be a code folder or a photo catalog,
- * and if it does not look like one shoot, the user must have confirmed it. Undo and "open trash"
- * skip the survey, so files can always be put back.
+ * and if it does not look like one shoot, the user must have confirmed it, and no other history may
+ * overlap it (A19). Undo and "open trash" skip these checks, so files can always be put back.
  */
 async function requireFolder(folderPath, { survey = false } = {}) {
   const check = await validateWorkingFolder(folderPath, protectedFolders());
@@ -119,6 +120,9 @@ async function requireFolder(folderPath, { survey = false } = {}) {
     const s = await surveyFor(check.resolved);
     if (s.survey.blocked) throw new SafetyError('FOLDER_' + s.survey.blocked, { marker: s.survey.marker });
     if (s.survey.reasons.length && !s.sure) throw new SafetyError('FOLDER_NOT_CONFIRMED');
+    // A19: one shoot folder = one history. No new operation where another history overlaps.
+    const nesting = await checkNesting(check.resolved);
+    if (!nesting.ok) throw new SafetyError('FOLDER_' + nesting.code, { outer: nesting.outer, inner: nesting.inner });
   }
   return check.resolved;
 }
@@ -156,10 +160,26 @@ const appVersion = () => app.getVersion();
 
 handle('app:info', async () => ({ ok: true, version: appVersion() }));
 
-handle('dialog:selectFolder', async () => {
+// Report a bug: copies the contact address or the app version (short plain text only).
+handle('app:copyText', async text => {
+  if (typeof text !== 'string' || text.length === 0 || text.length > 200) return { ok: false, code: 'BAD_REQUEST' };
+  clipboard.writeText(text);
+  return { ok: true };
+});
+
+// lastFolder: the folder the user worked in last (kept by the window). The picker then opens in the
+// folder that contains it, so the next shoot next to it is one click away. It only sets where the
+// Windows picker starts; anything odd is ignored and the picker opens in its usual place.
+handle('dialog:selectFolder', async lastFolder => {
   if (!mainWindow) return { ok: true, cancelled: true };
+  let defaultPath;
+  if (typeof lastFolder === 'string' && lastFolder.length < 1000 && path.isAbsolute(lastFolder)) {
+    const parent = path.dirname(path.resolve(lastFolder));
+    if (await isDirectory(parent)) defaultPath = parent;
+  }
   const result = await dialog.showOpenDialog(mainWindow, {
     title: 'Select the working folder (one photo session)',
+    ...(defaultPath ? { defaultPath } : {}),
     properties: ['openDirectory', 'dontAddToRecent']
   });
   if (result.canceled || !result.filePaths || result.filePaths.length === 0) return { ok: true, cancelled: true };
@@ -179,7 +199,9 @@ handle('folder:check', async folderPath => {
   const interrupted = history.summarize(await history.getInterrupted(root));
   // U20: read-only, so step 2 can say "Already split" without an analysis.
   const layout = await splitLayout(root);
-  return { ok: true, resolved: root, undoable, interrupted, layout, survey: { reasons: s.survey.reasons, stats: s.survey.stats }, sure: s.sure };
+  // A19: another history above or below this folder locks the steps (Undo stays available).
+  const nesting = await checkNesting(root);
+  return { ok: true, resolved: root, undoable, interrupted, layout, survey: { reasons: s.survey.reasons, stats: s.survey.stats }, sure: s.sure, nesting: nesting.ok ? null : nesting };
 });
 
 handle('folder:confirmOneShoot', async ({ folderPath, sure }) => {
@@ -280,9 +302,11 @@ handle('split:execute', async ({ planId, confirmation, exclude }) => {
 }, { exclusive: true });
 
 // --- Rename ---
-handle('rename:analyze', async folderPath => {
+// merge ("Gather"): without it, only photos directly in this folder (and its own JPG/HEIF/RAW
+// folders) are renamed; other subfolders are never touched (A19).
+handle('rename:analyze', async ({ folderPath, merge } = {}) => {
   const root = await requireFolder(folderPath, { survey: true });
-  const analysis = await rename.analyzeRename(root);
+  const analysis = await rename.analyzeRename(root, { merge: merge === true });
   const planId = newId();
   plans.rename = { planId, root, analysis };
   return {
@@ -298,6 +322,8 @@ handle('rename:analyze', async folderPath => {
     rawOnly: analysis.rawOnly,
     pairedByTime: analysis.pairedByTime,
     leftoverTemps: analysis.leftoverTemps,
+    merge: analysis.merge,
+    outside: analysis.outside,
     shots: rename.renameShots(root, analysis)
   };
 }, { exclusive: true });
@@ -344,6 +370,55 @@ handle('rename:execute', async ({ prepareId, confirmation }) => {
   if (!result.ok) return { ok: false, code: result.code, details: { error: result.error, problems: result.undo && result.undo.problems } };
   return result;
 }, { exclusive: true });
+
+// --- History (read-only, from the manifests in this folder's trash folder) ---
+const HISTORY_DETAIL_LIMIT = 200;
+const PROBLEM_STATES = new Set(['missing', 'moved-elsewhere', 'undo-failed', 'undo-skipped', 'failed']);
+
+// Why a file was not moved or not put back, as a short code the window translates
+// (only these three values; never raw error text from the record).
+function problemReason(e) {
+  if (!['undo-failed', 'undo-skipped', 'failed'].includes(e.state) || !e.error) return null;
+  if (e.error === 'DEST_EXISTS') return 'OCCUPIED';
+  if (['EBUSY', 'EPERM', 'EACCES'].includes(e.error)) return 'LOCKED';
+  return 'OTHER';
+}
+
+/** One operation of this folder, by its batch name. The window never sends a path. */
+async function historyItem(root, batch) {
+  const item = (await history.listHistory(root)).find(h => h.manifest.batch === batch);
+  if (!item) throw new SafetyError('HISTORY_NOT_FOUND');
+  return item;
+}
+
+handle('history:list', async folderPath => {
+  const root = await requireFolder(folderPath);
+  const items = (await history.listHistory(root)).map(h => {
+    const { batchDir, ...summary } = history.summarize(h);
+    const files = h.manifest.entries.filter(e => e.type === 'file');
+    return { ...summary, undoneAt: h.manifest.undoneAt || null, problemCount: files.filter(e => PROBLEM_STATES.has(e.state)).length };
+  });
+  return { ok: true, items };
+});
+
+handle('history:details', async ({ folderPath, batch }) => {
+  const root = await requireFolder(folderPath);
+  const { manifest } = await historyItem(root, batch);
+  const files = manifest.entries.filter(e => e.type === 'file');
+  return {
+    ok: true,
+    total: files.length,
+    entries: files.slice(0, HISTORY_DETAIL_LIMIT).map(e => ({ from: e.from, to: e.to, state: e.state, foundAt: e.state === 'moved-elsewhere' ? e.foundAt || null : null, reason: problemReason(e) }))
+  };
+});
+
+// Opens the operation's history.csv (every file, old and new place) in the user's spreadsheet app.
+handle('history:openList', async ({ folderPath, batch }) => {
+  const root = await requireFolder(folderPath);
+  const { batchDir } = await historyItem(root, batch);
+  const error = await shell.openPath(await history.historyCsvPath(batchDir));
+  return error ? { ok: false, code: 'LIST_NOT_OPENED' } : { ok: true };
+});
 
 // --- Undo ---
 handle('history:undo', async ({ folderPath, batch, confirmation }) => {

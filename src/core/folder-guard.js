@@ -35,6 +35,10 @@ function defaultProtectedFolders(extra = {}) {
     env.ProgramData,
     env.APPDATA,
     env.LOCALAPPDATA,
+    // The AppData folder itself (holds Roaming, Local and LocalLow). Kacper's manual test 2026-12-19.
+    env.APPDATA && path.dirname(env.APPDATA),
+    env.LOCALAPPDATA && path.dirname(env.LOCALAPPDATA),
+    home && path.join(home, 'AppData'),
     ...(extra.trees || [])
   ];
   const clean = list => [...new Set(list.filter(Boolean).map(p => path.resolve(p)))];

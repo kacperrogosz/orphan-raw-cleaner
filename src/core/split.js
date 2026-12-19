@@ -105,6 +105,7 @@ async function executeSplit(root, plan, { appVersion, exclude } = {}) {
 
   const batch = await history.createBatch(root, 'split');
   const entries = chosen.map(m => ({ type: 'file', from: m.from, to: m.to, state: 'planned' }));
+  await history.recordSizes(root, entries);
   const manifest = history.newManifest(root, batch, 'split', entries, appVersion, { leftOutByUser: skip.size });
   // Remember which destination folders (JPG/HEIF/RAW) do not exist yet, so Undo can remove them
   // again (only if they are empty).

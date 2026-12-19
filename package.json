@@ -40,12 +40,15 @@
   "build": {
     "appId": "com.kacperrogosz.orphanrawcleaner",
     "productName": "Orphan Raw Cleaner",
+    "copyright": "Copyright (c) 2026 Kacper Rogósz",
     "electronVersion": "45.8.2",
     "directories": {
-      "output": "dist"
+      "output": "dist",
+      "buildResources": "build"
     },
     "forceCodeSigning": false,
-    "asar": false,
+    "asar": true,
+    "publish": null,
     "files": [
       "main.js",
       "preload.js",
@@ -53,7 +56,8 @@
       "public/**/*"
     ],
     "win": {
-      "signAndEditExecutable": false,
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": true,
       "target": [
         {
           "target": "nsis",
@@ -71,11 +75,18 @@
     },
     "nsis": {
       "oneClick": false,
+      "perMachine": false,
+      "packElevateHelper": false,
       "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "Orphan Raw Cleaner",
-      "uninstallDisplayName": "Orphan Raw Cleaner"
+      "uninstallDisplayName": "Orphan Raw Cleaner",
+      "artifactName": "Orphan-Raw-Cleaner-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Orphan-Raw-Cleaner-Portable-${version}.${ext}"
     }
   }
 }

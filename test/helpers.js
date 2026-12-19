@@ -7,7 +7,8 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const crypto = require('crypto');
-const { MANIFEST_JSON, MANIFEST_CSV } = require('../src/core/constants');
+const { HISTORY_JSON, HISTORY_CSV, LEGACY_HISTORY_JSON, LEGACY_HISTORY_CSV } = require('../src/core/constants');
+const RECORD_FILES = new Set([HISTORY_JSON, HISTORY_CSV, LEGACY_HISTORY_JSON, LEGACY_HISTORY_CSV]);
 
 let counter = 0;
 
@@ -55,14 +56,14 @@ function has(root, rel) {
   return fs.existsSync(path.join(root, ...rel.split('/')));
 }
 
-/** All files under root (including the trash), relative, with a content hash. Manifests excluded. */
+/** All files under root (including the trash), relative, with a content hash. History records excluded. */
 function snapshot(root) {
   const out = new Map();
   (function walk(dir) {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, e.name);
       if (e.isDirectory()) walk(full);
-      else if (e.name !== MANIFEST_JSON && e.name !== MANIFEST_CSV) {
+      else if (!RECORD_FILES.has(e.name)) {
         const rel = path.relative(root, full).split(path.sep).join('/');
         out.set(rel, crypto.createHash('sha1').update(fs.readFileSync(full)).digest('hex'));
       }

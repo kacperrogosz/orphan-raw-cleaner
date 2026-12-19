@@ -50,7 +50,7 @@ test('cleanup: an unticked orphan and its .xmp stay; the ticked ones move; Undo 
   assert.ok(fs.existsSync(path.join(res.batchDir, 'RAW', 'o1.xmp')), 'the .xmp of a ticked RAW goes with it');
   assert.ok(sameContents(before, snapshot(root)), 'no file content lost or duplicated');
 
-  const manifest = JSON.parse(fs.readFileSync(path.join(res.batchDir, 'manifest.json'), 'utf8'));
+  const manifest = JSON.parse(fs.readFileSync(path.join(res.batchDir, 'history.json'), 'utf8'));
   assert.equal(manifest.entries.length, 3, 'the manifest lists only the files that moved');
   assert.equal(manifest.details.leftOutByUser, 1);
 
@@ -201,7 +201,7 @@ test('rename: a new name that would land on an unticked file is a conflict, noth
 test('rename + gather: an unticked shot stays in its subfolder, which is not moved away', withSession(async root => {
   put(root, 'CamA/x.jpg', { date: d(1) }); put(root, 'CamA/x.arw', { date: d(1) });
   put(root, 'CamB/y.jpg', { date: d(2) }); put(root, 'CamB/y.arw', { date: d(2) });
-  const analysis = await analyzeRename(root);
+  const analysis = await analyzeRename(root, { merge: true });
   const y = renameShots(root, analysis).find(s => s.files.includes('CamB/y.jpg'));
   const prepared = await prepareRename(root, analysis, { prefix: 'W', startNumber: 1, sortOrder: 'date', merge: true, exclude: [y.id] });
   const res = await executeRename(root, analysis, prepared);

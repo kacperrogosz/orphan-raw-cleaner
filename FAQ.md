@@ -50,10 +50,13 @@ Every operation (Rename, Split, Clean up) saves a restore record **before** any 
 No. If a file's original place is taken by another file, Undo leaves that file where it is and tells you which one it is.
 
 ### When can I delete the trash folder?
-When you've checked the moved RAWs and are sure you don't need them (**Open trash folder** shows them). Deleting `_OrphanRawCleaner_Trash` is the only step that frees disk space. **It is final for the app:** Undo can't bring those files back. Windows usually puts a deleted folder into its Recycle Bin, but very large folders and some external drives skip the Recycle Bin.
+When you've checked the moved RAWs and are sure you don't need them (**Open trash folder** shows them). Deleting `_OrphanRawCleaner_Trash` is the only step that frees disk space. **It is final for the app:** it also deletes the history of changes, so Undo can't bring anything back after that. Windows usually puts a deleted folder into its Recycle Bin, but very large folders and some external drives skip the Recycle Bin.
 
 ### Can I see exactly what was moved?
-Yes. Each operation has its own dated subfolder in the trash folder, with a `manifest.csv` file. You can open it in Excel: it lists every file's old and new location.
+Yes. **History** at the bottom of the window lists every step done in this folder, newest first. Click **Show files** to see each file's name and place before and after, and **Open the full list (Excel)** for all of them. The same list is the `history.csv` file in that step's dated subfolder of the trash folder.
+
+### My shoot is split into subfolders (for example one per day). What should I do?
+Either choose each day's folder on its own and run the steps there, or choose the main folder and use Rename with **Gather** to bring all the photos into it. Don't mix the two: once a folder has a history of changes, the app locks the steps in any folder above or below it (Undo still works), so Undo can never get mixed up. If you've finished with a folder and deleted its trash folder, it no longer counts. Working on several day folders in one go is planned for a later version.
 
 ### Can the app bring back JPGs I deleted while culling?
 No. You delete the JPGs yourself, in your own photo viewer. Look for them in the Windows Recycle Bin. That's also why Undo of Split or Rename lists those JPGs as "missing": everything else is put back.
@@ -61,6 +64,8 @@ No. You delete the JPGs yourself, in your own photo viewer. Look for them in the
 ---
 
 ## Culling and matching
+
+*Culling* means picking your best shots by deleting the ones you don't want.
 
 ### How does the app decide that a RAW is "orphaned"?
 A RAW in the `RAW` folder is orphaned when there's no JPG or HEIF with the **same file name** (for example, `DSC01234.ARW` and `DSC01234.JPG`). Before anything moves, you see the full list of file names and confirm it.
@@ -91,7 +96,7 @@ JPG, HEIF (HEIC, HEIF, HIF), and RAW from Sony (ARW), Canon (CR2, CR3), Nikon (N
 No. It works completely offline, has no account, no ads, no telemetry and no update check, and it doesn't open any network connection. The only exception: when you click **Report a bug**, your web browser opens the GitHub page. The app remembers only your language and light/dark choice, stored in your Windows user profile.
 
 ### Windows says "Windows protected your PC". Is it a virus?
-No. Windows shows this for new apps that aren't code-signed yet (signing certificates are expensive; free signing for open-source projects is planned). Click **More info**, check that the app name is Orphan Raw Cleaner, then click **Run anyway**. Download the app only from the Gumroad page or GitHub Releases.
+No. Windows shows this for new apps that aren't code-signed yet (signing certificates are expensive; free signing for open-source projects is planned). Click **More info**, check that the app name is Orphan Raw Cleaner, then click **Run anyway**. Download the app only from the Ko-fi page or GitHub Releases.
 
 ### How can I check that my download is genuine?
 Each release lists a SHA-256 checksum for every file. In your Downloads folder, open PowerShell and run `Get-FileHash ".\<file name>.exe"`. The result must match the checksum on the release page. The source code is public, so anyone can check what the app does.
@@ -106,14 +111,14 @@ Both are the same app.
 No. Uninstalling removes only the app. Your photos, the `JPG`/`RAW` folders and any `_OrphanRawCleaner_Trash` folders stay where they are.
 
 ### How do I get updates?
-The app never checks for updates by itself. Click **Check for updates** at the bottom of the window: it opens the app's Gumroad page in your web browser, which shows the latest version, so you can compare it with yours (shown next to the app name). If it's newer, download it the same way as the first time (you can enter $0). If you downloaded it from Gumroad, you get an email when a new version is out. On GitHub, use **Watch → Custom → Releases**. To update, install the new version over the old one.
+The app never checks for updates by itself, because it never connects to the internet. This is a promise, to protect your privacy. Click **Check for updates** at the bottom of the window: it opens the app's Ko-fi page in your web browser, which shows the latest version, so you can compare it with yours (shown next to the app name). If it's newer, download it the same way as the first time (it's free). On GitHub, use **Watch → Custom → Releases**. To update, install the new version over the old one.
 
 ---
 
 ## Other questions
 
 ### Is it really free? Who made it?
-Yes. It's free and open source (MIT license). On Gumroad you can pay $0 or leave a tip. It was made by Kacper Rogósz, a photographer, for his own shoots. He isn't a professional programmer and built it with the help of AI coding assistants. That's why safety comes first: automated tests check the safety rules above, and the app was also tested on a copy of a real photo session.
+Yes. It's free and open source (MIT license). If it saves you time, you can leave a tip on Ko-fi (the **Leave a tip** link at the bottom of the app window), but you never have to. It was made by Kacper Rogósz, a photographer, for his own shoots. He isn't a professional programmer and built it with the help of AI coding assistants. That's why safety comes first: automated tests check the safety rules above, and the app was also tested on a copy of a real photo session.
 
 ### Is there a Mac version?
 No, Windows 10 and 11 (64-bit) only.

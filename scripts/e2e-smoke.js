@@ -8,7 +8,7 @@
  * so it can never touch real photos. The folder must be outside AppData (the folder guard refuses AppData).
  */
 
-const { app, BrowserWindow, shell } = require('electron');
+const { app, BrowserWindow, shell, clipboard } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
@@ -138,6 +138,17 @@ app.whenReady().then(async () => {
     check('rename options folded until "Set up"', !(await shown('#rename-prefix')));
     await click('btn-rename-setup');
     check('rename options open after "Set up"', await shown('#rename-prefix'));
+    check('History: empty folder says "No changes"', (await text('history-list')).includes('No changes'));
+
+    // A19: without "Gather", Rename only touches photos directly in this folder; card2 is left alone and named.
+    await js('const g = document.getElementById("rename-merge"); g.checked = false; g.dispatchEvent(new Event("change"))');
+    await click('btn-analyze-rename');
+    check('A19: without Gather, rename analysis counts only the 5 shots in this folder', (await text('rename-total-groups')) === '5');
+    check('A19: the notice says the 10 photos in "card2" are left as they are and how to include them',
+      (await text('rename-notices')).includes('10 photos in subfolders (card2) are left as they are') && (await text('rename-notices')).includes('Gather'));
+    await js('const g = document.getElementById("rename-merge"); g.checked = true; g.dispatchEvent(new Event("change"))');
+    await sleep(200);
+    check('A19: changing Gather clears the old analysis', !(await visible('rename-results')) && !(await visible('btn-execute-rename')));
 
     // Step 1: rename & merge
     await click('btn-analyze-rename');
@@ -151,9 +162,22 @@ app.whenReady().then(async () => {
     check('rename confirm dialog shown', await visible('confirm-modal'));
     check('rename confirm button is not red (red is for Cleanup only)', await js('return !document.getElementById("btn-confirm-ok").classList.contains("btn-danger")'));
     check('confirm dialog: focus starts on Cancel', (await js('return document.activeElement.id')) === 'btn-confirm-cancel');
+    check('rename confirm with Gather names the chosen folder', (await text('confirm-body')).includes(`"${path.basename(sessionDir)}"`), await text('confirm-body'));
     await confirmOk();
     check('rename: 20 files in main folder', count() === 20, `(found ${count()})`);
     check('undo bar shown after rename', await visible('history-bar'));
+    const historyItems = () => js('return document.querySelectorAll("#history-list .history-item").length');
+    check('History lists the Rename as Done', (await historyItems()) === 1 && (await text('history-list')).includes('Rename') && (await text('history-list')).includes('Done'));
+    await js('document.querySelector("#history-list .history-item .link-btn").click()');
+    await sleep(400);
+    check('History: "Show files" lists the 20 renamed files, before and after',
+      (await js('return document.querySelectorAll("#history-list .history-table tr").length')) === 21 &&
+      (await text('history-list')).includes('card2/DSC0006.JPG') && (await text('history-list')).includes('Test_6'));
+    check('History: no empty "Note" column when no file needs a note',
+      (await js('return document.querySelectorAll("#history-list .history-table th").length')) === 2);
+    await js('document.getElementById("history-card").scrollIntoView({ block: "center" })');
+    await sleep(300);
+    await shot('02a-history-files');
 
     // Step 2: split
     await click('btn-analyze-split');
@@ -202,6 +226,7 @@ app.whenReady().then(async () => {
     check('cleanup: one unticked -> the dialog moves 2 files and says 1 stays',
       (await js('return document.getElementById("btn-confirm-ok").textContent')) === 'Move 2 files' &&
       (await text('confirm-body')).includes('1 unticked RAW file stays where it is') &&
+      (await text('confirm-body')).includes('2 of the 3 RAW files without a JPG/HEIF') &&
       (await js('return document.querySelectorAll("#confirm-body .file-list li").length')) === 2);
     await js('document.getElementById("btn-confirm-cancel").click()');
     await sleep(300);
@@ -219,7 +244,7 @@ app.whenReady().then(async () => {
     const trash = path.join(sessionDir, '_OrphanRawCleaner_Trash');
     const batch = fs.readdirSync(trash).find(n => n.startsWith('cleanup_'));
     check('orphans in trash with manifest', !!batch && count('_OrphanRawCleaner_Trash', batch, 'RAW') === 3 &&
-      fs.existsSync(path.join(trash, batch, 'manifest.csv')));
+      fs.existsSync(path.join(trash, batch, 'history.csv')));
     check('cleanup result + trash guidance shown in the card',
       (await visible('cleanup-status')) && (await text('cleanup-status')).includes('_OrphanRawCleaner_Trash') &&
       !!(await js('return !!document.getElementById("btn-status-open-trash")')));
@@ -233,6 +258,28 @@ app.whenReady().then(async () => {
     check('undo restores 10 RAW', count('RAW') === 10, `(found ${count('RAW')})`);
     check('undo result shown under the Undo bar',
       (await visible('history-status')) && (await text('history-status')).includes('restored'));
+    check('History: 3 steps, the Clean up now marked Undone', (await historyItems()) === 3 &&
+      (await js('return document.querySelector("#history-list .history-item .history-badge").textContent')) === 'Undone');
+
+    // A19: a folder inside this shoot (which now has a history) is locked, with a button to open the shoot.
+    fs.mkdirSync(path.join(sessionDir, 'Day9'));
+    fs.writeFileSync(path.join(sessionDir, 'Day9', 'X_1.JPG'), 'Fake JPG file for the e2e test');
+    await js(`document.getElementById("folder-path").value = ${JSON.stringify(path.join(sessionDir, 'Day9'))}`);
+    await click('btn-verify-path');
+    check('A19: a folder inside a shoot with a history: red box, steps locked, "Open" button names the shoot',
+      (await visible('folder-nesting')) && (await stepButtonsDisabled()) && !(await visible('path-verified-badge')) &&
+      (await visible('btn-open-outer')) && (await text('btn-open-outer')).includes(sessionDir));
+    const sneak3 = await js(`return await window.api.analyzeRename(${JSON.stringify(path.join(sessionDir, 'Day9'))}, false)`);
+    check('A19: the app itself refuses to work there', !sneak3.ok && sneak3.code === 'FOLDER_INSIDE_SESSION', JSON.stringify(sneak3));
+    await js('document.getElementById("folder-nesting").scrollIntoView({ block: "center" })');
+    await sleep(200);
+    await shot('06b-nested-folder');
+    check('another folder starts clean: Rename prefix emptied, Rename options folded',
+      (await js('return document.getElementById("rename-prefix").value')) === '' && (await js('return document.getElementById("card-rename").classList.contains("folded")')));
+    await click('btn-open-outer');
+    check('A19: "Open" switches to the shoot folder, which works normally',
+      (await js('return document.getElementById("folder-path").value')) === sessionDir && (await visible('path-verified-badge')) && !(await visible('folder-nesting')));
+    fs.rmSync(path.join(sessionDir, 'Day9'), { recursive: true });
 
     // U19: folders split by hand with other names. Nothing is moved here (the dialog is cancelled).
     fs.renameSync(path.join(sessionDir, 'JPG'), path.join(sessionDir, 'JPEG'));
@@ -285,22 +332,67 @@ app.whenReady().then(async () => {
     check('language switch clears old-language messages', !(await visible('history-status')) && !(await visible('cleanup-status')));
     check('language button names the other language', (await text('btn-lang-toggle')) === 'English');
 
-    // The bug-report link must go to the external browser, not load inside the app window.
+    // "Report a bug" opens a small window with two choices; each goes to the external browser / mail app.
     const urlBefore = wc.getURL();
-    await js('document.querySelector("a[data-i18n=footer-bug]").click()');
+    await js('document.getElementById("btn-report").click()');
+    await sleep(300);
+    check('"Report a bug" opens a window with email and GitHub', (await visible('report-modal')) &&
+      (await text('report-email')) === 'Otwórz program pocztowy' && (await text('report-github')) === 'Zgłoś na GitHubie');
+    check('bug report window shows the address and the app version to copy',
+      (await text('report-address')) === 'hello.krogosz@gmail.com' && (await text('report-version')) === app.getVersion(), await text('report-version') + ' / ' + app.getVersion());
+    await clipboard.writeText('');
+    await js('document.getElementById("btn-copy-email").click()');
+    await sleep(300);
+    const clip1 = await clipboard.readText();
+    check('bug report: Copy puts the address on the clipboard', clip1 === 'hello.krogosz@gmail.com', clip1);
+    await js('document.getElementById("btn-copy-version").click()');
+    await sleep(300);
+    const clip2 = await clipboard.readText();
+    check('bug report: Copy puts the app version on the clipboard', clip2 === 'Orphan Raw Cleaner ' + app.getVersion(), clip2);
+    await shot('09-report-choice');
+    await js('document.getElementById("report-github").click()');
     await sleep(600);
-    check('bug link opens in the external browser, app window unchanged',
-      opened.some(u => u.startsWith('https://github.com/kacperrogosz/orphan-raw-cleaner/issues')) &&
+    check('bug report: GitHub opens in the external browser, app window unchanged, the small window closes',
+      opened.some(u => u.startsWith('https://github.com/kacperrogosz/orphan-raw-cleaner/issues')) && !(await visible('report-modal')) &&
       wc.getURL() === urlBefore && BrowserWindow.getAllWindows().length === 1, JSON.stringify(opened));
+    const mailsBefore = opened.filter(u => u === 'mailto:hello.krogosz@gmail.com').length;
+    await js('document.getElementById("btn-report").click()');
+    await sleep(300);
+    await js('document.getElementById("report-email").click()');
+    await sleep(600);
+    check('bug report: "Open email program" opens the mail app with the project address',
+      opened.filter(u => u === 'mailto:hello.krogosz@gmail.com').length === mailsBefore + 1 && wc.getURL() === urlBefore, JSON.stringify(opened));
 
-    // "Check for updates" only opens the Gumroad page in the external browser (the app never goes online itself).
+    // "How it works" under step 3 opens About at the Clean up section; the footer About opens at the top.
+    await js('document.querySelector(".how-link[data-section=cleanup]").click()');
+    await sleep(400);
+    const aboutPos = await js(`return (() => { const b = document.getElementById('modal-body-content'); const s = document.getElementById('about-cleanup');
+      const top = s.getBoundingClientRect().top - b.getBoundingClientRect().top; return { scroll: b.scrollTop, top }; })()`);
+    check('"How it works" (step 3) opens About at the Clean up section', (await visible('info-modal')) && aboutPos.scroll > 0 && aboutPos.top >= -5 && aboutPos.top < 80, JSON.stringify(aboutPos));
+    await shot('09b-about-cleanup');
+    await js('document.getElementById("btn-modal-close").click()');
+    await js('document.getElementById("btn-about").click()');
+    await sleep(300);
+    check('footer About opens at the top', (await visible('info-modal')) && (await js('return document.getElementById("modal-body-content").scrollTop')) === 0);
+    await js('document.getElementById("btn-modal-close").click()');
+
+    // "Check for updates" only opens the Ko-fi product page in the external browser (the app never goes online itself).
     await js('document.querySelector("a[data-i18n=footer-updates]").click()');
     await sleep(600);
-    check('update link opens the Gumroad page in the external browser, app window unchanged',
-      opened.includes('https://krogosz.gumroad.com/l/orphan-raw-cleaner') &&
+    check('update link opens the Ko-fi product page in the external browser, app window unchanged',
+      opened.includes('https://ko-fi.com/s/c990496a53') &&
       wc.getURL() === urlBefore && BrowserWindow.getAllWindows().length === 1, JSON.stringify(opened));
-    check('About shows the Updates section with the Gumroad link (PL UI)', await js(
-      'const b = document.getElementById("modal-body-content"); return b.textContent.includes("Aktualizacje") && !!b.querySelector("a[href=\'https://krogosz.gumroad.com/l/orphan-raw-cleaner\']")'));
+    check('About shows the Updates section with the Ko-fi product link (PL UI)', await js(
+      'const b = document.getElementById("modal-body-content"); return b.textContent.includes("Aktualizacje") && !!b.querySelector("a[href=\'https://ko-fi.com/s/c990496a53\']")'));
+    // "Leave a tip" only opens the author's Ko-fi page in the external browser; About has the same link under "Support".
+    check('footer tip link is labelled in Polish (PL UI)', (await text('link-tip')) === 'Zostaw napiwek', await text('link-tip'));
+    await js('document.getElementById("link-tip").click()');
+    await sleep(600);
+    check('tip link opens the Ko-fi page in the external browser, app window unchanged',
+      opened.includes('https://ko-fi.com/kacperrogosz') &&
+      wc.getURL() === urlBefore && BrowserWindow.getAllWindows().length === 1, JSON.stringify(opened));
+    check('About shows the Support section with the Ko-fi tip link (PL UI)', await js(
+      'const b = document.getElementById("modal-body-content"); return b.textContent.includes("Wsparcie") && !!b.querySelector("a[href=\'https://ko-fi.com/kacperrogosz\']")'));
     // The contact email (for people without GitHub) is listed in About and opens the mail app; other mailto links don't.
     check('About lists the project email (PL UI)', await js(
       'const b = document.getElementById("modal-body-content"); return b.textContent.includes("hello.krogosz@gmail.com") && !!b.querySelector("a[href=\'mailto:hello.krogosz@gmail.com\']")'));

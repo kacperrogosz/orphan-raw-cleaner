@@ -2,8 +2,12 @@
 
 /**
  * Step 1: Rename & Merge.
- * Gives every shot in the working folder (and subfolders) the name <prefix>_<number>, keeping JPG,
- * HEIF, RAW and .xmp sidecars of one shot together. Optionally moves everything into the main folder.
+ * Gives every shot the name <prefix>_<number>, keeping JPG, HEIF, RAW and .xmp sidecars of one shot
+ * together. What is renamed depends on "Gather" (A19, decided 2026-12-19):
+ *  - without Gather: only photos directly in the working folder and in its own JPG/HEIF/RAW folders
+ *    (by name, or found by content like JPEG/NEF). Other subfolders are never touched.
+ *  - with Gather: photos from all subfolders are moved into the working folder and renamed.
+ * The choice is part of the analysis, so the review list shows exactly what will change.
  *
  * Safety:
  *  - the prefix may only contain letters, digits, spaces, "-", "_" and "." (no path tricks)
@@ -20,6 +24,7 @@ const { walkFiles, fileFingerprint, safeMove, exists, samePath, isStrictlyInside
 const { getCaptureTime, mapLimit } = require('./exif');
 const history = require('./history');
 const { excludedSet } = require('./selection');
+const { resolveFolders } = require('./folders');
 
 const PREFIX_RE = /^[\p{L}\p{N}](?:[\p{L}\p{N} _.-]{0,78}[\p{L}\p{N}_-])?$/u;
 
@@ -33,14 +38,53 @@ function validateStartNumber(n) {
 
 const isPhoto = ext => C.KEEPER_EXTENSIONS.has(ext) || C.RAW_EXTENSIONS.has(ext);
 
-async function analyzeRename(root) {
+/**
+ * The "type folders" (JPG / HEIF / RAW of one shoot) under the given parent folders: by name
+ * (JPG, HEIF, RAW, ARW) or found by content (e.g. JPEG + NEF, the same rule Cleanup uses, U19).
+ * Files in a type folder belong to the parent's shots, so JPEG/DSC1.jpg and NEF/DSC1.nef stay one
+ * shot with one number (A20: before, they got different numbers and the pair was broken).
+ */
+async function typeFolders(parents) {
+  const set = new Set();
+  for (const parent of parents) {
+    let found = null;
+    try { found = await resolveFolders(parent); } catch (err) { found = null; }
+    if (found && found.status === 'ok') {
+      for (const d of [...found.keeperDirs, found.rawDir]) set.add(normalizeForCompare(d));
+    }
+  }
+  return set;
+}
+
+/** options.merge ("Gather"): rename photos from all subfolders (moving them here), or only this folder's. */
+async function analyzeRename(root, { merge = false } = {}) {
+  merge = merge === true;
   const blockers = [];
   if (await history.getInterrupted(root)) blockers.push('INTERRUPTED_OPERATION');
 
   const all = await walkFiles(root);
-  const photoPaths = all.filter(f => isPhoto(path.extname(f).toLowerCase()));
+  const allPhotoPaths = all.filter(f => isPhoto(path.extname(f).toLowerCase()));
   const sidecarPaths = all.filter(f => C.SIDECAR_EXTENSIONS.has(path.extname(f).toLowerCase()));
   const leftoverTemps = all.filter(f => f.toLowerCase().includes(C.TEMP_SUFFIX)).length;
+
+  // Which folder's shot each photo belongs to (a type folder counts as its parent folder).
+  const photoDirs = [...new Set(allPhotoPaths.map(p => path.dirname(p)))];
+  const parents = [...new Set(photoDirs.filter(d => isStrictlyInside(d, root)).map(d => path.dirname(d)))];
+  const typed = await typeFolders(parents);
+  const shotDir = dir => {
+    const isType = C.TYPE_DIR_NAMES.has(path.basename(dir).toLowerCase()) || typed.has(normalizeForCompare(dir));
+    return isType && isStrictlyInside(dir, root) ? path.dirname(dir) : dir;
+  };
+
+  // Without Gather, photos in other subfolders are left alone (counted, so the user can be told).
+  const outsideFolders = new Set();
+  let outsideFiles = 0;
+  const photoPaths = [];
+  for (const p of allPhotoPaths) {
+    if (merge || samePath(shotDir(path.dirname(p)), root)) { photoPaths.push(p); continue; }
+    outsideFiles++;
+    outsideFolders.add(path.relative(root, p).split(path.sep)[0]);
+  }
 
   const times = await mapLimit(photoPaths, 16, getCaptureTime);
   const photos = photoPaths.map((p, i) => ({
@@ -56,8 +100,7 @@ async function analyzeRename(root) {
   const groups = new Map();
   for (const ph of photos) {
     const parsed = path.parse(ph.path);
-    let groupDir = parsed.dir;
-    if (C.TYPE_DIR_NAMES.has(path.basename(groupDir).toLowerCase())) groupDir = path.dirname(groupDir);
+    const groupDir = shotDir(parsed.dir);
     const key = `${normalizeForCompare(groupDir)}|${nameKey(parsed.name)}`;
     if (!groups.has(key)) groups.set(key, { key, dir: groupDir, stem: parsed.name, files: [], time: Infinity, pairedByTime: false });
     const g = groups.get(key);
@@ -137,6 +180,9 @@ async function analyzeRename(root) {
   return {
     ok: blockers.length === 0,
     blockers,
+    merge,
+    // Without Gather: photos in other subfolders that are left as they are.
+    outside: { files: outsideFiles, folders: [...outsideFolders].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })) },
     totalGroups: groupList.length,
     totalFiles: photoPaths.length,
     sidecarCount: usedSidecars.size,
@@ -156,6 +202,8 @@ async function prepareRename(root, analysis, options) {
   if (!validatePrefix(prefix)) throw new SafetyError('INVALID_PREFIX');
   if (!validateStartNumber(startNumber)) throw new SafetyError('INVALID_START_NUMBER');
   if (!analysis || !analysis.ok) throw new SafetyError('PLAN_INVALID');
+  // The analysis was made for one Gather choice; a different choice needs a new analysis.
+  if ((merge === true) !== (analysis.merge === true)) throw new SafetyError('PLAN_INVALID');
 
   // Shots the user unticked keep their names, are not numbered, and stay where they are. They
   // are not in `originals` below, so a new name that would land on one of them is a conflict.
@@ -231,7 +279,7 @@ function sameEntries(a, b) {
 async function executeRename(root, analysis, prepared, { appVersion } = {}) {
   if (!prepared || !prepared.ok) throw new SafetyError('PLAN_INVALID');
   // Re-check everything right before starting.
-  const fresh = await analyzeRename(root);
+  const fresh = await analyzeRename(root, { merge: analysis.merge });
   if (!fresh.ok || !sameFingerprint(fresh.fingerprint, analysis.fingerprint)) throw new SafetyError('CHANGED_SINCE_ANALYSIS');
   const again = await prepareRename(root, fresh, prepared.options);
   if (!again.ok || !sameEntries(again.entries, prepared.entries)) throw new SafetyError('CHANGED_SINCE_ANALYSIS');
@@ -239,6 +287,7 @@ async function executeRename(root, analysis, prepared, { appVersion } = {}) {
 
   const batch = await history.createBatch(root, 'rename');
   const entries = prepared.entries.map(e => ({ type: 'file', from: e.from, temp: e.from + C.TEMP_SUFFIX, to: e.to, state: 'planned' }));
+  await history.recordSizes(root, entries);
   const { exclude, ...details } = prepared.options;
   const manifest = history.newManifest(root, batch, 'rename', entries, appVersion, { ...details, leftOutByUser: exclude.length });
   manifest.phase = 'pass1';

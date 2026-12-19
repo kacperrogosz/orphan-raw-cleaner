@@ -11,9 +11,12 @@ const BUG_REPORT_URL = 'https://github.com/kacperrogosz/orphan-raw-cleaner/issue
 const CONTACT_EMAIL = 'hello.krogosz@gmail.com';
 const FAQ_URL = 'https://github.com/kacperrogosz/orphan-raw-cleaner/blob/main/FAQ.md';
 // "Check for updates" only opens this page in the web browser; the app itself never goes online.
-// The Gumroad page (not GitHub), because most users aren't technical. Its description shows the latest version.
+// The Ko-fi product page (not GitHub), because most users aren't technical. Its description shows the latest version.
 // Keep in sync with the footer link in index.html.
-const UPDATES_URL = 'https://krogosz.gumroad.com/l/orphan-raw-cleaner';
+const UPDATES_URL = 'https://ko-fi.com/s/c990496a53';
+// "Leave a tip" only opens the author's Ko-fi page in the web browser. Never a pop-up or reminder.
+// Keep in sync with the footer link in index.html.
+const TIP_URL = 'https://ko-fi.com/kacperrogosz';
 const TRASH_NAME = '_OrphanRawCleaner_Trash';
 const LIST_LIMIT = 300; // max file names shown in a list
 
@@ -83,18 +86,47 @@ const TRANSLATIONS = {
     'status-rename-next': "Next: step 2, Split JPG / RAW (optional).",
     'status-split-next': "Next: in your photo viewer, delete the shots you don’t want from the JPG folder. Then run step 3.",
     'status-cleanup-done': 'Done. Moved {count} RAW files to the trash folder.',
-    'status-cleanup-next': 'Check them in the trash folder first. When you\'re sure you don\'t need them, delete the "{trash}" folder yourself to free up disk space. Until you do, Undo can put them back.',
-    'status-failures': "{n} files could not be moved. Details are in History below (Show details).",
-    'status-see-log': "Details are in History below (Show details).",
+    'status-cleanup-next': 'Check them in the trash folder first. When you\'re sure the result is right, you can delete the "{trash}" folder yourself to free up disk space. This deletes the moved RAWs and the history of all changes in this folder, so nothing can be undone in the app after that. Until you do, Undo can put everything back.',
+    'status-failures': "{n} files could not be moved.",
 
     'console-title': "History",
-    'console-clear-btn': 'Clear',
-    'console-show-btn': "Show details",
-    'console-hide-btn': "Hide details",
+    'history-hint': 'Every change the app made in this folder, newest first. The record is kept in the _OrphanRawCleaner_Trash folder.',
+    'history-empty': 'No changes in this folder yet.',
+    'history-files': '{count} files',
+    'history-state-done': 'Done',
+    'history-state-undone': 'Undone',
+    'history-state-undo-partial': 'Partly undone',
+    'history-state-interrupted': 'Interrupted',
+    'history-problems': '{n} files need attention',
+    'history-show-files': 'Show files',
+    'history-hide-files': 'Hide files',
+    'history-col-before': 'Before',
+    'history-col-after': 'After',
+    'history-col-note': 'Note',
+    'history-more': 'The first {shown} of {total} files are shown here.',
+    'history-open-csv': 'Open the full list (Excel)',
+    'history-see-details': 'See the details in History',
+    'entry-missing': 'not found',
+    'entry-moved-elsewhere': 'now at {where}',
+    'entry-undo-skipped': 'not put back',
+    'entry-undo-failed': 'not put back',
+    'entry-failed': 'not moved',
+    'err-HISTORY_NOT_FOUND': 'This record was not found. Its trash folder may have been deleted.',
+    'err-LIST_NOT_OPENED': 'The list could not be opened. It is the history.csv file in the _OrphanRawCleaner_Trash folder.',
     'footer-credit': 'Free and open source (MIT License)',
     'footer-about': 'About',
     'footer-updates': 'Check for updates',
     'footer-bug': 'Report a bug',
+    'footer-tip': 'Leave a tip',
+    'report-title': 'Report a bug or share an idea',
+    'report-text': 'Tell me what happened, or what you would like the app to do. Please include your app version (below). Never send your photos.',
+    'report-email-label': 'Email',
+    'report-version-label': 'App version',
+    'report-copy': 'Copy',
+    'report-copied': 'Copied',
+    'report-email': 'Open email program',
+    'report-github': 'Report on GitHub',
+    'report-hint': 'If your email program doesn\'t open (for example when you use Gmail in a browser), copy the address and write from your usual email. GitHub needs a free account.',
     'modal-title': 'About Orphan Raw Cleaner',
     'cancel-btn': 'Cancel',
     'aria-lang': "Przełącz na polski",
@@ -126,6 +158,7 @@ const TRANSLATIONS = {
     // confirmation dialogs
     'confirm-cleanup-title': 'Move orphaned RAWs to the trash folder?',
     'confirm-cleanup-text': "{count} RAW files have no JPG/HEIF with the same name and will be moved to \"{trash}\" inside this folder. Nothing is deleted. You can undo this.",
+    'confirm-cleanup-text-some': "{count} of the {total} RAW files without a JPG/HEIF will be moved to \"{trash}\" inside this folder. Nothing is deleted. You can undo this.",
     'confirm-cleanup-sidecars': '{n} .xmp sidecar files of these RAWs will be moved with them.',
     'confirm-cleanup-ok': 'Move {count} files',
     'confirm-split-title': 'Move files into subfolders?',
@@ -133,7 +166,7 @@ const TRANSLATIONS = {
     'confirm-split-ok': 'Move {count} files',
     'confirm-rename-title': 'Rename files?',
     'confirm-rename-text': '{count} files will get new names. Examples:',
-    'confirm-rename-merge': "All photos will be moved into this folder. Folders left empty will be moved to the trash folder.",
+    'confirm-rename-merge': "All photos will be moved directly into \"{folder}\" (the folder you chose). Folders left empty will be moved to the trash folder.",
     'confirm-rename-from-folders': 'Photos will be taken out of {n} subfolders.',
     'confirm-rename-undo': 'A record of every change is saved, and you can undo this.',
     'confirm-catalog': 'If these photos are already in a Lightroom or Capture One catalog, the catalog will lose track of them. Do this before importing.',
@@ -151,6 +184,7 @@ const TRANSLATIONS = {
     'notice-rescued': "ℹ️ {n} RAW files are kept: their JPG/HEIF has a different name but the same capture time.",
     'notice-paired-by-time': 'ℹ️ {n} JPG/HEIF and RAW files with different names were matched by capture time.',
     'notice-raw-only': 'ℹ️ {n} shots have a RAW but no JPG/HEIF. Step 3 will treat them as orphaned later.',
+    'notice-rename-outside': 'ℹ️ {n} photos in subfolders ({folders}) are left as they are. To rename them too, tick "Gather photos from subfolders into this folder" and click Analyze again.',
     'notice-leftover-temps': '⚠️ {n} files with a temporary name ({suffix}) were found. Use Undo first, if a previous rename was interrupted.',
     'notice-conflicts': '⛔ These names are already taken, so nothing will be changed:',
     'notice-unchanged': 'ℹ️ {n} files already have the right name and stay as they are.',
@@ -186,6 +220,13 @@ const TRANSLATIONS = {
     'survey-title': "⚠️ This doesn't look like one photo shoot",
     'survey-explain': 'Renaming or moving files here could mix up photos from many places. Choose the folder of one shoot instead. Continue only if you are sure.',
     'survey-sure': "I'm sure this folder is one photo shoot",
+    'nest-title': '⚠️ Another history of changes overlaps this folder',
+    'nest-INSIDE_SESSION': 'The folder above, "{folder}", already has its own history of changes. One shoot can have only one history, or Undo could get mixed up. So Rename, Split and Clean up are locked here. Open "{folder}" instead. The history is kept in its _OrphanRawCleaner_Trash folder: if you have finished with "{folder}", you can delete that folder to end its history. That also deletes the RAWs set aside in it, and Undo is no longer possible there.',
+    'nest-CONTAINS_SESSION': 'These subfolders already have their own history of changes: {folders}. One shoot can have only one history, or Undo could get mixed up. So Rename, Split and Clean up are locked here. Open each of those folders on its own. Each history is kept in that subfolder\'s _OrphanRawCleaner_Trash folder: if you have finished with them, you can delete those folders to end their history. That also deletes the RAWs set aside in them, and Undo is no longer possible there.',
+    'nest-undo': 'Undo still works here, so you can always put files back.',
+    'nest-open': 'Open "{folder}"',
+    'err-FOLDER_INSIDE_SESSION': 'A folder above this one already has its own history of changes. Open that folder instead.',
+    'err-FOLDER_CONTAINS_SESSION': 'A subfolder already has its own history of changes. Open that subfolder on its own.',
     'survey-MANY_SUBFOLDERS': '{n} subfolders',
     'survey-MANY_OTHER_FILES': '{n} files that are not photos or videos ({percent}% of all files)',
     'survey-LONG_DATE_RANGE': 'Photos taken over {days} days ({from} – {to})',
@@ -202,7 +243,7 @@ const TRANSLATIONS = {
     'err-INVALID_PREFIX': 'The prefix may only contain letters, digits, spaces, "-", "_" and ".", and must start with a letter or digit.',
     'err-INVALID_START_NUMBER': 'The first number must be a whole number between 0 and 9999999.',
     'err-FAILED_AND_REVERTED': 'Renaming failed ({error}). All changes were reverted; your files have their original names.',
-    'err-FAILED_REVERT_INCOMPLETE': 'Renaming failed ({error}) and some files could not be reverted automatically. Use Undo again, and check the manifest.csv file in the trash folder.',
+    'err-FAILED_REVERT_INCOMPLETE': 'Renaming failed ({error}) and some files could not be reverted automatically. Use Undo again, and check the history.csv file in the trash folder.',
     'err-TRASH_NOT_FOUND': "There is no trash folder in this folder yet.",
     'err-NOTHING_TO_UNDO': 'There is nothing to undo.',
     'err-UNEXPECTED': 'Unexpected error: {message}',
@@ -214,7 +255,6 @@ const TRANSLATIONS = {
     'log-lang-pl': 'Przełączono język na polski.',
     'log-lang-en': 'Language switched to English.',
     'log-lang-cleared': "Step results were cleared after the language change. Run a step again to see them.",
-    'log-console-cleared': 'Log cleared.',
     'log-app-loaded': 'Orphan Raw Cleaner is ready.',
     'log-app-welcome': 'Start by choosing the folder of one photo session.',
     'log-folder-select-cancel': 'Folder selection cancelled.',
@@ -227,13 +267,22 @@ const TRANSLATIONS = {
     'log-cleanup-success': 'Moved {count} RAW files to the trash folder: {path}',
     'log-rename-success': 'Done. Renamed {count} files.',
     'log-rename-dirs': 'Moved {n} empty folders to the trash folder.',
-    'log-failures': '{n} files could not be moved (details in manifest.csv in the trash folder):',
+    'log-failures': '{n} files could not be moved (details in history.csv in the trash folder):',
     'log-undo-success': 'Undo complete: {count} files restored.',
     'log-undo-partial': 'Undo incomplete: {count} files restored, {n} problems:',
-    'status-undo-missing': "{n} files were not found, for example JPGs you deleted while culling. Only those couldn't be restored. Details are in History below (Show details).",
+    'status-undo-missing': "{n} files were not found anywhere in this folder, for example JPGs you deleted while culling. Only those couldn't be restored.",
+    'status-undo-moved': "{n} files were moved somewhere else after this step, so they were left where they are now. Nothing was lost. Move them back by hand, then click Undo again.",
+    'status-undo-partial': 'Undo incomplete: {count} files restored, {n} files not put back.',
+    'status-undo-occupied': "{n} files were not put back because another file with the same name is now in their original place. That file was not overwritten. Move or rename it, then click Undo again.",
+    'status-undo-locked': '{n} files could not be moved, probably because another program is using them. Close that program, then click Undo again.',
+    'status-undo-other': '{n} files could not be put back. The details are in History.',
+    'reason-OCCUPIED': 'the original place is taken by another file',
+    'reason-LOCKED': 'the file is in use by another program',
+    'reason-OTHER': 'the file could not be moved',
     'log-undo-missing': '{n} files were not found, so they could not be restored:',
     'problem-FILE_MISSING': 'missing: {file}',
     'problem-ORIGINAL_OCCUPIED': 'original place already taken: {file}',
+    'problem-FILE_MOVED_ELSEWHERE': 'moved after this step, now at {where}: {file}',
     'problem-other': '{code}: {file}',
 
     // summary total once something is unticked (U21)
@@ -243,7 +292,9 @@ const TRANSLATIONS = {
     'history-last#one': 'Last operation: <strong>{op}</strong> · 1 file · {date}',
     'history-last-partial#one': 'Last operation: <strong>{op}</strong> · 1 file · {date} · <em>undo was incomplete; you can try again</em>',
     'status-cleanup-done#one': 'Done. Moved 1 RAW file to the trash folder.',
-    'status-failures#one': "1 file could not be moved. Details are in History below (Show details).",
+    'status-failures#one': "1 file could not be moved.",
+    'history-files#one': '1 file',
+    'history-problems#one': '1 file needs attention',
     'more-files#one': '…and 1 more',
     'confirm-left-out-cleanup#one': '1 unticked RAW file stays where it is.',
     'confirm-left-out-shots#one': '1 unticked shot stays as it is.',
@@ -262,14 +313,20 @@ const TRANSLATIONS = {
     'notice-rescued#one': "ℹ️ 1 RAW file is kept: its JPG/HEIF has a different name but the same capture time.",
     'notice-paired-by-time#one': 'ℹ️ 1 JPG/HEIF and RAW pair with different names was matched by capture time.',
     'notice-raw-only#one': 'ℹ️ 1 shot has a RAW but no JPG/HEIF. Step 3 will treat it as orphaned later.',
+    'notice-rename-outside#one': 'ℹ️ 1 photo in a subfolder ({folders}) is left as it is. To rename it too, tick "Gather photos from subfolders into this folder" and click Analyze again.',
     'notice-leftover-temps#one': '⚠️ 1 file with a temporary name ({suffix}) was found. Use Undo first, if a previous rename was interrupted.',
     'notice-unchanged#one': 'ℹ️ 1 file already has the right name and stays as it is.',
     'log-cleanup-success#one': 'Moved 1 RAW file to the trash folder: {path}',
     'log-rename-success#one': 'Done. Renamed 1 file.',
     'log-rename-dirs#one': 'Moved 1 empty folder to the trash folder.',
-    'log-failures#one': '1 file could not be moved (details in manifest.csv in the trash folder):',
+    'log-failures#one': '1 file could not be moved (details in history.csv in the trash folder):',
     'log-undo-success#one': 'Undo complete: 1 file restored.',
-    'status-undo-missing#one': "1 file was not found, for example a JPG you deleted while culling. Only that file couldn't be restored. Details are in History below (Show details).",
+    'status-undo-missing#one': "1 file was not found anywhere in this folder, for example a JPG you deleted while culling. Only that file couldn't be restored.",
+    'status-undo-moved#one': "1 file was moved somewhere else after this step, so it was left where it is now. Nothing was lost. Move it back by hand, then click Undo again.",
+    'status-undo-partial#one': 'Undo incomplete: {count} files restored, 1 file not put back.',
+    'status-undo-occupied#one': "1 file was not put back because another file with the same name is now in its original place. That file was not overwritten. Move or rename it, then click Undo again.",
+    'status-undo-locked#one': '1 file could not be moved, probably because another program is using it. Close that program, then click Undo again.',
+    'status-undo-other#one': '1 file could not be put back. The details are in History.',
     'log-undo-missing#one': '1 file was not found, so it could not be restored:'
   },
 
@@ -334,18 +391,47 @@ const TRANSLATIONS = {
     'status-rename-next': "Dalej: krok 2, Rozdziel JPG / RAW (opcjonalnie).",
     'status-split-next': "Dalej: w przeglądarce zdjęć usuń nieudane ujęcia z folderu JPG. Potem wykonaj krok 3.",
     'status-cleanup-done': 'Gotowe. Przeniesiono pliki RAW do folderu kosza: {count}.',
-    'status-cleanup-next': 'Najpierw sprawdź je w folderze kosza. Gdy masz pewność, że nie są Ci potrzebne, sam usuń folder „{trash}”, aby zwolnić miejsce na dysku. Dopóki tego nie zrobisz, przycisk Cofnij może je przywrócić.',
-    'status-failures': "Nie udało się przenieść plików: {n}. Szczegóły są w Historii poniżej (Pokaż szczegóły).",
-    'status-see-log': "Szczegóły są w Historii poniżej (Pokaż szczegóły).",
+    'status-cleanup-next': 'Najpierw sprawdź je w folderze kosza. Gdy masz pewność, że wynik jest dobry, możesz sam usunąć folder „{trash}”, aby zwolnić miejsce na dysku. To usuwa przeniesione pliki RAW i historię wszystkich zmian w tym folderze, więc potem nie da się już niczego cofnąć w programie. Dopóki tego nie zrobisz, Cofnij może przywrócić wszystko.',
+    'status-failures': "Nie udało się przenieść plików: {n}.",
 
     'console-title': "Historia",
-    'console-clear-btn': 'Wyczyść',
-    'console-show-btn': "Pokaż szczegóły",
-    'console-hide-btn': "Ukryj szczegóły",
+    'history-hint': 'Każda zmiana wprowadzona przez program w tym folderze, od najnowszej. Zapis jest w folderze _OrphanRawCleaner_Trash.',
+    'history-empty': 'W tym folderze nie ma jeszcze zmian.',
+    'history-files': 'plików: {count}',
+    'history-state-done': 'Wykonano',
+    'history-state-undone': 'Cofnięto',
+    'history-state-undo-partial': 'Cofnięto częściowo',
+    'history-state-interrupted': 'Przerwano',
+    'history-problems': 'pliki do sprawdzenia: {n}',
+    'history-show-files': 'Pokaż pliki',
+    'history-hide-files': 'Ukryj pliki',
+    'history-col-before': 'Przed',
+    'history-col-after': 'Po',
+    'history-col-note': 'Uwagi',
+    'history-more': 'Pokazano pierwsze {shown} z {total} plików.',
+    'history-open-csv': 'Otwórz pełną listę (Excel)',
+    'history-see-details': 'Zobacz szczegóły w Historii',
+    'entry-missing': 'nie znaleziono',
+    'entry-moved-elsewhere': 'teraz w {where}',
+    'entry-undo-skipped': 'nie przywrócono',
+    'entry-undo-failed': 'nie przywrócono',
+    'entry-failed': 'nie przeniesiono',
+    'err-HISTORY_NOT_FOUND': 'Nie znaleziono tego zapisu. Jego folder kosza mógł zostać usunięty.',
+    'err-LIST_NOT_OPENED': 'Nie udało się otworzyć listy. To plik history.csv w folderze _OrphanRawCleaner_Trash.',
     'footer-credit': 'Darmowy program open source (licencja MIT)',
     'footer-about': 'O programie',
     'footer-updates': 'Sprawdź aktualizacje',
     'footer-bug': 'Zgłoś błąd',
+    'footer-tip': 'Zostaw napiwek',
+    'report-title': 'Zgłoś błąd lub podziel się pomysłem',
+    'report-text': 'Napisz, co się stało albo co program mógłby robić. Podaj wersję programu (poniżej). Nigdy nie wysyłaj swoich zdjęć.',
+    'report-email-label': 'E-mail',
+    'report-version-label': 'Wersja programu',
+    'report-copy': 'Kopiuj',
+    'report-copied': 'Skopiowano',
+    'report-email': 'Otwórz program pocztowy',
+    'report-github': 'Zgłoś na GitHubie',
+    'report-hint': 'Jeśli program pocztowy się nie otworzy (np. gdy używasz Gmaila w przeglądarce), skopiuj adres i napisz ze swojej zwykłej poczty. GitHub wymaga darmowego konta.',
     'modal-title': 'O programie Orphan Raw Cleaner',
     'cancel-btn': 'Anuluj',
     'aria-lang': "Switch to English",
@@ -374,6 +460,7 @@ const TRANSLATIONS = {
 
     'confirm-cleanup-title': 'Przenieść osierocone RAW do folderu kosza?',
     'confirm-cleanup-text': "Plików RAW bez JPG/HEIF o tej samej nazwie: {count}. Zostaną przeniesione do folderu „{trash}” wewnątrz tego folderu. Nic nie zostanie skasowane. Tę operację można cofnąć.",
+    'confirm-cleanup-text-some': "Z {total} plików RAW bez JPG/HEIF zostanie przeniesionych {count} do folderu „{trash}” wewnątrz tego folderu. Nic nie zostanie skasowane. Tę operację można cofnąć.",
     'confirm-cleanup-sidecars': 'Razem z nimi zostaną przeniesione ich pliki .xmp: {n}.',
     'confirm-cleanup-ok': 'Przenieś pliki ({count})',
     'confirm-split-title': 'Przenieść pliki do podfolderów?',
@@ -381,7 +468,7 @@ const TRANSLATIONS = {
     'confirm-split-ok': 'Przenieś pliki ({count})',
     'confirm-rename-title': 'Zmienić nazwy plików?',
     'confirm-rename-text': 'Plików, które dostaną nowe nazwy: {count}. Przykłady:',
-    'confirm-rename-merge': "Wszystkie zdjęcia zostaną przeniesione do tego folderu. Puste foldery trafią do folderu kosza.",
+    'confirm-rename-merge': "Wszystkie zdjęcia zostaną przeniesione bezpośrednio do folderu „{folder}” (tego, który wybrano). Puste foldery trafią do folderu kosza.",
     'confirm-rename-from-folders': 'Zdjęcia zostaną wyjęte z podfolderów: {n}.',
     'confirm-rename-undo': 'Każda zmiana jest zapisywana i można ją cofnąć.',
     'confirm-catalog': 'Jeśli te zdjęcia są już w katalogu Lightroom lub Capture One, katalog straci do nich dostęp. Zrób to przed importem.',
@@ -398,6 +485,7 @@ const TRANSLATIONS = {
     'notice-rescued': "ℹ️ Zachowane pliki RAW, których JPG/HEIF ma inną nazwę, ale ten sam czas wykonania: {n}.",
     'notice-paired-by-time': 'ℹ️ Pliki JPG/HEIF i RAW o różnych nazwach dopasowane po czasie wykonania: {n}.',
     'notice-raw-only': 'ℹ️ Zdjęcia, które mają RAW, ale nie mają JPG/HEIF: {n}. Krok 3 potraktuje je później jako osierocone.',
+    'notice-rename-outside': 'ℹ️ Zdjęcia w podfolderach ({folders}) zostają bez zmian: {n}. Aby zmienić też ich nazwy, zaznacz „Zbierz zdjęcia z podfolderów do tego folderu” i kliknij ponownie Analizuj.',
     'notice-leftover-temps': '⚠️ Znaleziono pliki z tymczasową nazwą ({suffix}): {n}. Jeśli poprzednia zmiana nazw została przerwana, najpierw użyj przycisku Cofnij.',
     'notice-conflicts': '⛔ Te nazwy są już zajęte, więc nic nie zostanie zmienione:',
     'notice-unchanged': 'ℹ️ Pliki, które już mają właściwą nazwę i zostaną bez zmian: {n}.',
@@ -431,6 +519,13 @@ const TRANSLATIONS = {
     'survey-title': '⚠️ To nie wygląda na jedną sesję zdjęciową',
     'survey-explain': 'Zmiana nazw lub przenoszenie plików w tym miejscu może pomieszać zdjęcia z wielu miejsc. Lepiej wybierz folder jednej sesji. Kontynuuj tylko, jeśli masz pewność.',
     'survey-sure': 'Mam pewność, że to folder jednej sesji zdjęciowej',
+    'nest-title': '⚠️ Ten folder pokrywa się z inną historią zmian',
+    'nest-INSIDE_SESSION': 'Folder wyżej, „{folder}”, ma już własną historię zmian. Jedna sesja może mieć tylko jedną historię, inaczej Cofnij mogłoby się pomylić. Dlatego Zmiana nazw, Rozdzielanie i Sprzątanie są tu zablokowane. Otwórz zamiast tego „{folder}”. Historia jest zapisana w jego folderze _OrphanRawCleaner_Trash: jeśli praca w „{folder}” jest skończona, możesz usunąć ten folder, aby zakończyć jego historię. Usuniesz wtedy też odłożone w nim pliki RAW i nie będzie już można tam nic cofnąć.',
+    'nest-CONTAINS_SESSION': 'Te podfoldery mają już własną historię zmian: {folders}. Jedna sesja może mieć tylko jedną historię, inaczej Cofnij mogłoby się pomylić. Dlatego Zmiana nazw, Rozdzielanie i Sprzątanie są tu zablokowane. Otwórz każdy z tych folderów osobno. Każda historia jest zapisana w folderze _OrphanRawCleaner_Trash danego podfolderu: jeśli praca w nich jest skończona, możesz usunąć te foldery, aby zakończyć ich historię. Usuniesz wtedy też odłożone w nich pliki RAW i nie będzie już można tam nic cofnąć.',
+    'nest-undo': 'Cofnij nadal tu działa, więc zawsze możesz przywrócić pliki.',
+    'nest-open': 'Otwórz „{folder}”',
+    'err-FOLDER_INSIDE_SESSION': 'Folder wyżej ma już własną historię zmian. Otwórz zamiast tego tamten folder.',
+    'err-FOLDER_CONTAINS_SESSION': 'Podfolder ma już własną historię zmian. Otwórz ten podfolder osobno.',
     'survey-MANY_SUBFOLDERS': 'Podfoldery: {n}',
     'survey-MANY_OTHER_FILES': 'Pliki, które nie są zdjęciami ani filmami: {n} ({percent}% wszystkich plików)',
     'survey-LONG_DATE_RANGE': 'Zdjęcia z {days} dni ({from} – {to})',
@@ -447,7 +542,7 @@ const TRANSLATIONS = {
     'err-INVALID_PREFIX': 'Prefiks może zawierać tylko litery, cyfry, spacje oraz „-”, „_” i „.” i musi zaczynać się od litery lub cyfry.',
     'err-INVALID_START_NUMBER': 'Pierwszy numer musi być liczbą całkowitą od 0 do 9999999.',
     'err-FAILED_AND_REVERTED': 'Zmiana nazw nie powiodła się ({error}). Wszystkie zmiany zostały cofnięte, pliki mają swoje pierwotne nazwy.',
-    'err-FAILED_REVERT_INCOMPLETE': 'Zmiana nazw nie powiodła się ({error}) i części plików nie udało się automatycznie przywrócić. Użyj ponownie przycisku Cofnij i sprawdź plik manifest.csv w folderze kosza.',
+    'err-FAILED_REVERT_INCOMPLETE': 'Zmiana nazw nie powiodła się ({error}) i części plików nie udało się automatycznie przywrócić. Użyj ponownie przycisku Cofnij i sprawdź plik history.csv w folderze kosza.',
     'err-TRASH_NOT_FOUND': "W tym folderze nie ma jeszcze folderu kosza.",
     'err-NOTHING_TO_UNDO': 'Nie ma nic do cofnięcia.',
     'err-UNEXPECTED': 'Nieoczekiwany błąd: {message}',
@@ -458,7 +553,6 @@ const TRANSLATIONS = {
     'log-lang-pl': 'Przełączono język na polski.',
     'log-lang-en': 'Language switched to English.',
     'log-lang-cleared': "Po zmianie języka wyniki kroków zostały wyczyszczone. Wykonaj krok ponownie, aby je zobaczyć.",
-    'log-console-cleared': 'Wyczyszczono dziennik.',
     'log-app-loaded': 'Orphan Raw Cleaner jest gotowy.',
     'log-app-welcome': 'Zacznij od wybrania folderu jednej sesji zdjęciowej.',
     'log-folder-select-cancel': 'Anulowano wybór folderu.',
@@ -471,13 +565,22 @@ const TRANSLATIONS = {
     'log-cleanup-success': 'Przeniesiono pliki RAW do folderu kosza ({count}): {path}',
     'log-rename-success': 'Gotowe. Zmieniono nazwy plików: {count}.',
     'log-rename-dirs': 'Przeniesiono puste foldery do folderu kosza: {n}.',
-    'log-failures': 'Nie udało się przenieść plików: {n} (szczegóły w manifest.csv w folderze kosza):',
+    'log-failures': 'Nie udało się przenieść plików: {n} (szczegóły w history.csv w folderze kosza):',
     'log-undo-success': 'Cofnięto operację: przywrócono pliki ({count}).',
     'log-undo-partial': 'Cofnięcie niepełne: przywrócono pliki ({count}), problemy ({n}):',
-    'status-undo-missing': 'Nie znaleziono plików: {n}, np. JPG usuniętych podczas selekcji. Tylko ich nie dało się przywrócić. Szczegóły są w Historii poniżej (Pokaż szczegóły).',
+    'status-undo-moved': 'Pliki przeniesione gdzie indziej po tym kroku: {n}. Zostały tam, gdzie są teraz. Nic nie zginęło. Przenieś je z powrotem ręcznie, a potem kliknij ponownie Cofnij.',
+    'status-undo-partial': 'Cofnięcie niepełne: przywrócono pliki ({count}), nie przywrócono ({n}).',
+    'status-undo-occupied': 'Nie przywrócono plików: {n}, bo w ich pierwotnym miejscu jest teraz inny plik o tej samej nazwie. Ten plik nie został nadpisany. Przenieś go lub zmień jego nazwę, a potem kliknij ponownie Cofnij.',
+    'status-undo-locked': 'Nie udało się przenieść plików: {n}, prawdopodobnie używa ich inny program. Zamknij go, a potem kliknij ponownie Cofnij.',
+    'status-undo-other': 'Nie udało się przywrócić plików: {n}. Szczegóły są w Historii.',
+    'reason-OCCUPIED': 'pierwotne miejsce zajmuje inny plik',
+    'reason-LOCKED': 'plik jest używany przez inny program',
+    'reason-OTHER': 'nie udało się przenieść pliku',
+    'status-undo-missing': 'Nie znaleziono nigdzie w tym folderze plików: {n}, np. JPG usuniętych podczas selekcji. Tylko ich nie dało się przywrócić.',
     'log-undo-missing': 'Nie znaleziono plików ({n}), więc nie zostały przywrócone:',
     'problem-FILE_MISSING': 'brak pliku: {file}',
     'problem-ORIGINAL_OCCUPIED': 'pierwotne miejsce jest zajęte: {file}',
+    'problem-FILE_MOVED_ELSEWHERE': 'przeniesiony po tym kroku, teraz w {where}: {file}',
     'problem-other': '{code}: {file}',
 
     'stat-of': '{n} z {total}'
@@ -551,17 +654,15 @@ function notice(container, kind, key, params) {
   return n;
 }
 
+// The old on-screen activity log was replaced by the real History (2026-12-19): results are shown in
+// the cards, and History lists what was saved in this folder. log() only writes to the developer console.
 function log(message, type = 'info') {
-  const line = el('span', { cls: `console-line ${type}` });
-  const time = new Date().toTimeString().split(' ')[0];
-  line.textContent = `[${time}] ${message}`;
-  $('console-output').appendChild(line);
-  $('console-output').scrollTop = $('console-output').scrollHeight;
+  if (type === 'error') console.warn(message); else console.info(message);
 }
 
 // -------------------------------------------------------------------------------------
 // FEEDBACK INSIDE THE CARDS
-// The Activity log is often below the visible area, so every result and error is also
+// History is below the steps, so every result and error is also
 // shown right where the user clicked. Text is always inserted as text, never as HTML.
 // -------------------------------------------------------------------------------------
 
@@ -778,6 +879,10 @@ const state = {
   interrupted: false,
   survey: null,       // signs that the folder is not one photo shoot (from the main process)
   sure: false,        // the user ticked "I'm sure this is one shoot"
+  nesting: null,      // A19: { outer } or { inner: [...] } when another history overlaps this folder
+  history: [],        // operations saved in this folder, newest first (from the main process)
+  historyOpen: null,  // batch name of the History item whose files are shown
+  historyDetails: {}, // batch name -> { total, entries }
   busy: false,
   layout: null,       // U20: { alreadySplit, jpg: [folder names], raw } from the main process
   cleanupFolders: null, // U19: the user's own pick { jpg, raw } when the app could not tell
@@ -807,6 +912,35 @@ function needsSure() {
   return !!(state.folder && state.survey && state.survey.reasons.length && !state.sure);
 }
 
+/** A19: the red box when another history overlaps this folder. The steps stay locked; Undo works. */
+function renderNesting() {
+  const n = state.folder ? state.nesting : null;
+  show($('folder-nesting'), !!n, 'block');
+  if (!n) return;
+  const names = n.inner || [];
+  const folders = names.length > 5 ? names.slice(0, 5).join(', ') + ', …' : names.join(', ');
+  $('nesting-text').textContent = n.outer
+    ? tText('nest-INSIDE_SESSION', { folder: n.outer })
+    : tText('nest-CONTAINS_SESSION', { folders });
+  show($('nesting-undo'), !!state.undoable, 'block');
+  const btn = $('btn-open-outer');
+  show(btn, !!n.outer, 'inline-block');
+  btn.textContent = n.outer ? tText('nest-open', { folder: n.outer }) : '';
+  btn.disabled = state.busy;
+}
+
+async function openOuterFolder() {
+  if (!state.nesting || !state.nesting.outer) return;
+  $('folder-path').value = state.nesting.outer;
+  await verifyFolder();
+}
+
+/** Last part of a folder path: "D:\\Shoots\\Wedding" -> "Wedding". */
+function folderName(p) {
+  const parts = String(p || '').split(/[\\/]+/).filter(Boolean);
+  return parts.length ? parts[parts.length - 1] : String(p || '');
+}
+
 function formatDay(ms) {
   try {
     return new Date(ms).toLocaleDateString(getLang() === 'pl' ? 'pl-PL' : 'en-GB', { dateStyle: 'medium' });
@@ -831,8 +965,9 @@ function renderSurvey() {
 }
 
 function updateUI() {
-  const ready = !!state.folder && !state.busy && !needsSure();
+  const ready = !!state.folder && !state.busy && !needsSure() && !state.nesting;
   renderSurvey();
+  renderNesting();
   // The steps appear only once a folder has been accepted.
   document.body.classList.toggle('folder-ready', !!state.folder);
   $('btn-select-folder').disabled = state.busy;
@@ -842,7 +977,7 @@ function updateUI() {
   const found = !!(state.plans.cleanup && state.plans.cleanup.canExecute);
   $('btn-analyze-cleanup').classList.toggle('btn-primary', !found);
   $('btn-analyze-cleanup').classList.toggle('btn-secondary', found);
-  show($('path-verified-badge'), !!state.folder && !needsSure(), 'inline-block');
+  show($('path-verified-badge'), !!state.folder && !needsSure() && !state.nesting, 'inline-block');
   for (const id of ['btn-analyze-rename', 'btn-analyze-split', 'btn-analyze-cleanup']) $(id).disabled = !ready;
   // U20: nothing for Split to do, so "Already split" takes the place of Analyze.
   const already = !!(state.layout && state.layout.alreadySplit);
@@ -899,6 +1034,139 @@ async function call(fn, { button = null, statusId = null } = {}) {
 }
 
 // -------------------------------------------------------------------------------------
+// HISTORY: every operation saved in this folder (read-only; read from the manifests)
+// -------------------------------------------------------------------------------------
+async function loadHistory() {
+  state.historyDetails = {};
+  if (!state.folder || !window.api) {
+    state.history = [];
+    state.historyOpen = null;
+    return renderHistory();
+  }
+  const res = await window.api.listHistory(state.folder);
+  state.history = res && res.ok ? res.items : [];
+  if (!state.history.some(i => i.batch === state.historyOpen)) state.historyOpen = null;
+  if (state.historyOpen) await loadHistoryDetails(state.historyOpen);
+  renderHistory();
+}
+
+async function loadHistoryDetails(batch) {
+  const res = await window.api.historyDetails(state.folder, batch);
+  if (res && res.ok) state.historyDetails[batch] = res;
+  else state.historyDetails[batch] = { error: errorText(res) };
+}
+
+function historyStateKey(status) {
+  if (status === 'done' || status === 'undone' || status === 'undo-partial') return 'history-state-' + status;
+  return 'history-state-interrupted';
+}
+
+function renderHistory() {
+  const list = $('history-list');
+  list.innerHTML = '';
+  if (!state.history.length) {
+    list.appendChild(el('p', { cls: 'history-empty', text: t('history-empty') }));
+    return;
+  }
+  for (const item of state.history) {
+    const box = el('div', { cls: 'history-item' });
+    box.dataset.batch = item.batch;
+    const row = el('div', { cls: 'history-row' });
+    const what = el('span', { cls: 'history-what' });
+    what.appendChild(el('strong', { text: t('op-' + item.operation) }));
+    what.appendChild(document.createTextNode(` · ${t('history-files', { count: item.fileCount })} · ${formatDate(item.createdAt)}`));
+    row.appendChild(what);
+    const badge = el('span', { cls: 'history-badge' + (item.status === 'undone' ? ' undone' : item.status === 'done' ? '' : ' problem'), text: t(historyStateKey(item.status)) });
+    row.appendChild(badge);
+    if (item.problemCount) row.appendChild(el('span', { cls: 'history-badge problem', text: t('history-problems', { n: item.problemCount }) }));
+    const open = state.historyOpen === item.batch;
+    const toggle = el('button', { cls: 'link-btn', text: t(open ? 'history-hide-files' : 'history-show-files') });
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.addEventListener('click', () => toggleHistoryItem(item.batch));
+    row.appendChild(toggle);
+    box.appendChild(row);
+    if (open) box.appendChild(historyFiles(item.batch));
+    list.appendChild(box);
+  }
+}
+
+/** The files of one operation: before -> after, with a note for files that need attention. */
+function historyFiles(batch) {
+  const wrap = el('div', { cls: 'history-files' });
+  const details = state.historyDetails[batch];
+  if (!details) return wrap;
+  if (details.error) {
+    wrap.appendChild(el('p', { text: details.error }));
+    return wrap;
+  }
+  const tableWrap = el('div', { cls: 'history-table-wrap' });
+  const table = el('table', { cls: 'history-table' });
+  const head = el('tr');
+  // The Note column only appears when a file needs a note (e.g. "not found", "now at …").
+  const noteOf = e => {
+    const noteKey = 'entry-' + e.state;
+    if (!TRANSLATIONS.en[noteKey]) return '';
+    const note = t(noteKey, { where: e.foundAt || '' });
+    return e.reason && TRANSLATIONS.en['reason-' + e.reason] ? `${note}: ${t('reason-' + e.reason)}` : note;
+  };
+  const notes = details.entries.map(noteOf);
+  const withNotes = notes.some(Boolean);
+  for (const key of ['history-col-before', 'history-col-after', ...(withNotes ? ['history-col-note'] : [])]) head.appendChild(el('th', { text: t(key) }));
+  table.appendChild(head);
+  details.entries.forEach((e, i) => {
+    const tr = el('tr');
+    tr.appendChild(el('td', { text: e.from }));
+    tr.appendChild(el('td', { text: e.to }));
+    if (withNotes) tr.appendChild(el('td', { cls: 'state', text: notes[i] }));
+    table.appendChild(tr);
+  });
+  tableWrap.appendChild(table);
+  wrap.appendChild(tableWrap);
+  const actions = el('div', { cls: 'history-files-actions' });
+  if (details.total > details.entries.length) actions.appendChild(el('span', { text: t('history-more', { shown: details.entries.length, total: details.total }) }));
+  const csv = el('button', { cls: 'link-btn', text: t('history-open-csv') });
+  csv.addEventListener('click', async () => {
+    const res = await window.api.openHistoryList(state.folder, batch);
+    if (!res.ok) setStatus('history-status', 'warning', [errorText(res)]);
+  });
+  actions.appendChild(csv);
+  wrap.appendChild(actions);
+  return wrap;
+}
+
+async function toggleHistoryItem(batch) {
+  if (state.historyOpen === batch) {
+    state.historyOpen = null;
+  } else {
+    state.historyOpen = batch;
+    if (!state.historyDetails[batch]) await loadHistoryDetails(batch);
+  }
+  renderHistory();
+}
+
+/** Opens one operation in History (default: the newest) and scrolls to it. */
+async function showInHistory(batch) {
+  const target = batch || (state.history[0] && state.history[0].batch);
+  if (!target) return $('history-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  state.historyOpen = target;
+  if (!state.historyDetails[target]) await loadHistoryDetails(target);
+  renderHistory();
+  const node = [...$('history-list').children].find(n => n.dataset.batch === target);
+  if (node) {
+    node.classList.add('highlight');
+    node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => node.classList.remove('highlight'), 2500);
+  }
+}
+
+/** A real link (not just text) from a result message to its operation in History. */
+function historyLink(batch) {
+  const a = el('button', { cls: 'link-btn history-link', text: t('history-see-details') });
+  a.addEventListener('click', () => showInHistory(batch));
+  return a;
+}
+
+// -------------------------------------------------------------------------------------
 // FOLDER
 // -------------------------------------------------------------------------------------
 async function refreshFolderState() {
@@ -910,8 +1178,10 @@ async function refreshFolderState() {
     state.layout = res.layout || null;
     state.survey = res.survey || null;
     state.sure = !!res.sure;
+    state.nesting = res.nesting || null;
   }
   updateUI();
+  await loadHistory();
 }
 
 async function onSureChanged() {
@@ -935,20 +1205,32 @@ async function onSureChanged() {
 }
 
 async function selectFolder() {
-  const res = await call(() => window.api.selectFolder());
+  // The picker opens next to the folder used last (manual test 2026-12-19).
+  const res = await call(() => window.api.selectFolder(state.folder || localStorage.getItem('lastFolder') || null));
   if (!res.ok) return fail('folder-status', res);
   if (res.cancelled) return log(t('log-folder-select-cancel'), 'system');
   $('folder-path').value = res.folderPath;
   await verifyFolder();
 }
 
+/** A new folder starts clean: the Rename settings go back to their defaults and the card folds. */
+function resetRenameSettings() {
+  $('rename-prefix').value = '';
+  $('rename-start').value = '1';
+  $('rename-sort').selectedIndex = 0;
+  $('card-rename').classList.add('folded');
+  syncToggles();
+}
+
 async function verifyFolder() {
+  const previous = state.folder;
   resetResults();
   state.folder = null;
   state.undoable = null;
   state.interrupted = false;
   state.survey = null;
   state.sure = false;
+  state.nesting = null;
   state.layout = null;
   state.cleanupFolders = null;
   clearStatus('folder-status');
@@ -959,11 +1241,16 @@ async function verifyFolder() {
     return;
   }
   state.folder = res.resolved;
+  try { localStorage.setItem('lastFolder', res.resolved); } catch (e) { /* not important */ }
+  // Another folder: nothing from the previous one carries over (manual test 2026-12-19).
+  if (!previous || previous.toLowerCase() !== res.resolved.toLowerCase()) resetRenameSettings();
   state.undoable = res.undoable;
   state.interrupted = !!res.interrupted;
   state.layout = res.layout || null;
   state.survey = res.survey || null;
   state.sure = !!res.sure;
+  state.nesting = res.nesting || null;
+  state.historyOpen = null;
   $('folder-path').value = res.resolved;
   log(t('log-folder-verify-success', { path: res.resolved }), 'success');
   // "Gather photos from subfolders" is off by default when there are more than a few subfolders.
@@ -974,6 +1261,7 @@ async function verifyFolder() {
     $('folder-survey').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
   updateUI();
+  await loadHistory();
 }
 
 // -------------------------------------------------------------------------------------
@@ -982,7 +1270,7 @@ async function verifyFolder() {
 async function analyzeRename() {
   resetResults();
   log(t('log-analyze-start'), 'system');
-  const res = await call(() => window.api.analyzeRename(state.folder), { button: $('btn-analyze-rename'), statusId: 'rename-status' });
+  const res = await call(() => window.api.analyzeRename(state.folder, $('rename-merge').checked), { button: $('btn-analyze-rename'), statusId: 'rename-status' });
   if (!res.ok) return fail('rename-status', res);
   state.plans.rename = res;
 
@@ -998,6 +1286,12 @@ async function analyzeRename() {
   if (res.leftoverTemps) notice(box, 'warning', 'notice-leftover-temps', { n: res.leftoverTemps, suffix: '.orc-tmp' });
   if (res.pairedByTime) notice(box, 'info', 'notice-paired-by-time', { n: res.pairedByTime });
   if (res.rawOnly) notice(box, 'info', 'notice-raw-only', { n: res.rawOnly });
+  // A19: without Gather, photos in other subfolders are never touched. Say so, and how to include them.
+  if (res.outside && res.outside.files) {
+    const names = res.outside.folders;
+    const folders = names.length > 5 ? names.slice(0, 5).join(', ') + ', …' : names.join(', ');
+    notice(box, 'info', 'notice-rename-outside', { n: res.outside.files, folders });
+  }
   if (res.canExecute) {
     renderReview('rename', (res.shots || []).map(s => ({ id: s.id, label: shotLabel(s.files) })), 'review-hint-rename',
       excluded => showTicked('rename-total-groups', excluded, res.totalGroups - excluded.size, res.totalGroups));
@@ -1013,7 +1307,8 @@ async function executeRename() {
     prefix: $('rename-prefix').value.trim(),
     startNumber: Number($('rename-start').value),
     sortOrder: $('rename-sort').value,
-    merge: $('rename-merge').checked,
+    // Must match the analysis (main.js refuses a different choice); changing the checkbox resets the plan.
+    merge: plan.merge === true,
     exclude: excludedIds('rename')
   };
   const prep = await call(() => window.api.prepareRename(plan.planId, options), { button: $('btn-execute-rename'), statusId: 'rename-status' });
@@ -1040,7 +1335,7 @@ async function executeRename() {
 
   const preview = prep.preview.map(p => `${p.from}  →  ${p.to}`);
   const paragraphs = [];
-  if (options.merge) paragraphs.push(t('confirm-rename-merge'));
+  if (options.merge) paragraphs.push(t('confirm-rename-merge', { folder: folderName(state.folder) }));
   if (options.merge && prep.fromFolders) paragraphs.push(t('confirm-rename-from-folders', { n: prep.fromFolders }));
   if (prep.unchanged) paragraphs.push(tText('notice-unchanged', { n: prep.unchanged }));
   if (prep.skipped) paragraphs.push(t('confirm-left-out-shots', { n: prep.skipped }));
@@ -1137,7 +1432,7 @@ async function executeSplit() {
     logFailures(res.failures);
     const failed = res.failures && res.failures.length;
     setStatus('split-status', failed ? 'warning' : 'success',
-      [done, failed ? t('status-failures', { n: res.failures.length }) : null, t('status-split-next')]);
+      [done, failed ? t('status-failures', { n: res.failures.length }) : null, t('status-split-next')], failed ? [historyLink()] : []);
   }
   await refreshFolderState();
 }
@@ -1174,7 +1469,8 @@ async function analyzeCleanup() {
 
     if (res.orphans.length) {
       const withXmp = new Set((res.sidecarOwners || []).flat());
-      renderReview('cleanup', res.orphans.map(rel => ({ id: rel, label: rel, detail: withXmp.has(rel) ? t('review-xmp') : '' })), 'review-hint-cleanup');
+      // The .xmp note sits right after the RAW's name, where it is seen (manual test 2026-12-19).
+      renderReview('cleanup', res.orphans.map(rel => ({ id: rel, label: withXmp.has(rel) ? `${rel}  ${t('review-xmp')}` : rel })), 'review-hint-cleanup');
       log(t('log-cleanup-detected', { count: res.orphans.length }), 'warning');
     } else if (!res.blockers.length) {
       log(t('log-cleanup-none'), 'success');
@@ -1248,7 +1544,10 @@ async function executeCleanup() {
   const chosen = plan.orphans.filter(rel => !skip.has(rel));
   // Same rule as the main process: a .xmp file moves only if none of its RAWs was unticked.
   const sidecars = (plan.sidecarOwners || []).filter(owners => owners.every(o => !skip.has(o))).length;
-  const paragraphs = [t('confirm-cleanup-text', { count: chosen.length, trash: TRASH_NAME })];
+  // With unticked lines, say "4 of the 5", so the number matches what the list showed.
+  const paragraphs = [exclude.length
+    ? t('confirm-cleanup-text-some', { count: chosen.length, total: plan.orphans.length, trash: TRASH_NAME })
+    : t('confirm-cleanup-text', { count: chosen.length, trash: TRASH_NAME })];
   if (plan.folders && plan.folders.source !== 'name') {
     paragraphs.push(t('confirm-cleanup-folders', { raw: plan.folders.raw, jpg: plan.folders.keepers.join(', ') }));
   }
@@ -1283,7 +1582,7 @@ async function executeCleanup() {
       t('status-cleanup-done', { count: res.moved }),
       failed ? t('status-failures', { n: res.failures.length }) : null,
       t('status-cleanup-next', { trash: TRASH_NAME })
-    ], [openBtn]);
+    ], failed ? [openBtn, historyLink()] : [openBtn]);
   }
   await refreshFolderState();
 }
@@ -1326,13 +1625,28 @@ async function undoLast() {
     log(t('log-undo-success', { count: res.restored }), 'success');
     log(t('log-undo-missing', { n: res.problems.length }), 'info');
     res.problems.slice(0, 50).forEach(p => log('  ' + p.file, 'info'));
-    setStatus('history-status', 'success', [t('log-undo-success', { count: res.restored }), t('status-undo-missing', { n: res.problems.length })]);
+    setStatus('history-status', 'success', [t('log-undo-success', { count: res.restored }), t('status-undo-missing', { n: res.problems.length })], [historyLink(u.batch)]);
   } else {
     log(t('log-undo-partial', { count: res.restored, n: res.problems.length }), 'warning');
-    setStatus('history-status', 'warning', [t('log-undo-partial', { count: res.restored, n: res.problems.length }), t('status-see-log')]);
+    // Say WHY files were not put back, one line per reason (manual test 2026-12-19).
+    // A19: files a later step moved elsewhere are found, not lost: say so plainly.
+    const counts = { moved: 0, occupied: 0, locked: 0, missing: 0, other: 0 };
+    for (const p of res.problems) {
+      if (p.code === 'FILE_MOVED_ELSEWHERE') counts.moved++;
+      else if (p.code === 'ORIGINAL_OCCUPIED') counts.occupied++;
+      else if (['EBUSY', 'EPERM', 'EACCES'].includes(p.code)) counts.locked++;
+      else if (p.code === 'FILE_MISSING') counts.missing++;
+      else counts.other++;
+    }
+    setStatus('history-status', 'warning', [t('status-undo-partial', { count: res.restored, n: res.problems.length }),
+      counts.moved ? t('status-undo-moved', { n: counts.moved }) : null,
+      counts.occupied ? t('status-undo-occupied', { n: counts.occupied }) : null,
+      counts.locked ? t('status-undo-locked', { n: counts.locked }) : null,
+      counts.missing ? t('status-undo-missing', { n: counts.missing }) : null,
+      counts.other ? t('status-undo-other', { n: counts.other }) : null], [historyLink(u.batch)]);
     res.problems.slice(0, 50).forEach(p => {
       const key = TRANSLATIONS.en['problem-' + p.code] ? 'problem-' + p.code : 'problem-other';
-      log('  ' + t(key, { file: p.file, code: p.code }), 'warning');
+      log('  ' + t(key, { file: p.file, code: p.code, where: p.foundAt || '' }), 'warning');
     });
   }
   await refreshFolderState();
@@ -1357,18 +1671,20 @@ function getAboutModalContent(lang) {
       <p>Orphan Raw Cleaner pomaga fotografującym w formacie RAW + JPG (lub HEIF). Selekcję robisz na lekkich plikach JPG/HEIF, a program znajduje pliki RAW, których JPG/HEIF usunięto, i odkłada je na bok. W programie „JPG” oznacza zawsze JPG lub HEIF. Obsługiwane formaty RAW: Sony (ARW), Canon (CR2, CR3), Nikon (NEF), Fujifilm (RAF), Panasonic (RW2), Olympus/OM System (ORF) i DNG. Inne typy plików nigdy nie są ruszane.</p>
 
       <h4>Jak to działa</h4>
-      <ol>
-        <li><strong>Zmiana nazw (krok 1, opcjonalny)</strong>: każde zdjęcie w folderze i jego podfolderach dostaje nazwę z Twoim prefiksem i numerem (np. Ślub_1.jpg + Ślub_1.arw + Ślub_1.xmp), więc nazwy z kilku aparatów lub kart się nie powtarzają. Kolejność wg czasu wykonania bierze datę z EXIF, a gdy jej brak, datę pliku. Opcja „Zbierz zdjęcia z podfolderów” przenosi wszystko do wybranego folderu; puste foldery trafiają do folderu kosza.</li>
-        <li><strong>Rozdziel JPG / RAW (krok 2, opcjonalny)</strong>: pliki leżące bezpośrednio w folderze trafiają do podfolderów <code>JPG</code>, <code>HEIF</code> i <code>RAW</code> (pliki .xmp razem ze swoimi RAW). Jeśli jakaś nazwa jest już zajęta, nic nie zostanie przeniesione. Rozdzielasz pliki samodzielnie? Pomiń krok 2. Nazwy folderów są dowolne (np. <code>JPEG</code> i <code>NEF</code>): program szuka jednego folderu tylko z plikami RAW i folderu tylko z JPG/HEIF, a gdy nie ma pewności, pyta, które wybrać.</li>
-        <li><strong>Selekcja</strong>: otwórz folder <code>JPG</code> (lub <code>HEIF</code>) w dowolnej przeglądarce zdjęć i usuń nieudane ujęcia.</li>
-        <li><strong>Sprzątanie osieroconych RAW (krok 3)</strong>: program sprawdza pliki w folderze <code>RAW</code> i przenosi do folderu <code>${TRASH_NAME}</code> każdy RAW, który nie ma JPG/HEIF o tej samej nazwie. RAW zostaje, jeśli JPG/HEIF o jego nazwie leży gdziekolwiek w folderze (np. w <code>Selects</code>) albo jeśli JPG o innej nazwie zrobiono w tej samej chwili. Zdjęcia, które od początku miały tylko RAW, też zostaną przeniesione, więc przed potwierdzeniem sprawdź listę.</li>
-        <li>Sprawdź wynik. Gdy masz pewność, sam usuń folder <code>${TRASH_NAME}</code>.</li>
-      </ol>
+      <p>Numery odpowiadają krokom w głównym oknie.</p>
+      <div class="about-steps">
+        <div class="about-step" id="about-rename"><span class="about-step-num">1</span><div><strong>Zmiana nazw</strong> <span class="about-step-tag">opcjonalny</span><p>Każde zdjęcie leżące bezpośrednio w wybranym folderze (i w jego folderach JPG/HEIF/RAW) dostaje nazwę z Twoim prefiksem i numerem (np. Ślub_1.jpg + Ślub_1.arw + Ślub_1.xmp), więc nazwy z kilku aparatów lub kart się nie powtarzają. Zdjęcia w innych podfolderach zostają bez zmian, chyba że zaznaczysz „Zbierz zdjęcia z podfolderów”: wtedy trafiają do wybranego folderu i też dostają nowe nazwy, a puste foldery trafiają do folderu kosza. Kolejność wg czasu wykonania bierze datę z EXIF, a gdy jej brak, datę pliku.</p></div></div>
+        <div class="about-step" id="about-split"><span class="about-step-num">2</span><div><strong>Rozdziel JPG / RAW</strong> <span class="about-step-tag">opcjonalny</span><p>Pliki leżące bezpośrednio w folderze trafiają do podfolderów <code>JPG</code>, <code>HEIF</code> i <code>RAW</code> (pliki .xmp razem ze swoimi RAW). Jeśli jakaś nazwa jest już zajęta, nic nie zostanie przeniesione. Rozdzielasz pliki samodzielnie? Pomiń krok 2. Nazwy folderów są dowolne (np. <code>JPEG</code> i <code>NEF</code>): program szuka jednego folderu tylko z plikami RAW i folderu tylko z JPG/HEIF, a gdy nie ma pewności, pyta, które wybrać.</p></div></div>
+        <div class="about-step" id="about-cull"><span class="about-step-num about-step-num-plain" aria-hidden="true">★</span><div><strong>Selekcja</strong> <span class="about-step-tag">w przeglądarce zdjęć</span><p>Otwórz folder <code>JPG</code> (lub <code>HEIF</code>) w dowolnej przeglądarce zdjęć i usuń nieudane ujęcia.</p></div></div>
+        <div class="about-step" id="about-cleanup"><span class="about-step-num">3</span><div><strong>Sprzątanie osieroconych RAW</strong><p>Program sprawdza pliki w folderze <code>RAW</code> i przenosi do folderu <code>${TRASH_NAME}</code> każdy RAW, który nie ma JPG/HEIF o tej samej nazwie. RAW zostaje, jeśli JPG/HEIF o jego nazwie leży gdziekolwiek w folderze (np. w <code>Selects</code>) albo jeśli JPG o innej nazwie zrobiono w tej samej chwili. Zdjęcia, które od początku miały tylko RAW, też zostaną przeniesione, więc przed potwierdzeniem sprawdź listę.</p></div></div>
+        <div class="about-step" id="about-done"><span class="about-step-num about-step-num-plain" aria-hidden="true">✓</span><div><strong>Na koniec</strong><p>Sprawdź wynik. Gdy masz pewność, możesz sam usunąć folder <code>${TRASH_NAME}</code>. To usuwa przeniesione pliki RAW i historię zmian, więc potem nie da się już niczego cofnąć w programie.</p></div></div>
+      </div>
 
       <h4>Bezpieczeństwo Twoich zdjęć</h4>
-      <ul>
+      <ul class="about-list">
         <li><strong>Nic nie jest kasowane</strong>: pliki są tylko przenoszone, nigdy nadpisywane, do folderu <code>${TRASH_NAME}</code> wewnątrz wybranego folderu. Przenoszone są tylko zdjęcia i ich pliki .xmp; filmy i inne pliki zostają na miejscu.</li>
-        <li><strong>Cofnij</strong>: zanim jakikolwiek plik zostanie przeniesiony, każdy krok zapisuje dokładną listę zmian (manifest.json i manifest.csv). Przycisk Cofnij przywraca pliki, zaczynając od ostatniego kroku, także po awarii lub braku prądu. Działa, dopóki istnieje folder kosza: jego usunięcie jest ostateczne.</li>
+        <li><strong>Cofnij</strong>: zanim jakikolwiek plik zostanie przeniesiony, każdy krok zapisuje dokładną listę zmian we własnym folderze wewnątrz folderu kosza (history.json, który czyta program, i history.csv, ta sama lista dla Excela). Przycisk Cofnij przywraca pliki, zaczynając od ostatniego kroku, także po awarii lub braku prądu. Historia na dole okna pokazuje każdy krok i jego pliki. Działa, dopóki istnieje folder kosza: jego usunięcie jest ostateczne.</li>
+        <li><strong>Jedna sesja, jedna historia</strong>: historia folderu jest zapisana w jego folderze <code>${TRASH_NAME}</code>. Jeśli folder wyżej lub podfolder ma już własną historię, kroki są w tym folderze zablokowane (Cofnij nadal działa), żeby Cofnij nigdy się nie pomyliło. Praca w tamtym folderze skończona? Usuń jego folder <code>${TRASH_NAME}</code>: to kończy jego historię (i usuwa odłożone w nim pliki RAW).</li>
         <li><strong>Najpierw analiza i potwierdzenie</strong>: program pokazuje, co zmieni, i nic nie robi bez Twojego potwierdzenia. Przy dużych zmianach trzeba wpisać liczbę plików.</li>
         <li><strong>Ty decydujesz, co zostanie przeniesione</strong>: po analizie każde ujęcie (lub RAW) ma pole do zaznaczenia. Odznacz to, co ma zostać na miejscu.</li>
         <li><strong>Sprawdzanie folderu</strong>: nie można wybrać całego dysku, folderów systemowych ani głównych folderów użytkownika, folderów z kodem ani folderów z katalogiem Lightroom lub sesją Capture One. Folder, który nie wygląda na jedną sesję, wymaga dodatkowego zaznaczenia „Mam pewność”.</li>
@@ -1383,7 +1699,10 @@ function getAboutModalContent(lang) {
       <p>Cofanie, katalogi, awarie, foldery w chmurze, ostrzeżenie Windows i więcej: <a href="${FAQ_URL}" target="_blank" rel="noopener">przeczytaj FAQ</a> (po angielsku).</p>
 
       <h4>Aktualizacje</h4>
-      <p>Program nigdy sam nie sprawdza aktualizacji. Twoja wersja jest podana na dole okna. <a href="${UPDATES_URL}" target="_blank" rel="noopener">Sprawdź najnowszą wersję na Gumroad</a> (strona otworzy się w przeglądarce). Jeśli jest nowsza, pobierz ją tak jak za pierwszym razem (możesz wpisać 0) i zainstaluj na starą. Twoje ustawienia zostaną. Jeśli program pochodzi z Gumroad, dostaniesz też e-mail, gdy pojawi się nowa wersja.</p>
+      <p>Program nigdy sam nie sprawdza aktualizacji, bo nigdy nie łączy się z internetem. To obietnica, która chroni Twoją prywatność. Twoja wersja jest podana na dole okna. <a href="${UPDATES_URL}" target="_blank" rel="noopener">Sprawdź najnowszą wersję na Ko-fi</a> (strona otworzy się w przeglądarce). Jeśli jest nowsza, pobierz ją tak jak za pierwszym razem (za darmo) i zainstaluj na starą. Twoje ustawienia zostaną.</p>
+
+      <h4>Wsparcie</h4>
+      <p>Program jest darmowy i taki zostanie. Jeśli oszczędza Ci czas, możesz <a href="${TIP_URL}" target="_blank" rel="noopener">zostawić napiwek na Ko-fi</a> (strona otworzy się w przeglądarce). Dziękuję!</p>
 
       <h4>O autorze</h4>
       <p>Autor: Kacper Rogósz. Stworzyłem ten program na własny użytek, do porządkowania moich sesji zdjęciowych. Nie jestem zawodowym programistą. Program powstał przy pomocy asystentów AI do programowania. Udostępniam go za darmo z nadzieją, że przyda się innym fotografom. Program jest dostarczany „tak jak jest”, bez żadnej gwarancji (licencja MIT). Korzystasz z niego na własną odpowiedzialność.</p>
@@ -1394,21 +1713,23 @@ function getAboutModalContent(lang) {
   }
   return `
     <h4>What it does</h4>
-    <p>Orphan Raw Cleaner helps photographers who shoot RAW + JPG (or HEIF). You cull using the lightweight JPG/HEIF files, and the app finds the RAW files whose JPG/HEIF you deleted and sets them aside. In the app, "JPG" always means JPG or HEIF. Supported RAW formats: Sony (ARW), Canon (CR2, CR3), Nikon (NEF), Fujifilm (RAF), Panasonic (RW2), Olympus/OM System (ORF) and DNG. Other file types are never touched.</p>
+    <p>Orphan Raw Cleaner helps photographers who shoot RAW + JPG (or HEIF). You pick your best shots by deleting the ones you don't want from the light JPG/HEIF files (photographers call this <em>culling</em>). The app then finds the RAW files whose JPG/HEIF you deleted and sets them aside. In the app, "JPG" always means JPG or HEIF. Supported RAW formats: Sony (ARW), Canon (CR2, CR3), Nikon (NEF), Fujifilm (RAF), Panasonic (RW2), Olympus/OM System (ORF) and DNG. Other file types are never touched.</p>
 
     <h4>How it works</h4>
-    <ol>
-      <li><strong>Rename (step 1, optional)</strong>: every photo in the folder and its subfolders gets your prefix plus a number (e.g. Wedding_1.jpg + Wedding_1.arw + Wedding_1.xmp), so names from several cameras or cards never clash. "By capture time" uses the EXIF date, or the file date if there is none. "Gather photos from subfolders" moves everything into the chosen folder; folders left empty go to the trash folder.</li>
-      <li><strong>Split JPG / RAW (step 2, optional)</strong>: files lying directly in the folder are moved into <code>JPG</code>, <code>HEIF</code> and <code>RAW</code> subfolders (.xmp files go with their RAW). If any name is already taken, nothing is moved. Splitting by hand? Skip step 2. Any folder names work (e.g. <code>JPEG</code> and <code>NEF</code>): the app looks for one folder with only RAW files and a folder with only JPG/HEIF files, and asks you to pick when it isn't sure.</li>
-      <li><strong>Cull</strong>: open the <code>JPG</code> (or <code>HEIF</code>) folder in any photo viewer and delete the shots you don't want.</li>
-      <li><strong>Clean up orphaned RAWs (step 3)</strong>: the app checks the files in the <code>RAW</code> folder and moves each RAW without a JPG/HEIF of the same name to the <code>${TRASH_NAME}</code> folder. A RAW is kept if a JPG/HEIF with its name is anywhere in the folder (for example in <code>Selects</code>), or if a JPG with a different name was shot at the same moment. Shots that only ever had a RAW are moved too, so check the list before you confirm.</li>
-      <li>Check the result. Once you're sure, delete the <code>${TRASH_NAME}</code> folder yourself.</li>
-    </ol>
+    <p>The numbers match the steps in the main window.</p>
+    <div class="about-steps">
+        <div class="about-step" id="about-rename"><span class="about-step-num">1</span><div><strong>Rename</strong> <span class="about-step-tag">optional</span><p>Every photo directly in the chosen folder (and in its own JPG/HEIF/RAW folders) gets your prefix plus a number (e.g. Wedding_1.jpg + Wedding_1.arw + Wedding_1.xmp), so names from several cameras or cards never clash. Photos in other subfolders are left as they are, unless you tick "Gather photos from subfolders": then they're moved into the chosen folder and renamed too, and folders left empty go to the trash folder. "By capture time" uses the EXIF date, or the file date if there is none.</p></div></div>
+        <div class="about-step" id="about-split"><span class="about-step-num">2</span><div><strong>Split JPG / RAW</strong> <span class="about-step-tag">optional</span><p>Files lying directly in the folder are moved into <code>JPG</code>, <code>HEIF</code> and <code>RAW</code> subfolders (.xmp files go with their RAW). If any name is already taken, nothing is moved. Splitting by hand? Skip step 2. Any folder names work (e.g. <code>JPEG</code> and <code>NEF</code>): the app looks for one folder with only RAW files and a folder with only JPG/HEIF files, and asks you to pick when it isn't sure.</p></div></div>
+        <div class="about-step" id="about-cull"><span class="about-step-num about-step-num-plain" aria-hidden="true">★</span><div><strong>Cull</strong> <span class="about-step-tag">in your photo viewer</span><p>Open the <code>JPG</code> (or <code>HEIF</code>) folder in any photo viewer and delete the shots you don't want.</p></div></div>
+        <div class="about-step" id="about-cleanup"><span class="about-step-num">3</span><div><strong>Clean up orphaned RAWs</strong><p>The app checks the files in the <code>RAW</code> folder and moves each RAW without a JPG/HEIF of the same name to the <code>${TRASH_NAME}</code> folder. A RAW is kept if a JPG/HEIF with its name is anywhere in the folder (for example in <code>Selects</code>), or if a JPG with a different name was shot at the same moment. Shots that only ever had a RAW are moved too, so check the list before you confirm.</p></div></div>
+        <div class="about-step" id="about-done"><span class="about-step-num about-step-num-plain" aria-hidden="true">✓</span><div><strong>Afterwards</strong><p>Check the result. Once you're sure, you can delete the <code>${TRASH_NAME}</code> folder yourself. This deletes the moved RAWs and the history of changes, so nothing can be undone in the app after that.</p></div></div>
+    </div>
 
     <h4>Keeping your photos safe</h4>
-    <ul>
+    <ul class="about-list">
       <li><strong>Nothing is deleted</strong>: files are only moved, never overwritten, into the <code>${TRASH_NAME}</code> folder inside the folder you chose. Only photos and their .xmp files are moved; videos and other files stay where they are.</li>
-      <li><strong>Undo</strong>: before any file moves, every step saves an exact list of changes (manifest.json and manifest.csv). Undo puts files back, newest step first, even after a crash or power cut. It works as long as the trash folder exists: deleting it is final.</li>
+      <li><strong>Undo</strong>: before any file moves, every step saves an exact list of changes in its own folder inside the trash folder (history.json, read by the app, and history.csv, the same list for Excel). Undo puts files back, newest step first, even after a crash or power cut. History at the bottom of the window shows every step and its files. It works as long as the trash folder exists: deleting it is final.</li>
+      <li><strong>One shoot, one history</strong>: the history of a folder is kept in its <code>${TRASH_NAME}</code> folder. If a folder above or a subfolder already has its own history, the steps are locked in this folder (Undo still works), so Undo can never get mixed up. Finished with that other folder? Delete its <code>${TRASH_NAME}</code> folder: that ends its history (and deletes the RAWs set aside in it).</li>
       <li><strong>Analyze and confirm first</strong>: the app shows what it will change and does nothing without your confirmation. Big changes need you to type the number of files.</li>
       <li><strong>You choose what moves</strong>: after Analyze, every shot (or RAW) has a tick box. Untick anything you want to leave where it is.</li>
       <li><strong>Folder check</strong>: whole drives, system and main user folders, code folders and folders with a Lightroom catalog or Capture One session can't be selected. A folder that doesn't look like one shoot needs an extra "I'm sure" tick.</li>
@@ -1423,7 +1744,10 @@ function getAboutModalContent(lang) {
     <p>Undo, catalogs, crashes, cloud folders, the Windows warning and more: <a href="${FAQ_URL}" target="_blank" rel="noopener">read the FAQ</a>.</p>
 
     <h4>Updates</h4>
-    <p>The app never checks for updates by itself. Your version is shown at the bottom of the window. <a href="${UPDATES_URL}" target="_blank" rel="noopener">See the latest version on Gumroad</a> (opens in your web browser). If it's newer, download it the same way as the first time (you can enter $0) and install it over the old one. Your settings stay. If you downloaded the app from Gumroad, you also get an email when a new version is out.</p>
+    <p>The app never checks for updates by itself, because it never connects to the internet. This is a promise, to protect your privacy. Your version is shown at the bottom of the window. <a href="${UPDATES_URL}" target="_blank" rel="noopener">See the latest version on Ko-fi</a> (opens in your web browser). If it's newer, download it the same way as the first time (it's free) and install it over the old one. Your settings stay.</p>
+
+    <h4>Support</h4>
+    <p>The app is free and will stay free. If it saves you time, you can <a href="${TIP_URL}" target="_blank" rel="noopener">leave a tip on Ko-fi</a> (opens in your web browser). Thank you!</p>
 
     <h4>About the author</h4>
     <p>Made by Kacper Rogósz. I built this tool for my own photo sessions. I'm not a professional programmer, and I made it with the help of AI coding assistants. I'm sharing it for free in the hope that it helps other photographers. The software is provided "as is", without warranty of any kind (MIT License). You use it at your own risk.</p>
@@ -1457,6 +1781,7 @@ function applyLanguage() {
   $('modal-body-content').innerHTML = getAboutModalContent(lang);
   syncToggles();
   updateUI();
+  renderHistory();
 }
 
 /** Texts of the two fold/unfold buttons follow their state. */
@@ -1464,9 +1789,6 @@ function syncToggles() {
   const renameFolded = $('card-rename').classList.contains('folded');
   $('btn-rename-setup').textContent = t(renameFolded ? 'rename-setup-btn' : 'rename-hide-btn');
   $('btn-rename-setup').setAttribute('aria-expanded', String(!renameFolded));
-  const logFolded = document.querySelector('.console-card').classList.contains('folded');
-  $('btn-toggle-console').textContent = t(logFolded ? 'console-show-btn' : 'console-hide-btn');
-  $('btn-toggle-console').setAttribute('aria-expanded', String(!logFolded));
 }
 
 function initLanguage() {
@@ -1511,11 +1833,22 @@ function initTheme() {
 function initAbout() {
   const modal = $('info-modal');
   let returnFocus = null;
+  // About always opens at the top; "How it works" under a step opens at that step's section
+  // (manual test 2026-12-19: it used to open wherever it was last scrolled to).
   const open = e => {
     e.preventDefault();
     returnFocus = document.activeElement;
     modal.style.display = 'flex';
-    $('btn-modal-close').focus();
+    const body = $('modal-body-content');
+    body.scrollTop = 0;
+    const section = e.currentTarget && e.currentTarget.dataset ? e.currentTarget.dataset.section : null;
+    const target = section ? document.getElementById('about-' + section) : null;
+    if (target) {
+      body.scrollTop = Math.max(0, target.offsetTop - body.offsetTop - 12);
+      target.classList.add('highlight');
+      setTimeout(() => target.classList.remove('highlight'), 2000);
+    }
+    $('btn-modal-close').focus({ preventScroll: true });
   };
   const close = () => {
     if (modal.style.display === 'none') return;
@@ -1534,15 +1867,48 @@ function initAbout() {
   });
 }
 
+/** "Report a bug": a small window with two choices, email or GitHub. */
+function initReport() {
+  const modal = $('report-modal');
+  let returnFocus = null;
+  const open = e => {
+    e.preventDefault();
+    returnFocus = document.activeElement;
+    modal.style.display = 'flex';
+    $('report-email').focus();
+  };
+  const close = () => {
+    if (modal.style.display === 'none') return;
+    modal.style.display = 'none';
+    if (returnFocus && returnFocus.focus) returnFocus.focus({ preventScroll: true });
+  };
+  $('btn-report').addEventListener('click', open);
+  $('btn-report-close').addEventListener('click', close);
+  // Copy buttons: work even when Windows has no email program set up.
+  const copy = (btn, text) => async () => {
+    const res = await window.api.copyText(text);
+    if (!res || !res.ok) return;
+    btn.textContent = t('report-copied');
+    setTimeout(() => { btn.textContent = t('report-copy'); }, 1500);
+  };
+  $('btn-copy-email').addEventListener('click', e => copy(e.currentTarget, CONTACT_EMAIL)());
+  $('btn-copy-version').addEventListener('click', e => copy(e.currentTarget, 'Orphan Raw Cleaner ' + $('report-version').textContent)());
+  // Choosing one opens it outside the app (main.js), then the window closes.
+  $('report-email').addEventListener('click', () => setTimeout(close, 0));
+  $('report-github').addEventListener('click', () => setTimeout(close, 0));
+  modal.addEventListener('click', e => { if (e.target === modal) close(); });
+  window.addEventListener('keydown', e => {
+    if (modal.style.display === 'none') return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'Tab') trapFocus(e, modal);
+  });
+}
+
 function initFolds() {
   $('btn-rename-setup').addEventListener('click', () => {
     $('card-rename').classList.toggle('folded');
     syncToggles();
     markOutputs();
-  });
-  $('btn-toggle-console').addEventListener('click', () => {
-    document.querySelector('.console-card').classList.toggle('folded');
-    syncToggles();
   });
 }
 
@@ -1553,6 +1919,7 @@ async function init() {
   initLanguage();
   initTheme();
   initAbout();
+  initReport();
   initFolds();
 
   if (!window.api) {
@@ -1562,7 +1929,10 @@ async function init() {
   }
 
   const info = await window.api.appInfo();
-  if (info && info.ok) $('app-version').textContent = 'v' + info.version;
+  if (info && info.ok) {
+    $('app-version').textContent = 'v' + info.version;
+    $('report-version').textContent = info.version;
+  }
 
   $('btn-select-folder').addEventListener('click', selectFolder);
   $('btn-verify-path').addEventListener('click', verifyFolder);
@@ -1585,12 +1955,11 @@ async function init() {
   $('btn-execute-cleanup').addEventListener('click', executeCleanup);
   $('btn-undo').addEventListener('click', undoLast);
   $('survey-sure').addEventListener('change', onSureChanged);
+  $('btn-open-outer').addEventListener('click', openOuterFolder);
   $('btn-open-trash').addEventListener('click', openTrash);
   $('rename-prefix').addEventListener('input', updateUI);
-  $('btn-clear-console').addEventListener('click', () => {
-    $('console-output').innerHTML = '';
-    log(t('log-console-cleared'), 'system');
-  });
+  // "Gather" changes what Rename touches (A19), so an earlier analysis no longer applies.
+  $('rename-merge').addEventListener('change', () => { if (state.plans.rename) { resetResults(); updateUI(); } });
 
   updateUI();
   log(t('log-app-loaded'), 'success');

@@ -28,7 +28,7 @@ async function runFullWorkflow(root) {
   put(root, 'card2/clip.mp4');
   const before = snapshot(root);
 
-  const analysis = await analyzeRename(root);
+  const analysis = await analyzeRename(root, { merge: true });
   const prepared = await prepareRename(root, analysis, { prefix: 'W', startNumber: 1, sortOrder: 'date', merge: true });
   assert.equal((await executeRename(root, analysis, prepared)).ok, true);
   assert.equal((await executeSplit(root, await analyzeSplit(root))).ok, true);

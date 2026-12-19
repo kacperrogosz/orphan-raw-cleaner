@@ -194,7 +194,7 @@ test('A12f: Rename keeps the camera\'s extension case, also for .xmp sidecars; U
   put(root, 'C.ARW', { date: d(1) }); put(root, 'C.JPG', { date: d(1) });
   put(root, 'D.arw', { date: d(2) }); put(root, 'D.jpg', { date: d(2) }); put(root, 'D.ARW.xmp');
   const before = snapshot(root);
-  const analysis = await analyzeRename(root);
+  const analysis = await analyzeRename(root, { merge: true });
   const prepared = await prepareRename(root, analysis, { prefix: 'W', startNumber: 1, sortOrder: 'date', merge: true });
   const res = await executeRename(root, analysis, prepared);
   assert.equal(res.ok, true);
@@ -209,7 +209,7 @@ test('A12f: Rename keeps the camera\'s extension case, also for .xmp sidecars; U
 test('U16: "Renamed N files" counts files only, not the empty folders moved away', withSession(async root => {
   put(root, 'CamA/a.jpg', { date: d(1) }); put(root, 'CamA/a.arw', { date: d(1) });
   put(root, 'CamB/b.jpg', { date: d(2) }); put(root, 'CamB/b.arw', { date: d(2) });
-  const analysis = await analyzeRename(root);
+  const analysis = await analyzeRename(root, { merge: true });
   const prepared = await prepareRename(root, analysis, { prefix: 'W', startNumber: 1, sortOrder: 'date', merge: true });
   const res = await executeRename(root, analysis, prepared);
   assert.equal(res.ok, true);
