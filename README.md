@@ -6,7 +6,7 @@
 
 <br clear="left">
 
-**[Download free on Ko-fi](https://ko-fi.com/s/c990496a53)** · Windows 10/11 (64-bit) · [FAQ](FAQ.md)
+**Latest version: 1.0.0** · **[Download free](https://github.com/kacperrogosz/orphan-raw-cleaner/releases/latest)** ([which file?](#download)) · Windows 10/11 (64-bit) · [FAQ](FAQ.md)
 
 A free Windows app for photographers who shoot RAW + JPG (or RAW + HEIF). Pick your best shots by deleting the ones you don't want from the light JPG files, in any photo viewer (photographers call this *culling*). The app then finds every RAW whose JPG is gone (an "orphaned" RAW) and moves it to a trash folder inside the shoot folder. **Nothing is ever deleted, and every step can be undone.**
 
@@ -14,12 +14,14 @@ A free Windows app for photographers who shoot RAW + JPG (or RAW + HEIF). Pick y
 
 ## How it works
 
-1. Copy one shoot from your memory card(s) into a folder, and choose that folder in the app.
-2. **Rename** *(optional)*: gives every shot a numbered name, such as `Wedding_1.jpg` + `Wedding_1.arw` + `Wedding_1.xmp`. This is useful with several cameras or cards. It renames photos directly in the chosen folder; tick **Gather** to bring photos from subfolders into it and rename them too.
-3. **Split JPG / RAW** *(optional)*: moves the files into `JPG`, `HEIF` and `RAW` subfolders (`.xmp` files go with their RAW). Split by hand already? Any folder names work (e.g. `JPEG` and `NEF`); the app asks you to pick the folders if it isn't sure.
-4. **Cull**: open the `JPG` folder in any photo viewer and delete the shots you don't want.
-5. **Clean up orphaned RAWs**: the RAWs of the deleted shots move to `_OrphanRawCleaner_Trash`.
-6. Check the result. Once you're sure, delete `_OrphanRawCleaner_Trash` yourself to free the space. This also deletes the history of changes, so nothing can be undone in the app after that.
+The numbers are the app's own steps. Culling is done by you, outside the app, between steps 2 and 3.
+
+- **First:** copy one shoot from your memory card(s) into a folder, and choose that folder in the app.
+- **1 · Rename** *(optional)*: gives every shot a numbered name, such as `Wedding_1.jpg` + `Wedding_1.arw` + `Wedding_1.xmp`. This is useful with several cameras or cards. It renames photos directly in the chosen folder; tick **Gather** to bring photos from subfolders into it and rename them too.
+- **2 · Split JPG / RAW** *(optional)*: moves the files into `JPG`, `HEIF` and `RAW` subfolders (`.xmp` files go with their RAW). Split by hand already? Any folder names work (e.g. `JPEG` and `NEF`); the app asks you to pick the folders if it isn't sure.
+- **Cull** *(you, outside the app)*: open the `JPG` folder in any photo viewer and delete the shots you don't want.
+- **3 · Clean up orphaned RAWs**: the RAWs of the deleted shots move to `_OrphanRawCleaner_Trash`.
+- **Afterwards:** check the result. Once you're sure, delete `_OrphanRawCleaner_Trash` yourself to free the space. This also deletes the history of changes, so nothing can be undone in the app after that.
 
 Supported: JPG, HEIF (HEIC/HEIF/HIF) and RAW from Sony (ARW), Canon (CR2, CR3), Nikon (NEF), Fujifilm (RAF), Panasonic (RW2), Olympus/OM System (ORF) and DNG.
 
@@ -44,8 +46,11 @@ Still, always keep a backup of your photos (for example, the memory card) before
 
 Free, for Windows 10/11 (64-bit):
 
-- **[Ko-fi](https://ko-fi.com/s/c990496a53)**: the easiest way. Click the download button; no payment needed.
-- **[GitHub Releases](https://github.com/kacperrogosz/orphan-raw-cleaner/releases/latest)**: the same files, with their checksums.
+1. Open the **[latest release](https://github.com/kacperrogosz/orphan-raw-cleaner/releases/latest)**.
+2. Scroll down to **Assets** and click **`Orphan-Raw-Cleaner-Setup-1.0.0.exe`** (the installer). It downloads like any other file.
+3. Open the downloaded file and follow the installer.
+
+Every release also lists `SHA256SUMS.txt`, the checksums of the files.
 
 Two versions:
 

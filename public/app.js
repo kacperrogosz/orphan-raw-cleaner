@@ -11,12 +11,12 @@ const BUG_REPORT_URL = 'https://github.com/kacperrogosz/orphan-raw-cleaner/issue
 const CONTACT_EMAIL = 'hello.krogosz@gmail.com';
 const FAQ_URL = 'https://github.com/kacperrogosz/orphan-raw-cleaner/blob/main/FAQ.md';
 // "Check for updates" only opens this page in the web browser; the app itself never goes online.
-// The Ko-fi product page (not GitHub), because most users aren't technical. Its description shows the latest version.
-// Keep in sync with the footer link in index.html.
-const UPDATES_URL = 'https://ko-fi.com/s/c990496a53';
-// "Leave a tip" only opens the author's Ko-fi page in the web browser. Never a pop-up or reminder.
-// Keep in sync with the footer link in index.html.
-const TIP_URL = 'https://ko-fi.com/kacperrogosz';
+// The GitHub repo page: its address never changes, and the README's first lines show the latest version
+// and a plain download link. Keep in sync with the footer link in index.html.
+const UPDATES_URL = 'https://github.com/kacperrogosz/orphan-raw-cleaner';
+// "Donate" only opens the author's Ko-fi page in the web browser. Never a pop-up or reminder.
+// Always "donate/donation", never "tip": the money supports the maintenance. Keep in sync with the footer link in index.html.
+const DONATE_URL = 'https://ko-fi.com/kacperrogosz';
 const TRASH_NAME = '_OrphanRawCleaner_Trash';
 const LIST_LIMIT = 300; // max file names shown in a list
 
@@ -117,7 +117,7 @@ const TRANSLATIONS = {
     'footer-about': 'About',
     'footer-updates': 'Check for updates',
     'footer-bug': 'Report a bug',
-    'footer-tip': 'Leave a tip',
+    'footer-donate': 'Donate',
     'report-title': 'Report a bug or share an idea',
     'report-text': 'Tell me what happened, or what you would like the app to do. Please include your app version (below). Never send your photos.',
     'report-email-label': 'Email',
@@ -159,7 +159,7 @@ const TRANSLATIONS = {
     'confirm-cleanup-title': 'Move orphaned RAWs to the trash folder?',
     'confirm-cleanup-text': "{count} RAW files have no JPG/HEIF with the same name and will be moved to \"{trash}\" inside this folder. Nothing is deleted. You can undo this.",
     'confirm-cleanup-text-some': "{count} of the {total} RAW files without a JPG/HEIF will be moved to \"{trash}\" inside this folder. Nothing is deleted. You can undo this.",
-    'confirm-cleanup-sidecars': '{n} .xmp sidecar files of these RAWs will be moved with them.',
+    'confirm-cleanup-sidecars': '{n} .xmp sidecar files will be moved with their RAWs.',
     'confirm-cleanup-ok': 'Move {count} files',
     'confirm-split-title': 'Move files into subfolders?',
     'confirm-split-text': "{count} files lying directly in this folder will be moved into the JPG, HEIF and RAW subfolders. You can undo this.",
@@ -208,12 +208,12 @@ const TRANSLATIONS = {
     // errors
     'err-FOLDER_EMPTY_PATH': "Type a folder path or click \"Choose folder…\".",
     'err-FOLDER_NOT_ABSOLUTE': 'Type the full path, starting with a drive letter (e.g. D:\\Photos\\Session).',
-    'err-FOLDER_NOT_FOUND': 'This folder does not exist.',
+    'err-FOLDER_NOT_FOUND': 'This folder does not exist. Choose the folder of one photo session.',
     'err-FOLDER_NOT_DIR': 'This path points to a file, not a folder.',
     'err-FOLDER_DRIVE_ROOT': 'A whole drive cannot be used. Choose the folder of one photo session.',
-    'err-FOLDER_SYSTEM_FOLDER': 'This is a system or program folder and cannot be used.',
+    'err-FOLDER_SYSTEM_FOLDER': 'This is a system or program folder and cannot be used. Choose the folder of one photo session.',
     'err-FOLDER_PROFILE_FOLDER': 'This is a main user folder (like Pictures or Desktop). Choose the folder of one photo session inside it.',
-    'err-FOLDER_INSIDE_TRASH': 'This folder is inside a trash folder and cannot be used.',
+    'err-FOLDER_INSIDE_TRASH': 'This folder is inside a trash folder and cannot be used. Choose the folder of one photo session.',
     'err-FOLDER_CODE_FOLDER': 'This folder contains program code or a software project ("{marker}"), not a photo shoot. Choose the folder of one shoot.',
     'err-FOLDER_PHOTO_CATALOG': 'This folder contains a photo catalog or library ("{marker}"). Renaming or moving files here would break the catalog\'s links to them. Choose a folder of photos without a catalog.',
     'err-FOLDER_NOT_CONFIRMED': "This folder doesn't look like one photo shoot. Tick \"I'm sure\" under the folder box first.",
@@ -233,7 +233,7 @@ const TRANSLATIONS = {
     'survey-MANY_SHOTS': '{n} shots',
     'survey-TOO_MANY_FILES': 'More than {n} files and folders (the check stopped there)',
     'err-BUSY': 'Another operation is still running. Please wait.',
-    'err-PLAN_EXPIRED': 'The analysis is out of date. Please click Analyze again.',
+    'err-PLAN_EXPIRED': 'The analysis is out of date. Please run the step again with its button above.',
     'err-PLAN_INVALID': 'Please run the analysis first.',
     'err-CONFIRMATION_MISMATCH': 'The confirmation did not match. Nothing was changed.',
     'err-CHANGED_SINCE_ANALYSIS': 'Files in the folder changed after the analysis. Nothing was changed. Please analyze again.',
@@ -243,11 +243,11 @@ const TRANSLATIONS = {
     'err-INVALID_PREFIX': 'The prefix may only contain letters, digits, spaces, "-", "_" and ".", and must start with a letter or digit.',
     'err-INVALID_START_NUMBER': 'The first number must be a whole number between 0 and 9999999.',
     'err-FAILED_AND_REVERTED': 'Renaming failed ({error}). All changes were reverted; your files have their original names.',
-    'err-FAILED_REVERT_INCOMPLETE': 'Renaming failed ({error}) and some files could not be reverted automatically. Use Undo again, and check the history.csv file in the trash folder.',
+    'err-FAILED_REVERT_INCOMPLETE': 'Renaming failed ({error}) and some files could not be reverted automatically. Click Undo, and check the history.csv file in the trash folder.',
     'err-TRASH_NOT_FOUND': "There is no trash folder in this folder yet.",
     'err-NOTHING_TO_UNDO': 'There is nothing to undo.',
-    'err-UNEXPECTED': 'Unexpected error: {message}',
-    'err-generic': 'Error: {code}',
+    'err-UNEXPECTED': 'Unexpected error ({message}). Please report it with "Report a bug" at the bottom of the window.',
+    'err-generic': 'Error ({code}). Please report it with "Report a bug" at the bottom of the window.',
 
     // log
     'log-theme-dark': 'Switched to dark theme.',
@@ -300,7 +300,7 @@ const TRANSLATIONS = {
     'confirm-left-out-shots#one': '1 unticked shot stays as it is.',
     'log-left-out#one': '1 unticked item was left as it is.',
     'confirm-cleanup-text#one': "1 RAW file has no JPG/HEIF with the same name and will be moved to \"{trash}\" inside this folder. Nothing is deleted. You can undo this.",
-    'confirm-cleanup-sidecars#one': '1 .xmp sidecar file will be moved with them.',
+    'confirm-cleanup-sidecars#one': '1 .xmp sidecar file will be moved with its RAW.',
     'confirm-cleanup-ok#one': 'Move 1 file',
     'confirm-split-text#one': "1 file lying directly in this folder will be moved into the JPG, HEIF and RAW subfolders. You can undo this.",
     'confirm-split-ok#one': 'Move 1 file',
@@ -422,7 +422,7 @@ const TRANSLATIONS = {
     'footer-about': 'O programie',
     'footer-updates': 'Sprawdź aktualizacje',
     'footer-bug': 'Zgłoś błąd',
-    'footer-tip': 'Zostaw napiwek',
+    'footer-donate': 'Wesprzyj',
     'report-title': 'Zgłoś błąd lub podziel się pomysłem',
     'report-text': 'Napisz, co się stało albo co program mógłby robić. Podaj wersję programu (poniżej). Nigdy nie wysyłaj swoich zdjęć.',
     'report-email-label': 'E-mail',
@@ -461,7 +461,7 @@ const TRANSLATIONS = {
     'confirm-cleanup-title': 'Przenieść osierocone RAW do folderu kosza?',
     'confirm-cleanup-text': "Plików RAW bez JPG/HEIF o tej samej nazwie: {count}. Zostaną przeniesione do folderu „{trash}” wewnątrz tego folderu. Nic nie zostanie skasowane. Tę operację można cofnąć.",
     'confirm-cleanup-text-some': "Z {total} plików RAW bez JPG/HEIF zostanie przeniesionych {count} do folderu „{trash}” wewnątrz tego folderu. Nic nie zostanie skasowane. Tę operację można cofnąć.",
-    'confirm-cleanup-sidecars': 'Razem z nimi zostaną przeniesione ich pliki .xmp: {n}.',
+    'confirm-cleanup-sidecars': 'Pliki .xmp, które zostaną przeniesione razem ze swoimi plikami RAW: {n}.',
     'confirm-cleanup-ok': 'Przenieś pliki ({count})',
     'confirm-split-title': 'Przenieść pliki do podfolderów?',
     'confirm-split-text': "Plików leżących bezpośrednio w tym folderze: {count}. Zostaną przeniesione do podfolderów JPG, HEIF i RAW. Tę operację można cofnąć.",
@@ -502,17 +502,17 @@ const TRANSLATIONS = {
     'confirm-cleanup-folders': 'Folder RAW: „{raw}”. Porównanie z: „{jpg}”.',
     'split-already': 'Już rozdzielone',
     'split-already-detail': 'Foldery: {folders}',
-    'block-NO_KEEPERS': '⛔ Folder JPG/HEIF jest pusty. Każdy RAW wyglądałby na osierocony, więc czyszczenie jest zablokowane. Upewnij się, że pliki JPG są na miejscu (i w pełni zsynchronizowane).',
+    'block-NO_KEEPERS': '⛔ Folder JPG/HEIF jest pusty. Każdy RAW wyglądałby na osierocony, więc Sprzątanie jest zablokowane. Upewnij się, że pliki JPG są na miejscu (i w pełni zsynchronizowane).',
     'block-NAME_CONFLICTS': '⛔ Niektóre pliki już istnieją w folderach docelowych, więc nic nie zostanie przeniesione:',
 
     'err-FOLDER_EMPTY_PATH': "Wpisz ścieżkę folderu lub kliknij „Wybierz folder…”.",
     'err-FOLDER_NOT_ABSOLUTE': 'Wpisz pełną ścieżkę zaczynającą się od litery dysku (np. D:\\Zdjęcia\\Sesja).',
-    'err-FOLDER_NOT_FOUND': 'Ten folder nie istnieje.',
+    'err-FOLDER_NOT_FOUND': 'Ten folder nie istnieje. Wybierz folder jednej sesji zdjęciowej.',
     'err-FOLDER_NOT_DIR': 'Ta ścieżka prowadzi do pliku, a nie do folderu.',
     'err-FOLDER_DRIVE_ROOT': 'Nie można użyć całego dysku. Wybierz folder jednej sesji zdjęciowej.',
-    'err-FOLDER_SYSTEM_FOLDER': 'To folder systemowy lub folder programu i nie można go użyć.',
+    'err-FOLDER_SYSTEM_FOLDER': 'To folder systemowy lub folder programu i nie można go użyć. Wybierz folder jednej sesji zdjęciowej.',
     'err-FOLDER_PROFILE_FOLDER': 'To główny folder użytkownika (np. Obrazy lub Pulpit). Wybierz znajdujący się w nim folder jednej sesji.',
-    'err-FOLDER_INSIDE_TRASH': 'Ten folder znajduje się w folderze kosza i nie można go użyć.',
+    'err-FOLDER_INSIDE_TRASH': 'Ten folder znajduje się w folderze kosza i nie można go użyć. Wybierz folder jednej sesji zdjęciowej.',
     'err-FOLDER_CODE_FOLDER': 'Ten folder zawiera kod programu lub projekt („{marker}”), a nie sesję zdjęciową. Wybierz folder jednej sesji.',
     'err-FOLDER_PHOTO_CATALOG': 'Ten folder zawiera katalog lub bibliotekę zdjęć („{marker}”). Zmiana nazw lub przenoszenie plików zerwałoby ich powiązania w katalogu. Wybierz folder ze zdjęciami bez katalogu.',
     'err-FOLDER_NOT_CONFIRMED': 'Ten folder nie wygląda na jedną sesję. Najpierw zaznacz „Mam pewność” pod polem folderu.',
@@ -532,7 +532,7 @@ const TRANSLATIONS = {
     'survey-MANY_SHOTS': 'Zdjęcia: {n}',
     'survey-TOO_MANY_FILES': 'Ponad {n} plików i folderów (sprawdzanie zatrzymało się na tej liczbie)',
     'err-BUSY': 'Inna operacja wciąż trwa. Poczekaj chwilę.',
-    'err-PLAN_EXPIRED': 'Analiza jest nieaktualna. Kliknij ponownie Analizuj.',
+    'err-PLAN_EXPIRED': 'Analiza jest nieaktualna. Uruchom ten krok ponownie przyciskiem powyżej.',
     'err-PLAN_INVALID': 'Najpierw wykonaj analizę.',
     'err-CONFIRMATION_MISMATCH': 'Potwierdzenie się nie zgadza. Nic nie zostało zmienione.',
     'err-CHANGED_SINCE_ANALYSIS': 'Pliki w folderze zmieniły się po analizie. Nic nie zostało zmienione. Wykonaj analizę ponownie.',
@@ -542,11 +542,11 @@ const TRANSLATIONS = {
     'err-INVALID_PREFIX': 'Prefiks może zawierać tylko litery, cyfry, spacje oraz „-”, „_” i „.” i musi zaczynać się od litery lub cyfry.',
     'err-INVALID_START_NUMBER': 'Pierwszy numer musi być liczbą całkowitą od 0 do 9999999.',
     'err-FAILED_AND_REVERTED': 'Zmiana nazw nie powiodła się ({error}). Wszystkie zmiany zostały cofnięte, pliki mają swoje pierwotne nazwy.',
-    'err-FAILED_REVERT_INCOMPLETE': 'Zmiana nazw nie powiodła się ({error}) i części plików nie udało się automatycznie przywrócić. Użyj ponownie przycisku Cofnij i sprawdź plik history.csv w folderze kosza.',
+    'err-FAILED_REVERT_INCOMPLETE': 'Zmiana nazw nie powiodła się ({error}) i części plików nie udało się automatycznie przywrócić. Kliknij Cofnij i sprawdź plik history.csv w folderze kosza.',
     'err-TRASH_NOT_FOUND': "W tym folderze nie ma jeszcze folderu kosza.",
     'err-NOTHING_TO_UNDO': 'Nie ma nic do cofnięcia.',
-    'err-UNEXPECTED': 'Nieoczekiwany błąd: {message}',
-    'err-generic': 'Błąd: {code}',
+    'err-UNEXPECTED': 'Nieoczekiwany błąd ({message}). Zgłoś go przez „Zgłoś błąd” na dole okna.',
+    'err-generic': 'Błąd ({code}). Zgłoś go przez „Zgłoś błąd” na dole okna.',
 
     'log-theme-dark': 'Przełączono na motyw ciemny.',
     'log-theme-light': 'Przełączono na motyw jasny.',
@@ -1699,10 +1699,10 @@ function getAboutModalContent(lang) {
       <p>Cofanie, katalogi, awarie, foldery w chmurze, ostrzeżenie Windows i więcej: <a href="${FAQ_URL}" target="_blank" rel="noopener">przeczytaj FAQ</a> (po angielsku).</p>
 
       <h4>Aktualizacje</h4>
-      <p>Program nigdy sam nie sprawdza aktualizacji, bo nigdy nie łączy się z internetem. To obietnica, która chroni Twoją prywatność. Twoja wersja jest podana na dole okna. <a href="${UPDATES_URL}" target="_blank" rel="noopener">Sprawdź najnowszą wersję na Ko-fi</a> (strona otworzy się w przeglądarce). Jeśli jest nowsza, pobierz ją tak jak za pierwszym razem (za darmo) i zainstaluj na starą. Twoje ustawienia zostaną.</p>
+      <p>Program nigdy sam nie sprawdza aktualizacji, bo nigdy nie łączy się z internetem. To obietnica, która chroni Twoją prywatność. Twoja wersja jest podana na dole okna. <a href="${UPDATES_URL}" target="_blank" rel="noopener">Sprawdź najnowszą wersję na GitHubie</a> (strona otworzy się w przeglądarce; najnowsza wersja jest podana na górze strony). Jeśli jest nowsza, pobierz ją tak jak za pierwszym razem (za darmo) i zainstaluj na starą. Twoje ustawienia zostaną.</p>
 
       <h4>Wsparcie</h4>
-      <p>Program jest darmowy i taki zostanie. Jeśli oszczędza Ci czas, możesz <a href="${TIP_URL}" target="_blank" rel="noopener">zostawić napiwek na Ko-fi</a> (strona otworzy się w przeglądarce). Dziękuję!</p>
+      <p>Program jest darmowy i taki zostanie. Jeśli oszczędza Ci czas, możesz <a href="${DONATE_URL}" target="_blank" rel="noopener">wesprzeć jego utrzymanie darowizną na Ko-fi</a> (strona otworzy się w przeglądarce). Dziękuję!</p>
 
       <h4>O autorze</h4>
       <p>Autor: Kacper Rogósz. Stworzyłem ten program na własny użytek, do porządkowania moich sesji zdjęciowych. Nie jestem zawodowym programistą. Program powstał przy pomocy asystentów AI do programowania. Udostępniam go za darmo z nadzieją, że przyda się innym fotografom. Program jest dostarczany „tak jak jest”, bez żadnej gwarancji (licencja MIT). Korzystasz z niego na własną odpowiedzialność.</p>
@@ -1744,10 +1744,10 @@ function getAboutModalContent(lang) {
     <p>Undo, catalogs, crashes, cloud folders, the Windows warning and more: <a href="${FAQ_URL}" target="_blank" rel="noopener">read the FAQ</a>.</p>
 
     <h4>Updates</h4>
-    <p>The app never checks for updates by itself, because it never connects to the internet. This is a promise, to protect your privacy. Your version is shown at the bottom of the window. <a href="${UPDATES_URL}" target="_blank" rel="noopener">See the latest version on Ko-fi</a> (opens in your web browser). If it's newer, download it the same way as the first time (it's free) and install it over the old one. Your settings stay.</p>
+    <p>The app never checks for updates by itself, because it never connects to the internet. This is a promise, to protect your privacy. Your version is shown at the bottom of the window. <a href="${UPDATES_URL}" target="_blank" rel="noopener">See the latest version on GitHub</a> (opens in your web browser; the latest version is shown at the top of the page). If it's newer, download it the same way as the first time (it's free) and install it over the old one. Your settings stay.</p>
 
     <h4>Support</h4>
-    <p>The app is free and will stay free. If it saves you time, you can <a href="${TIP_URL}" target="_blank" rel="noopener">leave a tip on Ko-fi</a> (opens in your web browser). Thank you!</p>
+    <p>The app is free and will stay free. If it saves you time, you can <a href="${DONATE_URL}" target="_blank" rel="noopener">support its maintenance with a donation on Ko-fi</a> (opens in your web browser). Thank you!</p>
 
     <h4>About the author</h4>
     <p>Made by Kacper Rogósz. I built this tool for my own photo sessions. I'm not a professional programmer, and I made it with the help of AI coding assistants. I'm sharing it for free in the hope that it helps other photographers. The software is provided "as is", without warranty of any kind (MIT License). You use it at your own risk.</p>

@@ -93,10 +93,10 @@ JPG, HEIF (HEIC, HEIF, HIF), and RAW from Sony (ARW), Canon (CR2, CR3), Nikon (N
 ## Download, install and privacy
 
 ### Does the app connect to the internet or collect data?
-No. It works completely offline, has no account, no ads, no tracking and no update check, and it doesn't open any network connection. Links you click (the FAQ, **Check for updates**, **Leave a tip**, **Report on GitHub**) open in your web browser, and the email link opens your email program. The app remembers only your language, light/dark choice and the last folder you opened, in your Windows user profile.
+No. It works completely offline, has no account, no ads, no tracking and no update check, and it doesn't open any network connection. Links you click (the FAQ, **Check for updates**, **Donate**, **Report on GitHub**) open in your web browser, and the email link opens your email program. The app remembers only your language, light/dark choice and the last folder you opened, in your Windows user profile.
 
 ### Windows says "Windows protected your PC". Is it a virus?
-No. Windows shows this for new apps that aren't code-signed yet (signing certificates are expensive; free signing for open-source projects is planned). Click **More info**, check that the app name is Orphan Raw Cleaner, then click **Run anyway**. Download the app only from the Ko-fi page or GitHub Releases.
+No. Windows shows this for new apps that aren't code-signed yet (signing certificates are expensive; free signing for open-source projects is planned). Click **More info**, check that the app name is Orphan Raw Cleaner, then click **Run anyway**. Download the app only from its GitHub Releases page.
 
 ### How can I check that my download is genuine?
 Each release lists a SHA-256 checksum for every file. In your Downloads folder, open PowerShell and run `Get-FileHash ".\<file name>.exe"`. The result must match the checksum on the release page. The source code is public, so anyone can check what the app does.
@@ -111,14 +111,14 @@ Both are the same app.
 No. Uninstalling removes only the app. Your photos, the `JPG`/`RAW` folders and any `_OrphanRawCleaner_Trash` folders stay where they are.
 
 ### How do I get updates?
-The app never checks for updates by itself, because it never connects to the internet. This is a promise, to protect your privacy. Click **Check for updates** at the bottom of the window: it opens the app's Ko-fi page in your web browser, which shows the latest version, so you can compare it with yours (shown next to the app name). If it's newer, download it the same way as the first time (it's free). On GitHub, use **Watch → Custom → Releases**. To update, install the new version over the old one.
+The app never checks for updates by itself, because it never connects to the internet. This is a promise, to protect your privacy. Click **Check for updates** at the bottom of the window: it opens the app's GitHub page in your web browser. The latest version is shown at the top of that page, so you can compare it with yours (shown next to the app name). If it's newer, download it the same way as the first time (it's free). On GitHub, use **Watch → Custom → Releases**. To update, install the new version over the old one.
 
 ---
 
 ## Other questions
 
 ### Is it really free? Who made it?
-Yes. It's free and open source (MIT license). If it saves you time, you can leave a tip on Ko-fi (the **Leave a tip** link at the bottom of the app window), but you never have to. It was made by Kacper Rogósz, a photographer, for his own shoots. He isn't a professional programmer and built it with the help of AI coding assistants. That's why safety comes first: automated tests check the safety rules above, and the app was also tested on a copy of a real photo session.
+Yes. It's free and open source (MIT license). If it saves you time, you can support its maintenance with a donation on Ko-fi (the **Donate** link at the bottom of the app window), but you never have to. It was made by Kacper Rogósz, a photographer, for his own shoots. He isn't a professional programmer and built it with the help of AI coding assistants. That's why safety comes first: automated tests check the safety rules above, and the app was also tested on a copy of a real photo session.
 
 ### Is there a Mac version?
 No, Windows 10 and 11 (64-bit) only.

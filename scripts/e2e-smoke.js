@@ -376,23 +376,23 @@ app.whenReady().then(async () => {
     check('footer About opens at the top', (await visible('info-modal')) && (await js('return document.getElementById("modal-body-content").scrollTop')) === 0);
     await js('document.getElementById("btn-modal-close").click()');
 
-    // "Check for updates" only opens the Ko-fi product page in the external browser (the app never goes online itself).
+    // "Check for updates" only opens the GitHub repo page in the external browser (the app never goes online itself).
     await js('document.querySelector("a[data-i18n=footer-updates]").click()');
     await sleep(600);
-    check('update link opens the Ko-fi product page in the external browser, app window unchanged',
-      opened.includes('https://ko-fi.com/s/c990496a53') &&
+    check('update link opens the GitHub repo page in the external browser, app window unchanged',
+      opened.includes('https://github.com/kacperrogosz/orphan-raw-cleaner') && !opened.some(u => u.includes('ko-fi.com/s/')) &&
       wc.getURL() === urlBefore && BrowserWindow.getAllWindows().length === 1, JSON.stringify(opened));
-    check('About shows the Updates section with the Ko-fi product link (PL UI)', await js(
-      'const b = document.getElementById("modal-body-content"); return b.textContent.includes("Aktualizacje") && !!b.querySelector("a[href=\'https://ko-fi.com/s/c990496a53\']")'));
-    // "Leave a tip" only opens the author's Ko-fi page in the external browser; About has the same link under "Support".
-    check('footer tip link is labelled in Polish (PL UI)', (await text('link-tip')) === 'Zostaw napiwek', await text('link-tip'));
-    await js('document.getElementById("link-tip").click()');
+    check('About shows the Updates section with the GitHub repo link (PL UI)', await js(
+      'const b = document.getElementById("modal-body-content"); return b.textContent.includes("Aktualizacje") && b.textContent.includes("na GitHubie") && !!b.querySelector("a[href=\'https://github.com/kacperrogosz/orphan-raw-cleaner\']")'));
+    // "Donate" only opens the author's Ko-fi page in the external browser; About has the same link under "Support".
+    check('footer donate link is labelled in Polish (PL UI)', (await text('link-donate')) === 'Wesprzyj', await text('link-donate'));
+    await js('document.getElementById("link-donate").click()');
     await sleep(600);
-    check('tip link opens the Ko-fi page in the external browser, app window unchanged',
+    check('donate link opens the Ko-fi page in the external browser, app window unchanged',
       opened.includes('https://ko-fi.com/kacperrogosz') &&
       wc.getURL() === urlBefore && BrowserWindow.getAllWindows().length === 1, JSON.stringify(opened));
-    check('About shows the Support section with the Ko-fi tip link (PL UI)', await js(
-      'const b = document.getElementById("modal-body-content"); return b.textContent.includes("Wsparcie") && !!b.querySelector("a[href=\'https://ko-fi.com/kacperrogosz\']")'));
+    check('About shows the Support section with the Ko-fi donation link, no "tip" wording (PL UI)', await js(
+      'const b = document.getElementById("modal-body-content"); return b.textContent.includes("Wsparcie") && b.textContent.includes("darowizną") && !b.textContent.includes("napiw") && !!b.querySelector("a[href=\'https://ko-fi.com/kacperrogosz\']")'));
     // The contact email (for people without GitHub) is listed in About and opens the mail app; other mailto links don't.
     check('About lists the project email (PL UI)', await js(
       'const b = document.getElementById("modal-body-content"); return b.textContent.includes("hello.krogosz@gmail.com") && !!b.querySelector("a[href=\'mailto:hello.krogosz@gmail.com\']")'));
