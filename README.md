@@ -10,6 +10,8 @@
 
 A free Windows app for photographers who shoot RAW + JPG (or RAW + HEIF). Pick your best shots by deleting the ones you don't want from the light JPG files, in any photo viewer (photographers call this *culling*). The app then finds every RAW whose JPG is gone (an "orphaned" RAW) and moves it to a trash folder inside the shoot folder. **Nothing is ever deleted, and every step can be undone.**
 
+![Demo: Orphan Raw Cleaner finds the 14 RAWs whose JPG was deleted and moves them to a trash folder; the RAW folder then matches the JPG folder](docs/images/demo.gif)
+
 ![Orphan Raw Cleaner: choose a shoot folder, then Rename, Split and Clean up](docs/images/screenshot.png)
 
 ## How it works
