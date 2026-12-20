@@ -10,10 +10,10 @@ const BUG_REPORT_URL = 'https://github.com/kacperrogosz/orphan-raw-cleaner/issue
 // Contact for people without a GitHub account. main.js opens exactly this mailto link (nothing else but https).
 const CONTACT_EMAIL = 'hello.krogosz@gmail.com';
 const FAQ_URL = 'https://github.com/kacperrogosz/orphan-raw-cleaner/blob/main/FAQ.md';
-// "Check for updates" only opens this page in the web browser; the app itself never goes online.
-// The GitHub repo page: its address never changes, and the README's first lines show the latest version
-// and a plain download link. Keep in sync with the footer link in index.html.
-const UPDATES_URL = 'https://github.com/kacperrogosz/orphan-raw-cleaner';
+// "Check for updates" (L20) opens a small window with the version; its button only opens this page in the
+// web browser. The app itself never goes online. The website's download box shows the latest version
+// (easier for photographers than GitHub). Keep in sync with the button in index.html (#updates-website).
+const UPDATES_URL = 'https://kacperrogosz.github.io/orphan-raw-cleaner/#download';
 // "Donate" only opens the author's Ko-fi page in the web browser. Never a pop-up or reminder.
 // Always "donate/donation", never "tip": the money supports the maintenance. Keep in sync with the footer link in index.html.
 const DONATE_URL = 'https://ko-fi.com/kacperrogosz';
@@ -127,6 +127,11 @@ const TRANSLATIONS = {
     'report-email': 'Open email program',
     'report-github': 'Report on GitHub',
     'report-hint': 'If your email program doesn\'t open (for example when you use Gmail in a browser), copy the address and write from your usual email. GitHub needs a free account.',
+    'updates-title': 'Check for updates',
+    'updates-current': 'Your version',
+    'updates-text': 'The app doesn\'t update itself: it never connects to the internet (a privacy promise). Open the website and compare the latest version shown there with yours.',
+    'updates-open': 'Open website',
+    'updates-hint': 'The website opens in your web browser. If a newer version is there, download it and install it over this one. Your settings and your history of changes stay.',
     'modal-title': 'About Orphan Raw Cleaner',
     'cancel-btn': 'Cancel',
     'aria-lang': "Przełącz na polski",
@@ -432,6 +437,11 @@ const TRANSLATIONS = {
     'report-email': 'Otwórz program pocztowy',
     'report-github': 'Zgłoś na GitHubie',
     'report-hint': 'Jeśli program pocztowy się nie otworzy (np. gdy używasz Gmaila w przeglądarce), skopiuj adres i napisz ze swojej zwykłej poczty. GitHub wymaga darmowego konta.',
+    'updates-title': 'Sprawdź aktualizacje',
+    'updates-current': 'Twoja wersja',
+    'updates-text': 'Program sam się nie aktualizuje: nigdy nie łączy się z internetem (to obietnica prywatności). Otwórz stronę programu i porównaj podaną tam najnowszą wersję ze swoją.',
+    'updates-open': 'Otwórz stronę',
+    'updates-hint': 'Strona otworzy się w przeglądarce. Jeśli jest tam nowsza wersja, pobierz ją i zainstaluj na tę. Twoje ustawienia i historia zmian zostaną.',
     'modal-title': 'O programie Orphan Raw Cleaner',
     'cancel-btn': 'Anuluj',
     'aria-lang': "Switch to English",
@@ -1699,7 +1709,7 @@ function getAboutModalContent(lang) {
       <p>Cofanie, katalogi, awarie, foldery w chmurze, ostrzeżenie Windows i więcej: <a href="${FAQ_URL}" target="_blank" rel="noopener">przeczytaj FAQ</a> (po angielsku).</p>
 
       <h4>Aktualizacje</h4>
-      <p>Program nigdy sam nie sprawdza aktualizacji, bo nigdy nie łączy się z internetem. To obietnica, która chroni Twoją prywatność. Twoja wersja jest podana na dole okna. <a href="${UPDATES_URL}" target="_blank" rel="noopener">Sprawdź najnowszą wersję na GitHubie</a> (strona otworzy się w przeglądarce; najnowsza wersja jest podana na górze strony). Jeśli jest nowsza, pobierz ją tak jak za pierwszym razem (za darmo) i zainstaluj na starą. Twoje ustawienia zostaną.</p>
+      <p>Program nigdy sam nie sprawdza aktualizacji, bo nigdy nie łączy się z internetem. To obietnica, która chroni Twoją prywatność. Twoja wersja jest podana na dole okna. <a href="${UPDATES_URL}" target="_blank" rel="noopener">Sprawdź najnowszą wersję na stronie programu</a> (otworzy się w przeglądarce; najnowsza wersja jest podana przy przycisku pobierania). Jeśli jest nowsza, pobierz ją tak jak za pierwszym razem (za darmo) i zainstaluj na starą. Twoje ustawienia zostaną.</p>
 
       <h4>Wsparcie</h4>
       <p>Program jest darmowy i taki zostanie. Jeśli oszczędza Ci czas, możesz <a href="${DONATE_URL}" target="_blank" rel="noopener">wesprzeć jego utrzymanie darowizną na Ko-fi</a> (strona otworzy się w przeglądarce). Dziękuję!</p>
@@ -1744,7 +1754,7 @@ function getAboutModalContent(lang) {
     <p>Undo, catalogs, crashes, cloud folders, the Windows warning and more: <a href="${FAQ_URL}" target="_blank" rel="noopener">read the FAQ</a>.</p>
 
     <h4>Updates</h4>
-    <p>The app never checks for updates by itself, because it never connects to the internet. This is a promise, to protect your privacy. Your version is shown at the bottom of the window. <a href="${UPDATES_URL}" target="_blank" rel="noopener">See the latest version on GitHub</a> (opens in your web browser; the latest version is shown at the top of the page). If it's newer, download it the same way as the first time (it's free) and install it over the old one. Your settings stay.</p>
+    <p>The app never checks for updates by itself, because it never connects to the internet. This is a promise, to protect your privacy. Your version is shown at the bottom of the window. <a href="${UPDATES_URL}" target="_blank" rel="noopener">See the latest version on the website</a> (opens in your web browser; the latest version is shown next to the download button). If it's newer, download it the same way as the first time (it's free) and install it over the old one. Your settings stay.</p>
 
     <h4>Support</h4>
     <p>The app is free and will stay free. If it saves you time, you can <a href="${DONATE_URL}" target="_blank" rel="noopener">support its maintenance with a donation on Ko-fi</a> (opens in your web browser). Thank you!</p>
@@ -1766,7 +1776,7 @@ function applyLanguage() {
   langBtn.lang = lang === 'pl' ? 'en' : 'pl';
   langBtn.setAttribute('aria-label', t('aria-lang'));
   langBtn.title = t('aria-lang');
-  for (const [id, key] of [['btn-theme-toggle', 'aria-theme'], ['btn-info-toggle', 'aria-about'], ['btn-modal-close', 'aria-close'], ['btn-confirm-close', 'aria-close']]) {
+  for (const [id, key] of [['btn-theme-toggle', 'aria-theme'], ['btn-info-toggle', 'aria-about'], ['btn-modal-close', 'aria-close'], ['btn-confirm-close', 'aria-close'], ['btn-report-close', 'aria-close'], ['btn-updates-close', 'aria-close']]) {
     $(id).setAttribute('aria-label', t(key));
     $(id).title = t(key);
   }
@@ -1904,6 +1914,33 @@ function initReport() {
   });
 }
 
+/** "Check for updates" (L20): a small window with the version and a button that opens the website. */
+function initUpdates() {
+  const modal = $('updates-modal');
+  let returnFocus = null;
+  const open = e => {
+    e.preventDefault();
+    returnFocus = document.activeElement;
+    modal.style.display = 'flex';
+    $('updates-website').focus();
+  };
+  const close = () => {
+    if (modal.style.display === 'none') return;
+    modal.style.display = 'none';
+    if (returnFocus && returnFocus.focus) returnFocus.focus({ preventScroll: true });
+  };
+  $('btn-updates').addEventListener('click', open);
+  $('btn-updates-close').addEventListener('click', close);
+  // The website opens outside the app (main.js), then the window closes.
+  $('updates-website').addEventListener('click', () => setTimeout(close, 0));
+  modal.addEventListener('click', e => { if (e.target === modal) close(); });
+  window.addEventListener('keydown', e => {
+    if (modal.style.display === 'none') return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'Tab') trapFocus(e, modal);
+  });
+}
+
 function initFolds() {
   $('btn-rename-setup').addEventListener('click', () => {
     $('card-rename').classList.toggle('folded');
@@ -1920,6 +1957,7 @@ async function init() {
   initTheme();
   initAbout();
   initReport();
+  initUpdates();
   initFolds();
 
   if (!window.api) {
@@ -1932,6 +1970,7 @@ async function init() {
   if (info && info.ok) {
     $('app-version').textContent = 'v' + info.version;
     $('report-version').textContent = info.version;
+    $('updates-version').textContent = info.version;
   }
 
   $('btn-select-folder').addEventListener('click', selectFolder);

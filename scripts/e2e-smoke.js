@@ -376,14 +376,23 @@ app.whenReady().then(async () => {
     check('footer About opens at the top', (await visible('info-modal')) && (await js('return document.getElementById("modal-body-content").scrollTop')) === 0);
     await js('document.getElementById("btn-modal-close").click()');
 
-    // "Check for updates" only opens the GitHub repo page in the external browser (the app never goes online itself).
-    await js('document.querySelector("a[data-i18n=footer-updates]").click()');
+    // L20: "Check for updates" opens a small window (version + note); only its button opens the website
+    // in the external browser (the app never goes online itself).
+    const SITE = 'https://kacperrogosz.github.io/orphan-raw-cleaner/#download';
+    const openedBefore = opened.length;
+    await js('document.getElementById("btn-updates").click()');
+    await sleep(300);
+    check('"Check for updates" opens a window with the version and nothing opens in the browser yet',
+      (await visible('updates-modal')) && (await text('updates-version')) === app.getVersion() &&
+      (await text('updates-website')) === 'Otwórz stronę' && opened.length === openedBefore, await text('updates-version'));
+    await shot('09c-updates');
+    await js('document.getElementById("updates-website").click()');
     await sleep(600);
-    check('update link opens the GitHub repo page in the external browser, app window unchanged',
-      opened.includes('https://github.com/kacperrogosz/orphan-raw-cleaner') && !opened.some(u => u.includes('ko-fi.com/s/')) &&
+    check('updates window: "Open website" opens the website in the external browser, app window unchanged, the window closes',
+      opened.includes(SITE) && !(await visible('updates-modal')) &&
       wc.getURL() === urlBefore && BrowserWindow.getAllWindows().length === 1, JSON.stringify(opened));
-    check('About shows the Updates section with the GitHub repo link (PL UI)', await js(
-      'const b = document.getElementById("modal-body-content"); return b.textContent.includes("Aktualizacje") && b.textContent.includes("na GitHubie") && !!b.querySelector("a[href=\'https://github.com/kacperrogosz/orphan-raw-cleaner\']")'));
+    check('About shows the Updates section with the website link (PL UI)', await js(
+      'const b = document.getElementById("modal-body-content"); return b.textContent.includes("Aktualizacje") && b.textContent.includes("na stronie programu") && !!b.querySelector("a[href=\'' + SITE + '\']")'));
     // "Donate" only opens the author's Ko-fi page in the external browser; About has the same link under "Support".
     check('footer donate link is labelled in Polish (PL UI)', (await text('link-donate')) === 'Wesprzyj', await text('link-donate'));
     await js('document.getElementById("link-donate").click()');

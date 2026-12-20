@@ -472,6 +472,7 @@ input[type="radio"]:focus-visible {
 .report-hint { color: var(--text-muted); font-size: 0.85rem; }
 .report-details { display: grid; grid-template-columns: auto 1fr auto; gap: 0.5rem 0.75rem; align-items: center; margin: 0.75rem 0 0.25rem; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; }
 .report-label { color: var(--text-muted); font-size: 0.85rem; }
+.updates-details { grid-template-columns: auto 1fr; margin-top: 0; margin-bottom: 1rem; }
 .report-details code { user-select: all; color: var(--text-main); word-break: break-all; }
 .history-hint { color: var(--text-muted); font-size: 0.85rem; margin: 0.25rem 0 0.75rem; }
 .history-list { display: flex; flex-direction: column; gap: 0.5rem; }

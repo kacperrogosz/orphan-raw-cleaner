@@ -111,7 +111,7 @@ Both are the same app.
 No. Uninstalling removes only the app. Your photos, the `JPG`/`RAW` folders and any `_OrphanRawCleaner_Trash` folders stay where they are.
 
 ### How do I get updates?
-The app never checks for updates by itself, because it never connects to the internet. This is a promise, to protect your privacy. Click **Check for updates** at the bottom of the window: it opens the app's GitHub page in your web browser. The latest version is shown at the top of that page, so you can compare it with yours (shown next to the app name). If it's newer, download it the same way as the first time (it's free). On GitHub, use **Watch → Custom → Releases**. To update, install the new version over the old one.
+The app never checks for updates by itself, because it never connects to the internet. This is a promise, to protect your privacy. Click **Check for updates** at the bottom of the window: a small window shows your version, and its **Open website** button opens the app's website in your web browser, where the latest version is shown next to the download button. (In version 1.0.0 the link opens the app's GitHub page instead; the latest version is shown at the top of that page.) If it's newer, download it the same way as the first time (it's free). On GitHub, use **Watch → Custom → Releases**. To update, install the new version over the old one.
 
 ---
 
