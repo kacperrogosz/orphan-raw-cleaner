@@ -251,8 +251,12 @@ body.folder-ready .console-card { display: block; }
   padding: 0.1rem 0.6rem;
 }
 
-/* Rename: the options stay folded until "Set up…" */
-#card-rename.folded .rename-options { display: none; }
+/* L21: a folded step shows only its header. Rename starts folded until "Set up…"; Split and Clean up
+   fold with "Hide results" under their button. */
+.op-card.folded > .op-body { display: none; }
+.step-side { display: flex; flex-direction: column; gap: 0.4rem; }
+.fold-btn { align-self: center; font-size: 0.875rem; font-weight: 600; text-decoration: none; }
+.fold-btn:hover { text-decoration: underline; }
 .rename-options { display: flex; flex-direction: column; gap: 1rem; }
 
 /* Culling: its own row between steps 2 and 3 */

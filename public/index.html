@@ -134,10 +134,10 @@
         <p class="op-desc" data-i18n="rename-desc"></p>
         <a href="#" class="how-link" data-section="rename" data-i18n="how-link">How it works</a>
         <div class="step-side">
-          <button id="btn-rename-setup" class="btn btn-secondary" aria-expanded="false" aria-controls="rename-options" data-i18n="rename-setup-btn">Set up…</button>
+          <button id="btn-rename-setup" class="btn btn-secondary" aria-expanded="false" aria-controls="rename-body" data-i18n="rename-setup-btn">Set up…</button>
         </div>
 
-        <div class="op-body">
+        <div class="op-body" id="rename-body">
           <div class="rename-options" id="rename-options">
             <div class="form-row-2">
               <div class="form-group">
@@ -195,6 +195,8 @@
         <a href="#" class="how-link" data-section="split" data-i18n="how-link">How it works</a>
         <div class="step-side">
           <button id="btn-analyze-split" class="btn btn-secondary btn-block" disabled data-i18n="analyze-btn">Analyze</button>
+          <!-- L21: fold the step's results away (shown only when there are results) -->
+          <button id="btn-fold-split" class="link-btn fold-btn" aria-controls="split-body" aria-expanded="true" style="display: none;"></button>
           <!-- U20: shown instead of Analyze when JPG and RAW folders exist and no photo lies loose -->
           <div id="split-already" class="already-split" role="status" style="display: none;">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
@@ -205,7 +207,7 @@
           </div>
         </div>
 
-        <div class="op-body">
+        <div class="op-body" id="split-body">
           <div id="split-results" class="results-panel" style="display: none;">
             <div class="stat-row"><span class="stat-label" data-i18n="stat-jpg">JPG files:</span><span class="stat-val" id="split-jpg-count">0</span></div>
             <div class="stat-row"><span class="stat-label" data-i18n="stat-heif">HEIF files:</span><span class="stat-val" id="split-heif-count">0</span></div>
@@ -237,9 +239,10 @@
         <a href="#" class="how-link" data-section="cleanup" data-i18n="how-link">How it works</a>
         <div class="step-side">
           <button id="btn-analyze-cleanup" class="btn btn-primary btn-block" disabled data-i18n="cleanup-analyze-btn">Find orphaned RAWs</button>
+          <button id="btn-fold-cleanup" class="link-btn fold-btn" aria-controls="cleanup-body" aria-expanded="true" style="display: none;"></button>
         </div>
 
-        <div class="op-body">
+        <div class="op-body" id="cleanup-body">
           <div id="cleanup-results" class="results-panel" style="display: none;">
             <div class="stat-row"><span class="stat-label" data-i18n="stat-active-jpg">JPGs kept:</span><span class="stat-val" id="cleanup-jpg-count">0</span></div>
             <div class="stat-row"><span class="stat-label" data-i18n="stat-all-raw">RAW files:</span><span class="stat-val" id="cleanup-arw-count">0</span></div>

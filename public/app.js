@@ -45,7 +45,10 @@ const TRANSLATIONS = {
     'optional-tag': "Optional",
     'how-link': "How it works",
     'rename-setup-btn': "Set up…",
-    'rename-hide-btn': "Hide options",
+    'rename-hide-btn': "Hide",
+    'rename-show-btn': "Show",
+    'fold-hide': "Hide results",
+    'fold-show': "Show results",
     'rename-desc': "Gives every photo a clear numbered name, like Wedding_1.",
     'rename-prefix-label': 'Name prefix',
     'rename-prefix-placeholder': 'e.g. Wedding',
@@ -373,7 +376,10 @@ const TRANSLATIONS = {
     'optional-tag': "Opcjonalnie",
     'how-link': "Jak to działa",
     'rename-setup-btn': "Ustaw…",
-    'rename-hide-btn': "Ukryj opcje",
+    'rename-hide-btn': "Ukryj",
+    'rename-show-btn': "Pokaż",
+    'fold-hide': "Ukryj wyniki",
+    'fold-show': "Pokaż wyniki",
     'rename-desc': "Nadaje każdemu zdjęciu czytelną nazwę z numerem, np. Ślub_1.",
     'rename-prefix-label': 'Prefiks nazwy',
     'rename-prefix-placeholder': 'np. Ślub',
@@ -709,6 +715,7 @@ function log(message, type = 'info') {
 /** kind: success | error | warning | info | working. The first line is shown in bold. */
 function setStatus(id, kind, lines, extraNodes = []) {
   const box = $(id);
+  unfold(box);
   box.innerHTML = '';
   box.className = 'status-box ' + kind;
   if (kind === 'working') box.appendChild(el('span', { cls: 'spinner' }));
@@ -730,12 +737,40 @@ function clearStatus(...ids) {
   markOutputs();
 }
 
-/** A step card gets a divider above its results only when something is shown there. */
+/** Results, notices, a message or a button in a step's body (Rename's own options don't count). */
+function hasResults(card) {
+  return [...card.querySelector('.op-body').children].some(c =>
+    !c.classList.contains('rename-options') && c.style.display !== 'none' && (c.childElementCount > 0 || c.textContent.trim() !== ''));
+}
+
+/**
+ * A step card gets a divider above its results only when something is shown there. L21: every step can
+ * be folded to its header; the fold button says what it will do, and appears only when there is
+ * something to fold (Rename's "Set up…" / "Hide" button always folds the whole step).
+ */
 function markOutputs() {
   document.querySelectorAll('.op-card').forEach(card => {
     const body = card.querySelector('.op-body');
+    const folded = card.classList.contains('folded');
     card.classList.toggle('has-output', [...body.children].some(c => c.offsetParent !== null));
+    const results = hasResults(card);
+    const fold = card.querySelector('.fold-btn');
+    if (fold) {
+      show(fold, results, 'inline-block');
+      fold.textContent = t(folded ? 'fold-show' : 'fold-hide');
+      fold.setAttribute('aria-expanded', String(!folded));
+    }
+    if (card.id === 'card-rename') {
+      $('btn-rename-setup').textContent = t(!folded ? 'rename-hide-btn' : results ? 'rename-show-btn' : 'rename-setup-btn');
+      $('btn-rename-setup').setAttribute('aria-expanded', String(!folded));
+    }
   });
+}
+
+/** L21: new results or a message always show, even if the user folded the step earlier. */
+function unfold(node) {
+  const card = node && node.closest('.op-card');
+  if (card) card.classList.remove('folded');
 }
 
 /** Shows an error both in the log and in the given status box. */
@@ -1429,6 +1464,7 @@ async function executeRename() {
 // STEP 2: SPLIT
 // -------------------------------------------------------------------------------------
 async function analyzeSplit() {
+  unfold($('card-split'));
   resetResults();
   log(t('log-analyze-start'), 'system');
   const res = await call(() => window.api.analyzeSplit(state.folder), { button: $('btn-analyze-split'), statusId: 'split-status' });
@@ -1500,6 +1536,7 @@ async function executeSplit() {
 // STEP 3: CLEANUP
 // -------------------------------------------------------------------------------------
 async function analyzeCleanup() {
+  unfold($('card-cleanup'));
   resetResults();
   log(t('log-analyze-start'), 'system');
   // The user's own folder pick (U19) is reused until another session folder is chosen.
@@ -1858,11 +1895,9 @@ function applyLanguage() {
   renderHistory();
 }
 
-/** Texts of the two fold/unfold buttons follow their state. */
+/** Texts of the fold/unfold buttons follow their state (set in markOutputs). */
 function syncToggles() {
-  const renameFolded = $('card-rename').classList.contains('folded');
-  $('btn-rename-setup').textContent = t(renameFolded ? 'rename-setup-btn' : 'rename-hide-btn');
-  $('btn-rename-setup').setAttribute('aria-expanded', String(!renameFolded));
+  markOutputs();
 }
 
 function initLanguage() {
@@ -2006,11 +2041,12 @@ function initUpdates() {
 }
 
 function initFolds() {
-  $('btn-rename-setup').addEventListener('click', () => {
-    $('card-rename').classList.toggle('folded');
-    syncToggles();
-    markOutputs();
-  });
+  for (const id of ['btn-rename-setup', 'btn-fold-split', 'btn-fold-cleanup']) {
+    $(id).addEventListener('click', e => {
+      e.currentTarget.closest('.op-card').classList.toggle('folded');
+      markOutputs();
+    });
+  }
 }
 
 // -------------------------------------------------------------------------------------

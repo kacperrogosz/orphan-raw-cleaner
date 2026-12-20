@@ -146,6 +146,13 @@ app.whenReady().then(async () => {
     check('A19: without Gather, rename analysis counts only the 5 shots in this folder', (await text('rename-total-groups')) === '5');
     check('A19: the notice says the 10 photos in "card2" are left as they are and how to include them',
       (await text('rename-notices')).includes('10 photos in subfolders (card2) are left as they are') && (await text('rename-notices')).includes('Gather'));
+    // L21: "Hide" folds the whole Rename step (options, counts, list); "Show" brings it back unchanged.
+    check('L21: Rename with results: the button says "Hide"', (await text('btn-rename-setup')) === 'Hide');
+    await click('btn-rename-setup');
+    check('L21: "Hide" folds the whole Rename step, results included, and the button says "Show"',
+      !(await shown('#rename-prefix')) && !(await shown('#rename-results')) && !(await shown('#rename-notices')) && (await text('btn-rename-setup')) === 'Show');
+    await click('btn-rename-setup');
+    check('L21: "Show" brings options and results back', (await shown('#rename-prefix')) && (await shown('#rename-results')) && (await text('rename-total-groups')) === '5');
     await js('const g = document.getElementById("rename-merge"); g.checked = true; g.dispatchEvent(new Event("change"))');
     await sleep(200);
     check('A19: changing Gather clears the old analysis', !(await visible('rename-results')) && !(await visible('btn-execute-rename')));
@@ -209,6 +216,15 @@ app.whenReady().then(async () => {
     await click('btn-analyze-cleanup');
     await shot('03-cleanup-analysis');
     check('cleanup finds 3 orphans', (await text('cleanup-orphaned-count')) === '3');
+    // L21: a step with results can be folded to its header and opened again.
+    check('L21: Clean up with results offers "Hide results"; Split without results offers none',
+      (await shown('#btn-fold-cleanup')) && (await text('btn-fold-cleanup')) === 'Hide results' && !(await shown('#btn-fold-split')));
+    await click('btn-fold-cleanup');
+    check('L21: "Hide results" folds Clean up to its header', !(await shown('#cleanup-results')) && !(await shown('#cleanup-review')) &&
+      (await shown('#btn-analyze-cleanup')) && (await text('btn-fold-cleanup')) === 'Show results');
+    await shot('03a-cleanup-folded');
+    await click('btn-fold-cleanup');
+    check('L21: "Show results" opens it again with the same results', (await shown('#cleanup-results')) && (await reviewRows('cleanup')) === 3);
     check('after finding orphans, red "Move" is the only strong button', await js('const f = document.getElementById("btn-analyze-cleanup"); return f.classList.contains("btn-secondary") && !f.classList.contains("btn-primary")'));
     // Review list: untick all -> "Move" locked; tick all -> unlocked; untick one -> the dialog counts 2
     check('cleanup: review list shows the 3 orphans, all ticked', (await reviewRows('cleanup')) === 3 && (await reviewCount('cleanup')) === '3 of 3 ticked');
