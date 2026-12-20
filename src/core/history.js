@@ -20,7 +20,7 @@
 const fs = require('fs').promises;
 const path = require('path');
 const { TRASH_DIR_NAME, HISTORY_JSON, HISTORY_CSV, LEGACY_HISTORY_JSON, LEGACY_HISTORY_CSV, SKIPPED_DIR_NAMES } = require('./constants');
-const { exists, safeMove, isDirectory, fromPosixRel, toPosixRel, isStrictlyInside, isInsideOrEqual, samePath } = require('./fsutil');
+const { exists, safeMove, isDirectory, fromPosixRel, toPosixRel, isStrictlyInside, isInsideOrEqual } = require('./fsutil');
 
 const APP_NAME = 'Orphan Raw Cleaner';
 let lastSequence = 0;
@@ -124,12 +124,12 @@ async function recordSizes(root, entries) {
 
 /**
  * Every file in the working folder by lower-case name, for finding moved files (A19). Includes
- * subfolders' own trash folders (a step there may have moved the file), but not this folder's
- * trash. Read-only.
+ * subfolders' own trash folders (a step there may have moved the file) and, since A23, this
+ * folder's own trash: a RAW that a newer step set aside there (for example a Clean up whose history
+ * file was deleted by hand) is then reported where it is, never as "not found". Read-only.
  */
 async function indexFilesByName(root) {
   const index = new Map();
-  const ownTrash = trashRoot(root);
   async function visit(dir) {
     let entries;
     try { entries = await fs.readdir(dir, { withFileTypes: true }); } catch (err) { return; }
@@ -137,7 +137,6 @@ async function indexFilesByName(root) {
       const full = path.join(dir, e.name);
       if (e.isSymbolicLink()) continue;
       if (e.isDirectory()) {
-        if (samePath(full, ownTrash)) continue;
         const lower = e.name.toLowerCase();
         if (SKIPPED_DIR_NAMES.has(lower) && lower !== TRASH_DIR_NAME.toLowerCase()) continue; // system folders
         await visit(full);
@@ -187,6 +186,41 @@ async function listHistory(root) {
   return items;
 }
 
+// The name createBatch gives a step's folder: <operation>_<date>_<time>, maybe with _2, _3…
+const BATCH_NAME = /^(rename|split|cleanup)_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}(_\d+)?$/;
+
+const RECORD_FILES = new Set([HISTORY_JSON, HISTORY_CSV, LEGACY_HISTORY_JSON, LEGACY_HISTORY_CSV].map(n => n.toLowerCase()));
+
+/** The user's files in a step's folder (its own record files, history.csv etc., not counted). */
+async function countFiles(dir) {
+  let n = 0;
+  let entries;
+  try { entries = await fs.readdir(dir, { withFileTypes: true }); } catch (err) { return 0; }
+  for (const e of entries) {
+    if (e.isSymbolicLink()) continue;
+    if (e.isDirectory()) n += await countFiles(path.join(dir, e.name));
+    else if (e.isFile() && !RECORD_FILES.has(e.name.toLowerCase())) n++;
+  }
+  return n;
+}
+
+/**
+ * L24: a step's folder in the trash whose history file is gone or unreadable (usually deleted by
+ * hand). Undo can't reverse that step, so the window says so, and how many files the folder still
+ * holds (for Clean up: the RAWs it set aside). Read-only, newest name first.
+ */
+async function findLostRecords(root) {
+  const dir = trashRoot(root);
+  if (!(await isDirectory(dir))) return [];
+  const known = new Set((await listHistory(root)).map(h => path.basename(h.batchDir).toLowerCase()));
+  const lost = [];
+  for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+    if (!entry.isDirectory() || !BATCH_NAME.test(entry.name) || known.has(entry.name.toLowerCase())) continue;
+    lost.push({ name: entry.name, operation: entry.name.split('_')[0], files: await countFiles(path.join(dir, entry.name)) });
+  }
+  return lost.sort((a, b) => (a.name < b.name ? 1 : -1));
+}
+
 function summarize(item) {
   if (!item) return null;
   const m = item.manifest;
@@ -234,6 +268,7 @@ async function undoLast(root, { appVersion, finishWhenOnlyMissing = false } = {}
   const dirEntries = manifest.entries.filter(e => e.type === 'dir');
   const problems = [];
   let restored = 0;
+  let alreadyHome = 0; // files that were found at their original place (never moved, or already back)
   const undoTag = `.orc-undo-${manifest.sequence}`;
 
   // Pass 1: move every file from wherever it is now to a unique temporary name next to it.
@@ -268,6 +303,7 @@ async function undoLast(root, { appVersion, finishWhenOnlyMissing = false } = {}
         e.state = 'restored'; // never moved, or already back
         delete e.error;
         delete e.foundAt;
+        alreadyHome++;
         continue;
       }
       // A19: before calling a file missing, look for it in the whole folder. A later step (for
@@ -350,7 +386,7 @@ async function undoLast(root, { appVersion, finishWhenOnlyMissing = false } = {}
   manifest.undoneAt = new Date().toISOString();
   manifest.undoneByVersion = appVersion || 'unknown';
   await writeManifest(batchDir, manifest);
-  return { ok: problems.length === 0, finished, code: problems.length ? 'UNDO_PARTIAL' : 'UNDONE', operation: manifest.operation, restored, problems, batchDir };
+  return { ok: problems.length === 0, finished, code: problems.length ? 'UNDO_PARTIAL' : 'UNDONE', operation: manifest.operation, restored, alreadyHome, problems, batchDir };
 }
 
 module.exports = {
@@ -362,6 +398,7 @@ module.exports = {
   writeManifest,
   newManifest,
   listHistory,
+  findLostRecords,
   getUndoable,
   getInterrupted,
   summarize,

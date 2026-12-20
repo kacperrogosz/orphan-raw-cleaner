@@ -201,7 +201,9 @@ handle('folder:check', async folderPath => {
   const layout = await splitLayout(root);
   // A19: another history above or below this folder locks the steps (Undo stays available).
   const nesting = await checkNesting(root);
-  return { ok: true, resolved: root, undoable, interrupted, layout, survey: { reasons: s.survey.reasons, stats: s.survey.stats }, sure: s.sure, nesting: nesting.ok ? null : nesting };
+  // L24: steps whose history file is gone (Undo can't reverse them; the window says so).
+  const lostRecords = await history.findLostRecords(root);
+  return { ok: true, resolved: root, undoable, interrupted, layout, survey: { reasons: s.survey.reasons, stats: s.survey.stats }, sure: s.sure, nesting: nesting.ok ? null : nesting, lostRecords };
 });
 
 handle('folder:confirmOneShoot', async ({ folderPath, sure }) => {
@@ -424,11 +426,16 @@ handle('history:openList', async ({ folderPath, batch }) => {
 handle('history:undo', async ({ folderPath, batch, confirmation }) => {
   const root = await requireFolder(folderPath);
   const undoable = history.summarize(await history.getUndoable(root));
-  if (!undoable || undoable.batch !== batch) throw new SafetyError('PLAN_EXPIRED');
+  if (!undoable || undoable.batch !== batch) {
+    // L24: say what happened instead of "out of date". Nothing is moved: the window reloads the
+    // history and shows which step Undo would reverse now.
+    const stillListed = (await history.listHistory(root)).some(h => h.manifest.batch === batch);
+    throw new SafetyError(stillListed ? 'HISTORY_CHANGED' : 'HISTORY_GONE');
+  }
   if (confirmation !== true) throw new SafetyError('CONFIRMATION_MISMATCH');
   clearPlans();
   const result = await history.undoLast(root, { appVersion: appVersion(), finishWhenOnlyMissing: true });
-  return { ok: true, undoOk: result.ok, finished: !!result.finished, operation: result.operation, restored: result.restored, problems: result.problems || [] };
+  return { ok: true, undoOk: result.ok, finished: !!result.finished, operation: result.operation, restored: result.restored, alreadyHome: result.alreadyHome || 0, problems: result.problems || [] };
 }, { exclusive: true });
 
 // ---------------------------------------------------------------------------

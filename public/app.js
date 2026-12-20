@@ -111,8 +111,15 @@ const TRANSLATIONS = {
     'entry-undo-skipped': 'not put back',
     'entry-undo-failed': 'not put back',
     'entry-failed': 'not moved',
-    'err-HISTORY_NOT_FOUND': 'This record was not found. Its trash folder may have been deleted.',
-    'err-LIST_NOT_OPENED': 'The list could not be opened. It is the history.csv file in the _OrphanRawCleaner_Trash folder.',
+    'err-HISTORY_NOT_FOUND': 'The history file of this step is gone: its folder in _OrphanRawCleaner_Trash, or the history.json in it, was deleted or renamed.',
+    'err-LIST_NOT_OPENED': 'Windows couldn\'t open the list (history.csv): maybe no program is set to open .csv files, or the file was deleted. It is in this step\'s folder inside _OrphanRawCleaner_Trash.',
+    'err-HISTORY_GONE': 'Nothing was undone. The history file of that step (history.json in its folder inside _OrphanRawCleaner_Trash) is gone, so the app no longer knows which files to put back. Was the trash folder, or a file in it, deleted?',
+    'err-HISTORY_CHANGED': 'Nothing was undone. The history of this folder changed after the window last read it.',
+    'undo-next-shown': 'The history was read again: the bar above now shows the step Undo would reverse next.',
+    'undo-nothing-left': 'The history was read again: there is no other step to undo in this folder.',
+    'lost-records': '⚠️ The history files of {n} steps are missing ({folders}, in the _OrphanRawCleaner_Trash folder). Undo can\'t reverse those steps.',
+    'lost-records-files': 'Files still in there: {n} (after Clean up: the RAWs it set aside). They are safe there, but the app can\'t put them back: move them back by hand if you need them.',
+    'confirm-undo-lost': 'Note: the history files of {n} steps in this folder are missing. If one of them moved files of this step, Undo leaves those files where they are now and tells you where.',
     'footer-credit': 'Free, open source (MIT)',
     'footer-about': 'About',
     'footer-updates': 'Check for updates',
@@ -273,11 +280,15 @@ const TRANSLATIONS = {
     'log-rename-success': 'Done. Renamed {count} files.',
     'log-rename-dirs': 'Moved {n} empty folders to the trash folder.',
     'log-failures': '{n} files could not be moved (details in history.csv in the trash folder):',
-    'log-undo-success': 'Undo complete: {count} files restored.',
+    'log-undo-success': 'Undo complete: {count} files are back in their original places.',
+    'log-undo-nothing-moved': 'Undo complete: all {n} files were already in their original places, so nothing had to be moved.',
+    'status-undo-already': '{n} files were already in their original places.',
+    'status-undo-incomplete': 'Undo incomplete: {count} restored, {n} not found.',
+    'status-undo-closed': 'Nothing more can be restored for this step, so it now counts as undone. The next Undo goes to the step before.',
     'log-undo-partial': 'Undo incomplete: {count} files restored, {n} problems:',
-    'status-undo-missing': "{n} files were not found anywhere in this folder, for example JPGs you deleted while culling. Only those couldn't be restored.",
+    'status-undo-missing': "{n} files were neither where this step left them nor anywhere else in this folder, so they can't be put back (for example JPGs deleted while culling, or files deleted from the trash folder). Their names are in History.",
     'status-undo-moved': "{n} files were moved somewhere else after this step, so they were left where they are now. Nothing was lost. Move them back by hand, then click Undo again.",
-    'status-undo-partial': 'Undo incomplete: {count} files restored, {n} files not put back.',
+    'status-undo-partial': 'Undo incomplete: {count} restored, {n} not put back.',
     'status-undo-occupied': "{n} files were not put back because another file with the same name is now in their original place. That file was not overwritten. Move or rename it, then click Undo again.",
     'status-undo-locked': '{n} files could not be moved, probably because another program is using them. Close that program, then click Undo again.',
     'status-undo-other': '{n} files could not be put back. The details are in History.',
@@ -325,10 +336,14 @@ const TRANSLATIONS = {
     'log-rename-success#one': 'Done. Renamed 1 file.',
     'log-rename-dirs#one': 'Moved 1 empty folder to the trash folder.',
     'log-failures#one': '1 file could not be moved (details in history.csv in the trash folder):',
-    'log-undo-success#one': 'Undo complete: 1 file restored.',
-    'status-undo-missing#one': "1 file was not found anywhere in this folder, for example a JPG you deleted while culling. Only that file couldn't be restored.",
+    'log-undo-success#one': 'Undo complete: 1 file is back in its original place.',
+    'log-undo-nothing-moved#one': 'Undo complete: the file was already in its original place, so nothing had to be moved.',
+    'status-undo-already#one': '1 file was already in its original place.',
+    'lost-records#one': '⚠️ The history file of 1 step is missing ({folders}, in the _OrphanRawCleaner_Trash folder). Undo can\'t reverse that step.',
+    'lost-records-files#one': 'Files still in there: 1 (after Clean up: the RAW it set aside). It is safe there, but the app can\'t put it back: move it back by hand if you need it.',
+    'confirm-undo-lost#one': 'Note: the history file of 1 step in this folder is missing. If it moved files of this step, Undo leaves those files where they are now and tells you where.',
+    'status-undo-missing#one': "1 file was neither where this step left it nor anywhere else in this folder, so it can't be put back (for example a JPG deleted while culling, or a file deleted from the trash folder). Its name is in History.",
     'status-undo-moved#one': "1 file was moved somewhere else after this step, so it was left where it is now. Nothing was lost. Move it back by hand, then click Undo again.",
-    'status-undo-partial#one': 'Undo incomplete: {count} files restored, 1 file not put back.',
     'status-undo-occupied#one': "1 file was not put back because another file with the same name is now in its original place. That file was not overwritten. Move or rename it, then click Undo again.",
     'status-undo-locked#one': '1 file could not be moved, probably because another program is using it. Close that program, then click Undo again.',
     'status-undo-other#one': '1 file could not be put back. The details are in History.',
@@ -421,8 +436,15 @@ const TRANSLATIONS = {
     'entry-undo-skipped': 'nie przywrócono',
     'entry-undo-failed': 'nie przywrócono',
     'entry-failed': 'nie przeniesiono',
-    'err-HISTORY_NOT_FOUND': 'Nie znaleziono tego zapisu. Jego folder kosza mógł zostać usunięty.',
-    'err-LIST_NOT_OPENED': 'Nie udało się otworzyć listy. To plik history.csv w folderze _OrphanRawCleaner_Trash.',
+    'err-HISTORY_NOT_FOUND': 'Nie ma pliku historii tego kroku: jego folder w _OrphanRawCleaner_Trash albo plik history.json w nim został usunięty lub przemianowany.',
+    'err-LIST_NOT_OPENED': 'Windows nie otworzył listy (history.csv): może żaden program nie jest ustawiony do otwierania plików .csv albo plik został usunięty. Leży w folderze tego kroku w _OrphanRawCleaner_Trash.',
+    'err-HISTORY_GONE': 'Nic nie zostało cofnięte. Nie ma pliku historii tego kroku (history.json w jego folderze w _OrphanRawCleaner_Trash), więc program nie wie już, które pliki przywrócić. Czy folder kosza albo plik w nim został usunięty?',
+    'err-HISTORY_CHANGED': 'Nic nie zostało cofnięte. Historia tego folderu zmieniła się, odkąd okno ostatnio ją odczytało.',
+    'undo-next-shown': 'Historia została odczytana ponownie: pasek powyżej pokazuje teraz krok, który Cofnij odwróci jako następny.',
+    'undo-nothing-left': 'Historia została odczytana ponownie: w tym folderze nie ma innego kroku do cofnięcia.',
+    'lost-records': '⚠️ Brakuje pliku historii kroków: {n} ({folders}, w folderze _OrphanRawCleaner_Trash). Cofnij nie może ich odwrócić.',
+    'lost-records-files': 'Pliki, które nadal tam są: {n} (po Sprzątaniu: odłożone pliki RAW). Są tam bezpieczne, ale program nie przywróci ich sam: jeśli ich potrzebujesz, przenieś je z powrotem ręcznie.',
+    'confirm-undo-lost': 'Uwaga: brakuje pliku historii kroków w tym folderze: {n}. Jeśli któryś z nich przeniósł pliki tego kroku, Cofnij zostawi je tam, gdzie są teraz, i poda, gdzie leżą.',
     'footer-credit': 'Darmowy, open source (MIT)',
     'footer-about': 'O programie',
     'footer-updates': 'Sprawdź aktualizacje',
@@ -576,17 +598,21 @@ const TRANSLATIONS = {
     'log-rename-success': 'Gotowe. Zmieniono nazwy plików: {count}.',
     'log-rename-dirs': 'Przeniesiono puste foldery do folderu kosza: {n}.',
     'log-failures': 'Nie udało się przenieść plików: {n} (szczegóły w history.csv w folderze kosza):',
-    'log-undo-success': 'Cofnięto operację: przywrócono pliki ({count}).',
+    'log-undo-success': 'Cofnięto: pliki wróciły na swoje miejsca ({count}).',
+    'log-undo-nothing-moved': 'Cofnięto: wszystkie pliki ({n}) były już na swoich miejscach, więc nic nie trzeba było przenosić.',
+    'status-undo-already': 'Pliki, które były już na swoich miejscach: {n}.',
+    'status-undo-incomplete': 'Cofnięcie niepełne: przywrócono {count}, nie znaleziono {n}.',
+    'status-undo-closed': 'Dla tego kroku nie da się przywrócić nic więcej, więc liczy się jako cofnięty. Następne Cofnij dotyczy kroku wcześniejszego.',
     'log-undo-partial': 'Cofnięcie niepełne: przywrócono pliki ({count}), problemy ({n}):',
     'status-undo-moved': 'Pliki przeniesione gdzie indziej po tym kroku: {n}. Zostały tam, gdzie są teraz. Nic nie zginęło. Przenieś je z powrotem ręcznie, a potem kliknij ponownie Cofnij.',
-    'status-undo-partial': 'Cofnięcie niepełne: przywrócono pliki ({count}), nie przywrócono ({n}).',
+    'status-undo-partial': 'Cofnięcie niepełne: przywrócono {count}, nie przywrócono {n}.',
     'status-undo-occupied': 'Nie przywrócono plików: {n}, bo w ich pierwotnym miejscu jest teraz inny plik o tej samej nazwie. Ten plik nie został nadpisany. Przenieś go lub zmień jego nazwę, a potem kliknij ponownie Cofnij.',
     'status-undo-locked': 'Nie udało się przenieść plików: {n}, prawdopodobnie używa ich inny program. Zamknij go, a potem kliknij ponownie Cofnij.',
     'status-undo-other': 'Nie udało się przywrócić plików: {n}. Szczegóły są w Historii.',
     'reason-OCCUPIED': 'pierwotne miejsce zajmuje inny plik',
     'reason-LOCKED': 'plik jest używany przez inny program',
     'reason-OTHER': 'nie udało się przenieść pliku',
-    'status-undo-missing': 'Nie znaleziono nigdzie w tym folderze plików: {n}, np. JPG usuniętych podczas selekcji. Tylko ich nie dało się przywrócić.',
+    'status-undo-missing': 'Plików nie ma ani tam, gdzie zostawił je ten krok, ani nigdzie indziej w tym folderze: {n}. Nie da się ich przywrócić (np. JPG usunięte podczas selekcji albo pliki usunięte z folderu kosza). Ich nazwy są w Historii.',
     'log-undo-missing': 'Nie znaleziono plików ({n}), więc nie zostały przywrócone:',
     'problem-FILE_MISSING': 'brak pliku: {file}',
     'problem-ORIGINAL_OCCUPIED': 'pierwotne miejsce jest zajęte: {file}',
@@ -890,6 +916,7 @@ const state = {
   survey: null,       // signs that the folder is not one photo shoot (from the main process)
   sure: false,        // the user ticked "I'm sure this is one shoot"
   nesting: null,      // A19: { outer } or { inner: [...] } when another history overlaps this folder
+  lostRecords: [],    // L24: step folders in the trash whose history file is gone [{ name, operation, files }]
   history: [],        // operations saved in this folder, newest first (from the main process)
   historyOpen: null,  // batch name of the History item whose files are shown
   historyDetails: {}, // batch name -> { total, entries }
@@ -1016,7 +1043,22 @@ function updateUI() {
   $('btn-undo').disabled = state.busy || !u;
   $('btn-open-trash').disabled = state.busy;
   show($('interrupted-banner'), !!state.folder && state.interrupted, 'block');
+  renderLostRecords();
   markOutputs();
+}
+
+/** L24: steps whose history file is missing. Says which, and whether their folders still hold files. */
+function renderLostRecords() {
+  const lost = state.folder ? state.lostRecords : [];
+  const box = $('lost-records');
+  show(box, lost.length > 0, 'block');
+  if (!lost.length) return;
+  const names = lost.map(l => l.name);
+  const folders = names.length > 3 ? names.slice(0, 3).join(', ') + ', …' : names.join(', ');
+  const files = lost.reduce((n, l) => n + l.files, 0);
+  box.innerHTML = '';
+  box.appendChild(el('p', { text: tText('lost-records', { n: lost.length, folders }) }));
+  if (files) box.appendChild(el('p', { text: tText('lost-records-files', { n: files }) }));
 }
 
 function escapeHtml(s) {
@@ -1189,6 +1231,7 @@ async function refreshFolderState() {
     state.survey = res.survey || null;
     state.sure = !!res.sure;
     state.nesting = res.nesting || null;
+    state.lostRecords = res.lostRecords || [];
   }
   updateUI();
   await loadHistory();
@@ -1241,6 +1284,7 @@ async function verifyFolder() {
   state.survey = null;
   state.sure = false;
   state.nesting = null;
+  state.lostRecords = [];
   state.layout = null;
   state.cleanupFolders = null;
   clearStatus('folder-status');
@@ -1260,6 +1304,7 @@ async function verifyFolder() {
   state.survey = res.survey || null;
   state.sure = !!res.sure;
   state.nesting = res.nesting || null;
+  state.lostRecords = res.lostRecords || [];
   state.historyOpen = null;
   $('folder-path').value = res.resolved;
   log(t('log-folder-verify-success', { path: res.resolved }), 'success');
@@ -1614,9 +1659,12 @@ function logFailures(failures) {
 async function undoLast() {
   const u = state.undoable;
   if (!u || !state.folder) return;
+  const paragraphs = [t('confirm-undo-text', { op: t('op-' + u.operation), date: formatDate(u.createdAt), count: u.fileCount })];
+  // L24: a step without its history file can't be undone; say what that means for this Undo.
+  if (state.lostRecords.length) paragraphs.push(el('div', { cls: 'notice warning', text: t('confirm-undo-lost', { n: state.lostRecords.length }) }));
   const confirmation = await confirmDialog({
     title: t('confirm-undo-title'),
-    paragraphs: [t('confirm-undo-text', { op: t('op-' + u.operation), date: formatDate(u.createdAt), count: u.fileCount })],
+    paragraphs,
     okLabel: t('confirm-undo-ok'),
     danger: false
   });
@@ -1624,18 +1672,30 @@ async function undoLast() {
 
   resetResults();
   const res = await call(() => window.api.undoLast(state.folder, u.batch), { button: $('btn-undo'), statusId: 'history-status' });
+  const already = res.alreadyHome ? t('status-undo-already', { n: res.alreadyHome }) : null;
   if (!res.ok) {
+    if (res.code === 'HISTORY_GONE' || res.code === 'HISTORY_CHANGED') {
+      // L24: say what happened, then show the history as it is now.
+      await refreshFolderState();
+      const msg = errorText(res);
+      log(msg, 'warning');
+      return setStatus('history-status', 'warning', [msg, t(state.undoable ? 'undo-next-shown' : 'undo-nothing-left')]);
+    }
     fail('history-status', res);
   } else if (res.undoOk) {
-    log(t('log-undo-success', { count: res.restored }), 'success');
-    setStatus('history-status', 'success', [t('log-undo-success', { count: res.restored })]);
+    const done = res.restored === 0 && res.alreadyHome
+      ? t('log-undo-nothing-moved', { n: res.alreadyHome })
+      : t('log-undo-success', { count: res.restored });
+    log(done, 'success');
+    setStatus('history-status', 'success', [done, res.restored ? already : null]);
   } else if (res.finished) {
     // A14: only files that exist nowhere (e.g. culled JPGs) are missing. The operation is finished,
-    // and the next Undo goes to the older operation.
-    log(t('log-undo-success', { count: res.restored }), 'success');
-    log(t('log-undo-missing', { n: res.problems.length }), 'info');
-    res.problems.slice(0, 50).forEach(p => log('  ' + p.file, 'info'));
-    setStatus('history-status', 'success', [t('log-undo-success', { count: res.restored }), t('status-undo-missing', { n: res.problems.length })], [historyLink(u.batch)]);
+    // and the next Undo goes to the older operation. L23: not "complete" and not green, because
+    // not everything came back.
+    const title = t('status-undo-incomplete', { count: res.restored, n: res.problems.length });
+    log(title, 'warning');
+    res.problems.slice(0, 50).forEach(p => log('  ' + p.file, 'warning'));
+    setStatus('history-status', 'warning', [title, t('status-undo-missing', { n: res.problems.length }), already, t('status-undo-closed')], [historyLink(u.batch)]);
   } else {
     log(t('log-undo-partial', { count: res.restored, n: res.problems.length }), 'warning');
     // Say WHY files were not put back, one line per reason (manual test 2026-12-19).
@@ -1653,7 +1713,7 @@ async function undoLast() {
       counts.occupied ? t('status-undo-occupied', { n: counts.occupied }) : null,
       counts.locked ? t('status-undo-locked', { n: counts.locked }) : null,
       counts.missing ? t('status-undo-missing', { n: counts.missing }) : null,
-      counts.other ? t('status-undo-other', { n: counts.other }) : null], [historyLink(u.batch)]);
+      counts.other ? t('status-undo-other', { n: counts.other }) : null, already], [historyLink(u.batch)]);
     res.problems.slice(0, 50).forEach(p => {
       const key = TRANSLATIONS.en['problem-' + p.code] ? 'problem-' + p.code : 'problem-other';
       log('  ' + t(key, { file: p.file, code: p.code, where: p.foundAt || '' }), 'warning');

@@ -257,9 +257,30 @@ app.whenReady().then(async () => {
     await confirmOk();
     check('undo restores 10 RAW', count('RAW') === 10, `(found ${count('RAW')})`);
     check('undo result shown under the Undo bar',
-      (await visible('history-status')) && (await text('history-status')).includes('restored'));
+      (await visible('history-status')) && (await text('history-status')).includes('3 files are back in their original places'));
     check('History: 3 steps, the Clean up now marked Undone', (await historyItems()) === 3 &&
       (await js('return document.querySelector("#history-list .history-item .history-badge").textContent')) === 'Undone');
+
+    // L24: a step whose history file was deleted by hand. Undo says what happened (not "out of date"),
+    // moves nothing, and the window names the step folder and shows which step Undo would reverse next.
+    await click('btn-analyze-cleanup');
+    await click('btn-execute-cleanup');
+    await confirmOk();
+    const lostBatch = fs.readdirSync(trash).find(n => n.startsWith('cleanup_') && n !== batch);
+    check('L24 setup: a second Clean up moved the 3 RAWs again', !!lostBatch && count('RAW') === 7);
+    fs.rmSync(path.join(trash, lostBatch, 'history.json'));
+    await click('btn-undo');
+    await confirmOk();
+    check('L24: Undo of a step whose history file is gone says so, moves nothing, and shows the next step',
+      count('RAW') === 7 && count('_OrphanRawCleaner_Trash', lostBatch, 'RAW') === 3 &&
+      (await text('history-status')).includes('history file of that step') && (await text('history-status')).includes('reverse next') &&
+      (await text('history-text')).includes('Split'), await text('history-status'));
+    check('L24: the window names the step folder without a history file and the files still in it',
+      (await visible('lost-records')) && (await text('lost-records')).includes(lostBatch) && (await text('lost-records')).includes('Files still in there: 3'), await text('lost-records'));
+    await shot('06a-lost-history');
+    // Put the folder back as it was for the rest of the test.
+    for (const f of fs.readdirSync(path.join(trash, lostBatch, 'RAW'))) fs.renameSync(path.join(trash, lostBatch, 'RAW', f), path.join(sessionDir, 'RAW', f));
+    fs.rmSync(path.join(trash, lostBatch), { recursive: true });
 
     // A19: a folder inside this shoot (which now has a history) is locked, with a button to open the shoot.
     fs.mkdirSync(path.join(sessionDir, 'Day9'));
