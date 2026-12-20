@@ -44,5 +44,7 @@ Recycle.Bin/
 *.[dD][nN][gG]
 *.[xX][mM][pP]
 *.[mM][pP]4
+# Exception: the website's demo video (fake demo files only, made by a script; checked before each commit).
+!docs/video/demo.mp4
 *.[mM][oO][vV]
 *.[mM][tT][sS]
