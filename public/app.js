@@ -87,7 +87,7 @@ const TRANSLATIONS = {
     'status-split-next': "Next: in your photo viewer, delete the shots you don’t want from the JPG folder. Then run step 3.",
     'status-cleanup-done': 'Done. Moved {count} RAW files to the trash folder.',
     'status-cleanup-next': 'Check them in the trash folder first. When you\'re sure the result is right, you can delete the "{trash}" folder yourself to free up disk space. This deletes the moved RAWs and the history of all changes in this folder, so nothing can be undone in the app after that. Until you do, Undo can put everything back.',
-    'status-failures': "{n} files could not be moved.",
+    'status-failures': "{n} files could not be moved and stayed where they were. The reason for each is in History.",
 
     'console-title': "History",
     'history-hint': 'Every change the app made in this folder, newest first. The record is kept in the _OrphanRawCleaner_Trash folder.',
@@ -220,7 +220,7 @@ const TRANSLATIONS = {
     // errors
     'err-FOLDER_EMPTY_PATH': "Type a folder path or click \"Choose folder…\".",
     'err-FOLDER_NOT_ABSOLUTE': 'Type the full path, starting with a drive letter (e.g. D:\\Photos\\Session).',
-    'err-FOLDER_NOT_FOUND': 'This folder does not exist. Choose the folder of one photo session.',
+    'err-FOLDER_NOT_FOUND': 'This folder does not exist (or its drive is not connected). Choose the folder of one photo session.',
     'err-FOLDER_NOT_DIR': 'This path points to a file, not a folder.',
     'err-FOLDER_DRIVE_ROOT': 'A whole drive cannot be used. Choose the folder of one photo session.',
     'err-FOLDER_SYSTEM_FOLDER': 'This is a system or program folder and cannot be used. Choose the folder of one photo session.',
@@ -244,22 +244,24 @@ const TRANSLATIONS = {
     'survey-LONG_DATE_RANGE': 'Photos taken over {days} days ({from} – {to})',
     'survey-MANY_SHOTS': '{n} shots',
     'survey-TOO_MANY_FILES': 'More than {n} files and folders (the check stopped there)',
-    'err-BUSY': 'Another operation is still running. Please wait.',
-    'err-PLAN_EXPIRED': 'The analysis is out of date. Please run the step again with its button above.',
-    'err-PLAN_INVALID': 'Please run the analysis first.',
-    'err-CONFIRMATION_MISMATCH': 'The confirmation did not match. Nothing was changed.',
-    'err-CHANGED_SINCE_ANALYSIS': 'Files in the folder changed after the analysis. Nothing was changed. Please analyze again.',
-    'err-NOTHING_TO_DO': 'There is nothing to do.',
+    'err-BUSY': 'Nothing was started: another operation is still running. Wait until it finishes, then try again.',
+    'err-PLAN_EXPIRED': 'Nothing was changed: this analysis no longer applies, because something else happened in the app after it (another step, Undo, or the folder was checked again). Run the step again with its button above to see the folder as it is now.',
+    'err-PLAN_INVALID': 'Nothing was changed: this step can\'t run with the last analysis (it found a problem, or a setting was changed after it). Run the analysis again.',
+    'err-CONFIRMATION_MISMATCH': 'Nothing was changed: the number you typed didn\'t match the number of files.',
+    'err-CHANGED_SINCE_ANALYSIS': 'Nothing was changed: files in the folder were added, removed or renamed after the analysis. Analyze again to see the folder as it is now.',
+    'err-NOTHING_TO_DO': 'Nothing was changed: no file was left to move or rename.',
+    'rename-nothing': 'Nothing to rename: every ticked shot already has the name it would get.',
+    'split-nothing': 'Nothing to move: no JPG, HEIF or RAW file lies directly in this folder. Split only moves files from the folder itself, not from its subfolders.',
     'err-FOLDER_CHOICE_INVALID': "Those folders can't be used. Pick two different folders inside the session folder, then try again.",
     'err-SELECTION_INVALID': 'The list of unticked files did not match the analysis. Nothing was changed. Please analyze again.',
     'err-INVALID_PREFIX': 'The prefix may only contain letters, digits, spaces, "-", "_" and ".", and must start with a letter or digit.',
     'err-INVALID_START_NUMBER': 'The first number must be a whole number between 0 and 9999999.',
     'err-FAILED_AND_REVERTED': 'Renaming failed ({error}). All changes were reverted; your files have their original names.',
     'err-FAILED_REVERT_INCOMPLETE': 'Renaming failed ({error}) and some files could not be reverted automatically. Click Undo, and check the history.csv file in the trash folder.',
-    'err-TRASH_NOT_FOUND': "There is no trash folder in this folder yet.",
+    'err-TRASH_NOT_FOUND': "There is no _OrphanRawCleaner_Trash folder here yet: the app creates it with the first step that changes files.",
     'err-NOTHING_TO_UNDO': 'There is nothing to undo.',
-    'err-UNEXPECTED': 'Unexpected error ({message}). Please report it with "Report a bug" at the bottom of the window.',
-    'err-generic': 'Error ({code}). Please report it with "Report a bug" at the bottom of the window.',
+    'err-UNEXPECTED': 'Unexpected error ({message}). Check History to see whether any file was moved, and please report it with "Report a bug" at the bottom of the window.',
+    'err-generic': 'Error ({code}). Check History to see whether any file was moved, and please report it with "Report a bug" at the bottom of the window.',
 
     // log
     'log-theme-dark': 'Switched to dark theme.',
@@ -308,7 +310,7 @@ const TRANSLATIONS = {
     'history-last#one': 'Last operation: <strong>{op}</strong> · 1 file · {date}',
     'history-last-partial#one': 'Last operation: <strong>{op}</strong> · 1 file · {date} · <em>undo was incomplete; you can try again</em>',
     'status-cleanup-done#one': 'Done. Moved 1 RAW file to the trash folder.',
-    'status-failures#one': "1 file could not be moved.",
+    'status-failures#one': "1 file could not be moved and stayed where it was. The reason is in History.",
     'history-files#one': '1 file',
     'history-problems#one': '1 file needs attention',
     'more-files#one': '…and 1 more',
@@ -412,7 +414,7 @@ const TRANSLATIONS = {
     'status-split-next': "Dalej: w przeglądarce zdjęć usuń nieudane ujęcia z folderu JPG. Potem wykonaj krok 3.",
     'status-cleanup-done': 'Gotowe. Przeniesiono pliki RAW do folderu kosza: {count}.',
     'status-cleanup-next': 'Najpierw sprawdź je w folderze kosza. Gdy masz pewność, że wynik jest dobry, możesz sam usunąć folder „{trash}”, aby zwolnić miejsce na dysku. To usuwa przeniesione pliki RAW i historię wszystkich zmian w tym folderze, więc potem nie da się już niczego cofnąć w programie. Dopóki tego nie zrobisz, Cofnij może przywrócić wszystko.',
-    'status-failures': "Nie udało się przenieść plików: {n}.",
+    'status-failures': "Nie udało się przenieść plików: {n}. Zostały tam, gdzie były. Powód dla każdego z nich jest w Historii.",
 
     'console-title': "Historia",
     'history-hint': 'Każda zmiana wprowadzona przez program w tym folderze, od najnowszej. Zapis jest w folderze _OrphanRawCleaner_Trash.',
@@ -539,7 +541,7 @@ const TRANSLATIONS = {
 
     'err-FOLDER_EMPTY_PATH': "Wpisz ścieżkę folderu lub kliknij „Wybierz folder…”.",
     'err-FOLDER_NOT_ABSOLUTE': 'Wpisz pełną ścieżkę zaczynającą się od litery dysku (np. D:\\Zdjęcia\\Sesja).',
-    'err-FOLDER_NOT_FOUND': 'Ten folder nie istnieje. Wybierz folder jednej sesji zdjęciowej.',
+    'err-FOLDER_NOT_FOUND': 'Ten folder nie istnieje (albo jego dysk nie jest podłączony). Wybierz folder jednej sesji zdjęciowej.',
     'err-FOLDER_NOT_DIR': 'Ta ścieżka prowadzi do pliku, a nie do folderu.',
     'err-FOLDER_DRIVE_ROOT': 'Nie można użyć całego dysku. Wybierz folder jednej sesji zdjęciowej.',
     'err-FOLDER_SYSTEM_FOLDER': 'To folder systemowy lub folder programu i nie można go użyć. Wybierz folder jednej sesji zdjęciowej.',
@@ -563,22 +565,24 @@ const TRANSLATIONS = {
     'survey-LONG_DATE_RANGE': 'Zdjęcia z {days} dni ({from} – {to})',
     'survey-MANY_SHOTS': 'Zdjęcia: {n}',
     'survey-TOO_MANY_FILES': 'Ponad {n} plików i folderów (sprawdzanie zatrzymało się na tej liczbie)',
-    'err-BUSY': 'Inna operacja wciąż trwa. Poczekaj chwilę.',
-    'err-PLAN_EXPIRED': 'Analiza jest nieaktualna. Uruchom ten krok ponownie przyciskiem powyżej.',
-    'err-PLAN_INVALID': 'Najpierw wykonaj analizę.',
-    'err-CONFIRMATION_MISMATCH': 'Potwierdzenie się nie zgadza. Nic nie zostało zmienione.',
-    'err-CHANGED_SINCE_ANALYSIS': 'Pliki w folderze zmieniły się po analizie. Nic nie zostało zmienione. Wykonaj analizę ponownie.',
-    'err-NOTHING_TO_DO': 'Nie ma nic do zrobienia.',
+    'err-BUSY': 'Nic nie zostało uruchomione: inna operacja wciąż trwa. Poczekaj, aż się skończy, i spróbuj ponownie.',
+    'err-PLAN_EXPIRED': 'Nic nie zostało zmienione: ta analiza już nie obowiązuje, bo po niej w programie stało się coś innego (inny krok, Cofnij albo ponowne sprawdzenie folderu). Uruchom krok ponownie przyciskiem powyżej, aby zobaczyć folder w obecnym stanie.',
+    'err-PLAN_INVALID': 'Nic nie zostało zmienione: tego kroku nie da się wykonać na podstawie ostatniej analizy (wykryła problem albo po niej zmieniono ustawienie). Wykonaj analizę ponownie.',
+    'err-CONFIRMATION_MISMATCH': 'Nic nie zostało zmienione: wpisana liczba nie zgadza się z liczbą plików.',
+    'err-CHANGED_SINCE_ANALYSIS': 'Nic nie zostało zmienione: po analizie w folderze dodano, usunięto lub przemianowano pliki. Wykonaj analizę ponownie, aby zobaczyć folder w obecnym stanie.',
+    'err-NOTHING_TO_DO': 'Nic nie zostało zmienione: nie został żaden plik do przeniesienia ani zmiany nazwy.',
+    'rename-nothing': 'Nie ma czego zmieniać: każde zaznaczone zdjęcie ma już nazwę, którą by dostało.',
+    'split-nothing': 'Nie ma czego przenosić: żaden plik JPG, HEIF ani RAW nie leży bezpośrednio w tym folderze. Rozdzielanie przenosi tylko pliki z samego folderu, nie z jego podfolderów.',
     'err-FOLDER_CHOICE_INVALID': 'Tych folderów nie można użyć. Wybierz dwa różne foldery wewnątrz folderu sesji i spróbuj ponownie.',
     'err-SELECTION_INVALID': 'Lista odznaczonych plików nie zgadza się z analizą. Nic nie zostało zmienione. Wykonaj analizę ponownie.',
     'err-INVALID_PREFIX': 'Prefiks może zawierać tylko litery, cyfry, spacje oraz „-”, „_” i „.” i musi zaczynać się od litery lub cyfry.',
     'err-INVALID_START_NUMBER': 'Pierwszy numer musi być liczbą całkowitą od 0 do 9999999.',
     'err-FAILED_AND_REVERTED': 'Zmiana nazw nie powiodła się ({error}). Wszystkie zmiany zostały cofnięte, pliki mają swoje pierwotne nazwy.',
     'err-FAILED_REVERT_INCOMPLETE': 'Zmiana nazw nie powiodła się ({error}) i części plików nie udało się automatycznie przywrócić. Kliknij Cofnij i sprawdź plik history.csv w folderze kosza.',
-    'err-TRASH_NOT_FOUND': "W tym folderze nie ma jeszcze folderu kosza.",
+    'err-TRASH_NOT_FOUND': "Nie ma tu jeszcze folderu _OrphanRawCleaner_Trash: program tworzy go przy pierwszym kroku, który zmienia pliki.",
     'err-NOTHING_TO_UNDO': 'Nie ma nic do cofnięcia.',
-    'err-UNEXPECTED': 'Nieoczekiwany błąd ({message}). Zgłoś go przez „Zgłoś błąd” na dole okna.',
-    'err-generic': 'Błąd ({code}). Zgłoś go przez „Zgłoś błąd” na dole okna.',
+    'err-UNEXPECTED': 'Nieoczekiwany błąd ({message}). Sprawdź w Historii, czy jakiś plik został przeniesiony, i zgłoś błąd przez „Zgłoś błąd” na dole okna.',
+    'err-generic': 'Błąd ({code}). Sprawdź w Historii, czy jakiś plik został przeniesiony, i zgłoś błąd przez „Zgłoś błąd” na dole okna.',
 
     'log-theme-dark': 'Przełączono na motyw ciemny.',
     'log-theme-light': 'Przełączono na motyw jasny.',
@@ -1382,8 +1386,8 @@ async function executeRename() {
         danger: false
       });
     } else {
-      log(t('err-NOTHING_TO_DO'), 'warning');
-      setStatus('rename-status', 'info', [t('err-NOTHING_TO_DO')]);
+      log(t('rename-nothing'), 'warning');
+      setStatus('rename-status', 'info', [t('rename-nothing')]);
     }
     return;
   }
@@ -1444,8 +1448,8 @@ async function analyzeSplit() {
     if (b === 'NAME_CONFLICTS') box.appendChild(fileList(res.conflicts));
   });
   if (res.total === 0 && res.blockers.length === 0) {
-    log(t('err-NOTHING_TO_DO'), 'warning');
-    setStatus('split-status', 'info', [t('err-NOTHING_TO_DO')]);
+    log(t('split-nothing'), 'warning');
+    setStatus('split-status', 'info', [t('split-nothing')]);
   }
   if (res.requiresTypedConfirmation) notice(box, 'warning', 'notice-LARGE_OPERATION');
   if (res.canExecute) {
