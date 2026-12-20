@@ -6,7 +6,7 @@
 
 <br clear="left">
 
-**Latest version: 1.0.0** · **[Download free](https://github.com/kacperrogosz/orphan-raw-cleaner/releases/latest)** ([which file?](#download)) · Windows 10/11 (64-bit) · [FAQ](FAQ.md)
+**Latest version: 1.0.0** · **[Download free](https://github.com/kacperrogosz/orphan-raw-cleaner/releases/latest)** ([which file?](#download)) · [Website](https://kacperrogosz.github.io/orphan-raw-cleaner/) · Windows 10/11 (64-bit) · [FAQ](FAQ.md)
 
 A free Windows app for photographers who shoot RAW + JPG (or RAW + HEIF). Pick your best shots by deleting the ones you don't want from the light JPG files, in any photo viewer (photographers call this *culling*). The app then finds every RAW whose JPG is gone (an "orphaned" RAW) and moves it to a trash folder inside the shoot folder. **Nothing is ever deleted, and every step can be undone.**
 
