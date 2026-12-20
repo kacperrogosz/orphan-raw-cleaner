@@ -57,7 +57,7 @@ Two versions:
 - **Installer** (`Orphan-Raw-Cleaner-Setup-1.0.0.exe`, recommended): installs for your user only, no admin password needed.
 - **Portable** (`Orphan-Raw-Cleaner-Portable-1.0.0.exe`): runs without installing, from any folder or USB stick. Starts a little slower.
 
-**"Windows protected your PC"?** The app isn't code-signed yet, so Windows warns about it. Click **More info**, check that the name is Orphan Raw Cleaner, then click **Run anyway**. Optional: to check that your file is genuine, compare its SHA-256 checksum (`Get-FileHash` in PowerShell) with the one on the release page.
+**"Windows protected your PC"?** The app isn't code-signed yet, so Windows warns about it. That's expected. Click **More info**: the **Application** line shows the file you downloaded (its name starts with `Orphan-Raw-Cleaner-`), and **Publisher** says "Unknown publisher", which is normal for an app that isn't signed. Then click **Run anyway**. Without an internet connection, Windows shows "SmartScreen can't be reached right now" instead: check the same lines, then click **Run**. Optional: to check that your file is genuine, compare its SHA-256 checksum (`Get-FileHash` in PowerShell) with the one on the release page.
 
 Uninstalling removes only the app, never your photos or trash folders.
 

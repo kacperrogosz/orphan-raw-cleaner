@@ -298,9 +298,11 @@
       <p>This blue screen appears for new apps that aren't code-signed yet. It's not a virus warning.</p>
       <ol class="plain">
         <li>Click <b>More info</b>.</li>
-        <li>Check that the app name is the one you downloaded, then click <b>Run anyway</b>.</li>
+        <li>Check that the <b>Application</b> line shows the file you downloaded (its name starts with <code>Orphan-Raw-Cleaner-</code>). <b>Publisher</b> says "Unknown publisher": that's normal for an app that isn't signed.</li>
+        <li>Click <b>Run anyway</b>.</li>
       </ol>
-      <p>I'm working on getting the app code-signed. Once it is, this screen won't appear anymore.</p>
+      <p class="small">No internet connection? Then Windows shows "SmartScreen can't be reached right now" instead. Check the same lines, then click <b>Run</b>.</p>
+      <p>I'm working on getting the app code-signed, which should make this warning rare.</p>
       <h3 style="margin-top:24px">Optional: check that the file is genuine</h3>
       <p class="small">Open PowerShell in your Downloads folder and run <code>Get-FileHash ".\Orphan-Raw-Cleaner-Setup-1.0.0.exe"</code>. The long code it shows must match the line for that file in <code>SHA256SUMS.txt</code> on the <a href="https://github.com/kacperrogosz/orphan-raw-cleaner/releases">GitHub Releases page</a>.</p>
     </div>
