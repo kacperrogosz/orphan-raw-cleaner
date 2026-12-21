@@ -94,17 +94,6 @@ npm test        # run the safety tests
 npm run dist    # build the installer and portable .exe into dist/ (or build.bat)
 ```
 
-## Code signing policy
-
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
-
-- Committers and reviewers: [Kacper Rogósz](https://github.com/kacperrogosz)
-- Approvers: [Kacper Rogósz](https://github.com/kacperrogosz)
-
-Release files are built automatically by [GitHub Actions](.github/workflows/build.yml) from this repository's source code, and each signing request is approved by hand. Signed releases start with a version after 1.0.0; until then, the files are unsigned.
-
-Privacy: this program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. See [Privacy](#privacy).
-
 ## License
 
 [MIT](LICENSE) © 2026 Kacper Rogósz

@@ -2,7 +2,7 @@
 # Runs when a version tag (e.g. v1.0.1) is pushed, or by hand from the Actions tab.
 # The files appear under the run's "Artifacts". They are NOT published automatically:
 # the GitHub Release is still made by hand, after checking the files.
-# (Code signing through SignPath Foundation will be added here once the project is approved.)
+# (No code signing yet: free signing through SignPath Foundation may be added here later.)
 
 name: Build
 
