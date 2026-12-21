@@ -6,6 +6,9 @@
 <title>Orphan Raw Cleaner: free RAW + JPG cleanup for Windows</title>
 <meta name="description" content="Cull your JPGs, and the matching RAWs follow. A free, open-source Windows app that moves RAW files whose JPG you deleted into a trash folder. Never deletes, every step can be undone.">
 <link rel="canonical" href="https://kacperrogosz.github.io/orphan-raw-cleaner/">
+<link rel="alternate" hreflang="en" href="https://kacperrogosz.github.io/orphan-raw-cleaner/">
+<link rel="alternate" hreflang="pl" href="https://kacperrogosz.github.io/orphan-raw-cleaner/pl/">
+<link rel="alternate" hreflang="x-default" href="https://kacperrogosz.github.io/orphan-raw-cleaner/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kacperrogosz.github.io/orphan-raw-cleaner/">
 <meta property="og:title" content="Orphan Raw Cleaner">
@@ -40,11 +43,18 @@
   header .wrap { display: flex; align-items: center; gap: 24px; height: 64px; }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 18px; color: var(--ink); text-decoration: none; }
   .brand img { width: 34px; height: 34px; }
-  nav { margin-left: auto; display: flex; gap: 22px; font-size: 15px; }
+  nav { margin-left: auto; display: flex; align-items: center; gap: 22px; font-size: 15px; }
   nav a { color: var(--muted); text-decoration: none; }
   nav a:hover { color: var(--blue); }
   @media (max-width: 860px) { nav .opt { display: none; } }
   @media (max-width: 520px) { .brand { font-size: 16px; white-space: nowrap; } nav { gap: 14px; white-space: nowrap; } }
+
+  /* Language switch (EN | PL): the current language is filled, the other one is a link */
+  .lang { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 99px; background: var(--bg); }
+  .lang a, .lang span { display: block; padding: 3px 11px; border-radius: 99px; font-size: 13px; font-weight: 600; letter-spacing: .04em; line-height: 1.5; text-decoration: none; }
+  .lang a { color: var(--muted); }
+  .lang a:hover, .lang a:focus-visible { color: var(--blue); background: var(--blue-soft); }
+  .lang span { background: var(--blue); color: #fff; }
 
   /* Top: gallery + download */
   .top { padding: 36px 0 56px; }
@@ -144,6 +154,7 @@
       <a class="opt" href="#help">Help</a>
       <a href="https://github.com/kacperrogosz/orphan-raw-cleaner">GitHub</a>
       <a href="https://ko-fi.com/kacperrogosz">Donate</a>
+      <div class="lang" role="group" aria-label="Language"><span aria-current="page" title="English">EN</span><a href="pl/" hreflang="pl" lang="pl" title="Polski">PL</a></div>
     </nav>
   </div>
 </header>

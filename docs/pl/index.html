@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orphan Raw Cleaner: darmowe porządki w RAW + JPG na Windows</title>
+<meta name="description" content="Zrób selekcję JPG-ów, a program odłoży zbędne RAW-y na bok. Darmowy program open source na Windows, który przenosi pliki RAW bez JPG do folderu kosza. Niczego nie kasuje, każdy krok można cofnąć.">
+<link rel="canonical" href="https://kacperrogosz.github.io/orphan-raw-cleaner/pl/">
+<link rel="alternate" hreflang="en" href="https://kacperrogosz.github.io/orphan-raw-cleaner/">
+<link rel="alternate" hreflang="pl" href="https://kacperrogosz.github.io/orphan-raw-cleaner/pl/">
+<link rel="alternate" hreflang="x-default" href="https://kacperrogosz.github.io/orphan-raw-cleaner/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:url" content="https://kacperrogosz.github.io/orphan-raw-cleaner/pl/">
+<meta property="og:title" content="Orphan Raw Cleaner">
+<meta property="og:description" content="Zrób selekcję JPG-ów, a program odłoży zbędne RAW-y na bok. Darmowy, na Windows. Pliki są tylko przenoszone, nigdy kasowane.">
+<meta property="og:image" content="https://kacperrogosz.github.io/orphan-raw-cleaner/img/01-hero.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --blue: #1f4f8f; --blue-dark: #163a6b; --blue-soft: #e8eef7; --ink: #1b2230; --muted: #4a5465;
+    --line: #dde1e6; --bg: #f7f9fc; --card: #fff; --radius: 16px;
+    --shadow: 0 14px 40px rgba(16, 32, 60, .10);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  [id] { scroll-margin-top: 80px; }
+  body { margin: 0; font: 17px/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--ink); background: var(--bg); }
+  h1, h2, h3 { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; line-height: 1.15; margin: 0; letter-spacing: -.01em; }
+  h2 { font-size: 34px; margin-bottom: 18px; }
+  h3 { font-size: 20px; margin-bottom: 6px; }
+  p { margin: 0 0 14px; }
+  a { color: var(--blue); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  section { padding: 64px 0; }
+  section.alt { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .kicker { font-weight: 600; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--blue); margin-bottom: 10px; }
+  .lead { font-size: 20px; color: var(--muted); max-width: 760px; }
+  code { font: 15px Consolas, monospace; background: var(--blue-soft); padding: 1px 6px; border-radius: 5px; }
+
+  /* Header */
+  header { background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
+  header .wrap { display: flex; align-items: center; gap: 24px; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 18px; color: var(--ink); text-decoration: none; }
+  .brand img { width: 34px; height: 34px; }
+  nav { margin-left: auto; display: flex; align-items: center; gap: 22px; font-size: 15px; }
+  nav a { color: var(--muted); text-decoration: none; }
+  nav a:hover { color: var(--blue); }
+  @media (max-width: 860px) { nav .opt { display: none; } }
+  @media (max-width: 520px) { .brand { font-size: 16px; white-space: nowrap; } nav { gap: 14px; white-space: nowrap; } }
+
+  /* Language switch (EN | PL): the current language is filled, the other one is a link */
+  .lang { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 99px; background: var(--bg); }
+  .lang a, .lang span { display: block; padding: 3px 11px; border-radius: 99px; font-size: 13px; font-weight: 600; letter-spacing: .04em; line-height: 1.5; text-decoration: none; }
+  .lang a { color: var(--muted); }
+  .lang a:hover, .lang a:focus-visible { color: var(--blue); background: var(--blue-soft); }
+  .lang span { background: var(--blue); color: #fff; }
+
+  /* Top: gallery + download */
+  .top { padding: 36px 0 56px; }
+  .top .wrap { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(320px, 1fr); gap: 32px; align-items: start; }
+  @media (max-width: 960px) { .top .wrap { grid-template-columns: 1fr; } }
+
+  .gallery { position: relative; }
+  .stage { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); background: var(--blue-soft); }
+  .stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s; }
+  .stage img.on { opacity: 1; }
+  /* Arrows stay faint so they don't cover the picture; they get their colour when the pointer is over the picture */
+  .arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.28); box-shadow: none; cursor: pointer; display: grid; place-items: center; opacity: .55; transition: opacity .2s, background .2s, box-shadow .2s; }
+  .arrow svg path { stroke: #1b2230; transition: stroke .2s; }
+  .stage:hover .arrow, .arrow:focus-visible { opacity: 1; background: rgba(255,255,255,.95); box-shadow: 0 4px 14px rgba(16,32,60,.2); }
+  .stage .arrow:hover { background: var(--blue); }
+  .stage .arrow:hover svg path { stroke: #fff; }
+  @media (hover: none) { .arrow { opacity: .8; background: rgba(255,255,255,.6); } }
+  .arrow.prev { left: 8px; } .arrow.next { right: 8px; }
+  .thumbs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 12px; }
+  .thumbs button { padding: 0; border: 2px solid transparent; border-radius: 8px; overflow: hidden; cursor: pointer; background: none; aspect-ratio: 16 / 9; opacity: .65; }
+  .thumbs button.on { border-color: var(--blue); opacity: 1; }
+  .thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .download { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 30px; }
+  .download h1 { font-size: 32px; }
+  .download .tag { font-size: 19px; color: var(--muted); margin: 8px 0 18px; }
+  .facts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 22px; }
+  .facts span { font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 99px; background: var(--blue-soft); color: var(--blue-dark); }
+  .btn { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 18px; border-radius: 12px; text-decoration: none; margin-bottom: 10px; border: 1px solid var(--line); color: var(--ink); background: #fff; }
+  .btn:hover { border-color: var(--blue); }
+  .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn.primary:hover { background: var(--blue-dark); }
+  .btn b { display: block; font-size: 17px; }
+  .btn small { display: block; font-size: 13px; opacity: .8; }
+  .btn svg { flex: none; }
+  .safe-line { display: flex; gap: 8px; align-items: flex-start; font-size: 15px; color: var(--blue); font-weight: 600; margin: 16px 0 12px; }
+  .small { font-size: 14px; color: var(--muted); }
+  .small a { white-space: nowrap; }
+
+  /* Demo video */
+  .demo { max-width: 960px; margin: 24px auto 0; }
+  .demo video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius); box-shadow: var(--shadow); background: #e8eef6; }
+
+  /* Steps, lists, cards */
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-top: 28px; }
+  @media (max-width: 960px) { .steps { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .steps { grid-template-columns: 1fr; } }
+  .step { background: var(--card); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); }
+  .num { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--blue); color: #fff; font-weight: 700; margin-bottom: 12px; }
+  .num.none { background: none; border: 2px dashed #9fb3cf; color: var(--blue); }
+  .step.outside { background: var(--blue-soft); box-shadow: none; border: 2px dashed #b8c6da; }
+  .label { display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--blue); margin-bottom: 4px; }
+  .after { margin-top: 18px; color: var(--muted); }
+  .step p { font-size: 15px; color: var(--muted); margin: 0; }
+  .ticks { list-style: none; padding: 0; margin: 24px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 36px; }
+  @media (max-width: 760px) { .ticks { grid-template-columns: 1fr; } }
+  .ticks li { position: relative; padding-left: 36px; }
+  .ticks li::before { content: ""; position: absolute; left: 0; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4L18 8' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 16px no-repeat; }
+  .ticks b { display: block; }
+  .note { margin-top: 26px; padding: 14px 18px; border-left: 4px solid #e9b949; background: #fff8e6; border-radius: 8px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  @media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+  ul.plain { padding-left: 20px; margin: 0; } ul.plain li { margin-bottom: 8px; }
+  ol.plain { padding-left: 22px; margin: 0 0 14px; } ol.plain li { margin-bottom: 6px; }
+  .story { max-width: 760px; }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 24px; }
+  @media (max-width: 960px) { .cards { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .cards { grid-template-columns: 1fr; } }
+  .card { display: block; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; text-decoration: none; color: var(--ink); }
+  .card:hover { border-color: var(--blue); }
+  .card p { font-size: 15px; color: var(--muted); margin: 0; }
+  .card .go { color: var(--blue); font-weight: 600; font-size: 15px; margin-top: 10px; display: block; }
+  /* Email card: the whole card still opens the mail app, but the address itself can be selected and copied. */
+  .card-mail { position: relative; }
+  .card-mail:focus-within { border-color: var(--blue); }
+  .card-mail h3 a { color: inherit; text-decoration: none; }
+  .card-mail h3 a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
+  .card-mail .go { position: relative; z-index: 1; width: fit-content; cursor: text; user-select: all; }
+  .donate { display: flex; gap: 28px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--blue); color: #fff; border-radius: var(--radius); padding: 32px; }
+  .donate h2 { margin-bottom: 8px; }
+  .donate p { margin: 0; opacity: .9; max-width: 640px; }
+  .donate a { background: #fff; color: var(--blue); font-weight: 700; padding: 12px 22px; border-radius: 99px; text-decoration: none; white-space: nowrap; }
+
+  footer { padding: 32px 0 48px; font-size: 14px; color: var(--muted); }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; }
+  footer nav { margin: 0; flex-wrap: wrap; gap: 8px 18px; }
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#"><img src="../img/icon.svg" alt="">Orphan Raw Cleaner</a>
+    <nav>
+      <a class="opt" href="#how">Jak to działa</a>
+      <a class="opt" href="#safety">Bezpieczeństwo</a>
+      <a class="opt" href="#help">Pomoc</a>
+      <a href="https://github.com/kacperrogosz/orphan-raw-cleaner">GitHub</a>
+      <a href="https://ko-fi.com/kacperrogosz">Wesprzyj</a>
+      <div class="lang" role="group" aria-label="Język"><a href="../" hreflang="en" lang="en" title="English">EN</a><span aria-current="page" title="Polski">PL</span></div>
+    </nav>
+  </div>
+</header>
+
+<!-- TOP: pictures + download -->
+<div class="top">
+  <div class="wrap">
+    <div class="gallery" aria-label="Zrzuty ekranu programu">
+      <div class="stage" id="stage">
+        <img class="on" src="../img/01-hero.png" alt="Orphan Raw Cleaner: ekran startowy programu.">
+        <img src="../img/02-how-it-works.png" alt="Jak to działa: rozdzielanie, selekcja, sprzątanie." loading="lazy">
+        <img src="../img/04-orphans-found.png" alt="Program pokazuje listę plików RAW, których JPG usunięto. Odznacz plik, aby go zostawić." loading="lazy">
+        <img src="../img/03-safety.png" alt="Zanim cokolwiek zostanie przeniesione, program pokazuje listę plików i pyta." loading="lazy">
+        <img src="../img/05-done-undo.png" alt="Gotowe: pliki przeniesione do folderu kosza, z przyciskiem Cofnij." loading="lazy">
+        <img src="../img/07-safety-locks.png" alt="Folder z katalogiem Lightrooma zostaje odrzucony." loading="lazy">
+        <img src="../img/06-your-way.png" alt="Jasny i ciemny motyw, polski i angielski." loading="lazy">
+        <button class="arrow prev" aria-label="Poprzedni obraz"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="#1b2230" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="arrow next" aria-label="Następny obraz"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="#1b2230" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <div class="thumbs" id="thumbs"></div>
+    </div>
+
+    <aside class="download" id="download">
+      <h1>Orphan Raw Cleaner</h1>
+      <p class="tag">Zrób selekcję JPG-ów, a program odłoży zbędne RAW-y na bok.</p>
+      <div class="facts"><span>Za darmo</span><span>Windows 10 / 11 (64-bit)</span><span>Polski i angielski</span><span>Open source (MIT)</span></div>
+
+      <!-- Download links: files on the GitHub Release. With each release, change every "1.0.0" on this page (search for it), here and on the English page. -->
+      <a class="btn primary" href="https://github.com/kacperrogosz/orphan-raw-cleaner/releases/download/v1.0.0/Orphan-Raw-Cleaner-Setup-1.0.0.exe">
+        <svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span><b>Pobierz instalator</b><small>Zalecane · wersja 1.0.0 · ok. 116 MB</small></span>
+      </a>
+      <a class="btn" href="https://github.com/kacperrogosz/orphan-raw-cleaner/releases/download/v1.0.0/Orphan-Raw-Cleaner-Portable-1.0.0.exe">
+        <svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span><b>Wersja przenośna</b><small>Bez instalacji, działa z dowolnego folderu lub pendrive'a · ok. 105 MB</small></span>
+      </a>
+
+      <div class="safe-line">
+        <svg width="20" height="20" viewBox="0 0 24 24" style="flex:none;margin-top:2px"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Pliki są tylko przenoszone, nigdy kasowane. Każdy krok można cofnąć.
+      </div>
+      <p class="small">Windows pokazuje niebieskie ostrzeżenie? <a href="#windows-warning">Skąd się bierze i jak je ominąć dwoma kliknięciami</a>.</p>
+      <p class="small">Wszystkie wersje i sumy kontrolne: <a href="https://github.com/kacperrogosz/orphan-raw-cleaner/releases">GitHub Releases</a></p>
+    </aside>
+  </div>
+</div>
+
+<!-- DEMO: the demo video (English captions). It has no sound, so it is muted. -->
+<section class="alt" id="demo">
+  <div class="wrap">
+    <div class="kicker">Demo</div>
+    <h2>Zobacz, jak to działa</h2>
+    <div class="demo">
+      <video controls muted playsinline preload="metadata" poster="../img/demo-poster.png" aria-label="Demo: robisz selekcję JPG, Orphan Raw Cleaner znajduje pliki RAW bez JPG i przenosi je do folderu kosza">
+        <source src="../video/demo.mp4" type="video/mp4">
+        Twoja przeglądarka nie odtwarza tego filmu. <a href="../video/demo.mp4">Pobierz go</a>.
+      </video>
+    </div>
+    <p class="small" style="text-align:center;margin-top:12px">Film ma napisy po angielsku. Program przełączysz na polski jednym kliknięciem.</p>
+  </div>
+</section>
+
+<!-- DESCRIPTION -->
+<section id="about">
+  <div class="wrap">
+    <div class="kicker">Co robi</div>
+    <h2>Szybkie porządki teraz, edycja później</h2>
+    <p class="lead">Robisz zdjęcia w RAW + JPG. Po sesji przeglądasz lekkie pliki JPG i usuwasz nieudane ujęcia. Kiedy po kilku tygodniach wracasz do edycji, folder RAW wciąż jest pełen zdjęć, dla których JPG-ów już dawno nie ma.</p>
+    <p class="lead">Orphan Raw Cleaner znajduje te „osierocone” pliki RAW i przenosi je do folderu kosza w folderze sesji. Sprawdzasz wynik, a gdy masz pewność, sam usuwasz ten folder. Bez katalogu i bez importu: porządki teraz, edycja w Lightroomie lub dowolnym programie później.</p>
+  </div>
+</section>
+
+<section class="alt" id="how">
+  <div class="wrap">
+    <div class="kicker">Jak to działa</div>
+    <h2>Trzy kroki w programie, a pomiędzy nimi Twoja selekcja</h2>
+    <!-- Wording rule: the numbers are the app's own steps; Cull (Selekcja) is never numbered. Step names as in the app's Polish UI. -->
+    <div class="steps">
+      <div class="step"><div class="num none"></div><span class="label">Najpierw</span><h3>Wybierz folder sesji</h3><p>Jedna sesja, np. <code>D:\Zdjęcia\Ślub</code>. Nie cały dysk ani cała biblioteka zdjęć.</p></div>
+      <div class="step"><div class="num">1</div><span class="label">W programie · opcjonalnie</span><h3>Zmiana nazw</h3><p>Każde ujęcie dostaje czytelną nazwę z numerem, np. <code>Ślub_1.jpg</code> + <code>Ślub_1.arw</code>. Przydatne przy kilku aparatach lub kartach.</p></div>
+      <div class="step"><div class="num">2</div><span class="label">W programie · opcjonalnie</span><h3>Rozdziel JPG / RAW</h3><p>Pliki JPG trafiają do folderu JPG, a RAW (razem z plikami .xmp) do folderu RAW.</p></div>
+      <div class="step outside"><div class="num none"></div><span class="label">Ty, poza programem</span><h3>Selekcja</h3><p>Otwórz folder JPG w dowolnej przeglądarce zdjęć i usuń ujęcia, których nie chcesz.</p></div>
+      <div class="step"><div class="num">3</div><span class="label">W programie</span><h3>Sprzątanie osieroconych RAW</h3><p>Program pokazuje, które pliki RAW straciły swój JPG, pyta o zgodę i przenosi je do <code>_OrphanRawCleaner_Trash</code>.</p></div>
+    </div>
+    <p class="after">Potem sprawdź wynik. Gdy masz pewność, sam usuń folder kosza. Do tego czasu Cofnij może przywrócić wszystko.</p>
+  </div>
+</section>
+
+<section id="safety">
+  <div class="wrap">
+    <div class="kicker">Bezpieczeństwo</div>
+    <h2>Zbudowany tak, by Twoje zdjęcia były bezpieczne</h2>
+    <ul class="ticks">
+      <li><b>Niczego nie kasuje.</b>Pliki są tylko przenoszone i nigdy nie są nadpisywane.</li>
+      <li><b>Każdy krok można cofnąć,</b>nawet po awarii lub braku prądu.</li>
+      <li><b>Najpierw pokazuje, potem pyta.</b>Przy dużych zmianach (ponad 1000 plików albo ponad połowa plików RAW) trzeba wpisać liczbę plików.</li>
+      <li><b>Blokady bezpieczeństwa.</b>Nie zadziała na całym dysku, w folderach systemowych, w głównych folderach użytkownika ani w folderze z katalogiem Lightrooma. Ostrzega, gdy folder nie wygląda na jedną sesję, i nic nie robi, jeśli folder zmienił się od sprawdzenia.</li>
+      <li><b>Sprytne dopasowanie.</b>RAW zostaje, jeśli jego JPG leży gdziekolwiek w folderze sesji (np. w folderze Selects) albo jeśli JPG o innej nazwie zrobiono w tej samej chwili.</li>
+      <li><b>Rusza tylko zdjęcia.</b>JPG, HEIF, RAW i ich pliki .xmp. Filmy i inne pliki zostają na miejscu, a same zdjęcia nigdy nie są zmieniane.</li>
+      <li><b>Offline i prywatnie.</b>Bez połączenia z internetem, bez konta, bez śledzenia.</li>
+      <li><b>Open source.</b>Kod i jego automatyczne testy bezpieczeństwa są <a href="https://github.com/kacperrogosz/orphan-raw-cleaner">na GitHubie</a>.</li>
+    </ul>
+    <p class="note">Mimo wszystko zawsze rób kopię zapasową zdjęć przed użyciem programu, który przenosi pliki.</p>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap two">
+    <div>
+      <div class="kicker">Współpracuje z</div>
+      <h2>Twoim aparatem i Twoją przeglądarką zdjęć</h2>
+      <ul class="plain">
+        <li>Windows 10 i 11 (64-bit). Nie ma wersji na Maca.</li>
+        <li>JPG i HEIF (HEIC, HEIF, HIF)</li>
+        <li>RAW: Sony ARW · Canon CR2, CR3 · Nikon NEF · Fujifilm RAF · Panasonic RW2 · Olympus/OM System ORF · DNG</li>
+        <li>Polski i angielski, wybierany automatycznie</li>
+      </ul>
+    </div>
+    <div>
+      <div class="kicker">Dobrze wiedzieć</div>
+      <h2>Zanim zaczniesz</h2>
+      <ul class="plain">
+        <li>Zdjęcia zrobione tylko w RAW (bez żadnego JPG) też wyglądają na osierocone. Program wypisuje je z nazwy, zanim cokolwiek przeniesie, więc możesz przerwać.</li>
+        <li>Cofnij działa krok po kroku, od najnowszego.</li>
+        <li>Program nigdy nie opróżnia swojego folderu kosza. Robisz to Ty, gdy masz pewność.</li>
+        <li>Używaj go, zanim zaimportujesz sesję do Lightrooma lub Capture One: zmiana nazw albo przeniesienie plików, które katalog już zna, zrywa jego powiązania.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap two">
+    <div>
+      <div class="kicker">Pobieranie</div>
+      <h2>Który plik?</h2>
+      <ul class="plain">
+        <li><b>Instalator</b> (<code>Orphan-Raw-Cleaner-Setup-1.0.0.exe</code>): zalecany. Instaluje się jak każdy inny program. Nie wymaga hasła administratora.</li>
+        <li><b>Wersja przenośna</b> (<code>Orphan-Raw-Cleaner-Portable-1.0.0.exe</code>): bez instalacji, działa z dowolnego folderu lub pendrive'a. Uruchamia się dłużej.</li>
+      </ul>
+      <h3 style="margin-top:24px">Pierwsze kroki</h3>
+      <ol class="plain">
+        <li>Zrób kopię zapasową sesji (to zawsze dobry pomysł).</li>
+        <li>Otwórz program i wybierz folder jednej sesji.</li>
+        <li>Postępuj według kroków na ekranie. Każdy krok pokazuje, co zrobi, i najpierw pyta.</li>
+        <li>„Jak to działa” w programie wyjaśnia wszystko dokładnie.</li>
+      </ol>
+      <p><a href="#download">Wróć do przycisków pobierania</a></p>
+    </div>
+    <div id="windows-warning">
+      <div class="kicker">Jeśli Windows ostrzega</div>
+      <h2>„System Windows ochronił ten komputer”</h2>
+      <p>Ten niebieski ekran pojawia się przy nowych programach, które nie mają jeszcze podpisu cyfrowego. To nie jest ostrzeżenie przed wirusem.</p>
+      <ol class="plain">
+        <li>Kliknij <b>Więcej informacji</b>.</li>
+        <li>Sprawdź, czy wiersz <b>Aplikacja</b> pokazuje pobrany plik (jego nazwa zaczyna się od <code>Orphan-Raw-Cleaner-</code>). Przy <b>Wydawca</b> jest „Nieznany wydawca”: to normalne w programie bez podpisu.</li>
+        <li>Kliknij <b>Uruchom mimo to</b>.</li>
+      </ol>
+      <p class="small">Brak internetu? Wtedy Windows pokazuje komunikat, że nie można teraz połączyć się z filtrem SmartScreen. Sprawdź te same wiersze, a potem kliknij <b>Uruchom</b>.</p>
+      <p>Pracuję nad podpisem cyfrowym programu, dzięki któremu to ostrzeżenie powinno pojawiać się rzadko.</p>
+      <h3 style="margin-top:24px">Opcjonalnie: sprawdź, czy plik jest oryginalny</h3>
+      <p class="small">Otwórz PowerShell w folderze Pobrane i uruchom <code>Get-FileHash ".\Orphan-Raw-Cleaner-Setup-1.0.0.exe"</code>. Długi kod, który się pojawi, musi być taki sam jak w wierszu tego pliku w <code>SHA256SUMS.txt</code> na <a href="https://github.com/kacperrogosz/orphan-raw-cleaner/releases">stronie GitHub Releases</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="story">
+  <div class="wrap story">
+    <div class="kicker">Dlaczego to zrobiłem</div>
+    <h2>Od skryptów .bat do porządnego programu</h2>
+    <p>Jestem Kacper, fotografuję hobbystycznie. Po sesji często nie otwieram od razu Lightrooma: robię szybką selekcję JPG w zwykłej przeglądarce zdjęć, a kiedyś wracam, żeby edytować RAW-y, które mi się podobają. Wtedy folder RAW wciąż jest pełen ujęć, które dawno odrzuciłem.</p>
+    <p>Najpierw używałem kilku skryptów .bat. Działały, ale bez podglądu i bez cofania. W końcu jestem studentem inżynierii ;) więc zbudowałem porządny program, z zabezpieczeniami, których brakowało moim skryptom.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="donate">
+      <div>
+        <h2>Za darmo, utrzymywany z darowizn</h2>
+        <p>Pobranie nic nie kosztuje. Jeśli program oszczędzi Ci wieczór porządkowania plików, darowizna pomoże mi go utrzymywać i aktualizować. Każda kwota jest mile widziana, skądkolwiek jesteś.</p>
+      </div>
+      <a href="https://ko-fi.com/kacperrogosz">Wesprzyj na Ko-fi</a>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="help">
+  <div class="wrap">
+    <div class="kicker">Pytania lub błędy</div>
+    <h2>Pomoc i kontakt</h2>
+    <div class="cards">
+      <a class="card" href="https://github.com/kacperrogosz/orphan-raw-cleaner/blob/main/FAQ.md"><h3>FAQ (po angielsku)</h3><p>Czy to bezpieczne, jak działa Cofnij, katalogi Lightrooma, awarie, prywatność i więcej.</p><span class="go">Przeczytaj FAQ →</span></a>
+      <a class="card" href="https://github.com/kacperrogosz/orphan-raw-cleaner/issues/new/choose"><h3>Zgłoś błąd</h3><p>Na GitHubie (potrzebne darmowe konto). Napisz, co robisz i co się stało. Możesz pisać po polsku.</p><span class="go">Utwórz zgłoszenie →</span></a>
+      <div class="card card-mail"><h3><a href="mailto:hello.krogosz@gmail.com">E-mail</a></h3><p>Nie masz konta na GitHubie? Napisz do mnie bezpośrednio. Także w sprawie poufnych zgłoszeń bezpieczeństwa.</p><span class="go" title="Kliknij, aby zaznaczyć, potem Ctrl+C, aby skopiować">hello.krogosz@gmail.com</span></div>
+      <a class="card" href="https://github.com/kacperrogosz/orphan-raw-cleaner"><h3>Kod źródłowy</h3><p>Kod, jego testy bezpieczeństwa i każda wersja, na licencji MIT.</p><span class="go">Zobacz na GitHubie →</span></a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>Orphan Raw Cleaner · autor: Kacper Rogósz · darmowy i open source (MIT)<br>Ta strona liczy odwiedziny przez <a href="https://www.goatcounter.com">GoatCounter</a>: bez ciasteczek, bez danych osobowych. Sam program nigdy nie łączy się z internetem.</div>
+    <nav>
+      <a href="https://github.com/kacperrogosz/orphan-raw-cleaner">GitHub</a>
+      <a href="https://github.com/kacperrogosz/orphan-raw-cleaner/releases">Wersje</a>
+      <a href="https://github.com/kacperrogosz/orphan-raw-cleaner/issues/new/choose">Zgłoś błąd</a>
+      <a href="mailto:hello.krogosz@gmail.com">E-mail</a>
+      <a href="https://ko-fi.com/kacperrogosz">Ko-fi</a>
+      <a href="https://github.com/kacperrogosz/orphan-raw-cleaner/blob/main/LICENSE">Licencja</a>
+      <a href="https://github.com/kacperrogosz/orphan-raw-cleaner#code-signing-policy">Zasady podpisywania kodu</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  // Picture gallery (Polish page): arrows, thumbnails, keyboard. No automatic sliding.
+  (function () {
+    const stage = document.getElementById('stage');
+    const pics = [...stage.querySelectorAll('img')];
+    const thumbs = document.getElementById('thumbs');
+    let i = 0;
+    pics.forEach((p, n) => {
+      const b = document.createElement('button');
+      b.setAttribute('aria-label', 'Obraz ' + (n + 1));
+      b.innerHTML = '<img src="' + p.getAttribute('src') + '" alt="" loading="lazy">';
+      b.onclick = () => show(n);
+      thumbs.appendChild(b);
+    });
+    function show(n) {
+      i = (n + pics.length) % pics.length;
+      pics.forEach((p, k) => p.classList.toggle('on', k === i));
+      [...thumbs.children].forEach((b, k) => b.classList.toggle('on', k === i));
+    }
+    stage.querySelector('.prev').onclick = () => show(i - 1);
+    stage.querySelector('.next').onclick = () => show(i + 1);
+    document.addEventListener('keydown', e => {
+      if (e.target.closest('input, textarea')) return;
+      if (e.key === 'ArrowLeft') show(i - 1);
+      if (e.key === 'ArrowRight') show(i + 1);
+    });
+    let x0 = null;
+    stage.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+    stage.addEventListener('touchend', e => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1));
+      x0 = null;
+    });
+    show(0);
+  })();
+</script>
+<!-- Visit counter for this website only: GoatCounter, no cookies, no personal data -->
+<script data-goatcounter="https://orphanrawcleaner.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
